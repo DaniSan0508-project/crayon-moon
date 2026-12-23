@@ -1,0 +1,44 @@
+/* ---------- história ---------- */
+const TX_PG=['Dia 1. Desenhei uma casa na Lua e gente para morar nela. Agora quero ver o que tem lá longe. Primeiro, o casco.','Dia 9. O motor usa cristal e faz cócegas no chão. Hoje sumiu uma estrela que eu tinha desenhado.','Dia 12. Só faltam as asas. Alguém está apagando os meus desenhos. Se você achou isto, voe e'];
+const ETAPAS=['Casco','Motor','Asas'],CUSTO_ET={1:{ferro:60,cristal:40},2:{cristal:60,comida:80}};
+const CAPS={1:{n:'O primeiro risco',pg:3,res:['comida','ferro','cristal'],b:['nave','casinha','plantacao','mina','quartel'],m:[
+ ['Toque num explorador e depois numa pedra de ferro. Junte 15',()=>S.tot.ferro,15,'ferro',{comida:20}],
+ ['Toque na Cápsula e crie um Batedor',()=>cnt('batedor'),1,'capsula',{comida:15}],
+ ['Selecione o batedor e toque em Explorar sozinho. Descubra 25% da Lua',()=>S.desc,25,0,{ferro:20}],
+ ['Siga o sinal amarelo e ache uma página do caderno',()=>S.pg,1,'pagina',{comida:30}],
+ ['Construa uma Casinha para caber mais gente',()=>have('casinha'),1,0,{comida:20}],
+ ['Construa a Base de Mineração (libera com 60 de ferro)',()=>have('mina'),1,'ferro',{comida:30}],
+ ['Ache cristal cor-de-rosa e junte 30',()=>S.tot.cristal,30,'cristal',{ferro:40}],
+ ['Tem robôs dormindo perto das páginas. Construa o Quartel',()=>have('quartel'),1,0,{comida:40,cristal:10}],
+ ['Tenha 2 tipos diferentes de guerreiro',()=>new Set(exer().map(u=>u.t)).size,2,'quartel',{comida:40}],
+ ['Vá com seus guerreiros buscar a segunda página',()=>S.pg,2,'pagina',{cristal:20,comida:30}],
+ ['A última página está bem guardada. Vá em grupo',()=>S.pg,3,'pagina',{ferro:40}],
+ ['O projeto está completo! Toque em Construir e comece a nave',()=>etapa(),1,0,{cristal:20}],
+ ['Toque na nave e monte o motor',()=>etapa(),2,'nave',{comida:40}],
+ ['Agora as asas e a pintura',()=>etapa(),3,'nave',{comida:20}],
+ ['Toque na nave, escolha a tripulação e decole',()=>S.voou,1,'nave',{}]]}};
+function mundoCap(spot){const a=rnd(0,TAU);poi('pagina',540,600,0,a);poi('pagina',760,820,['robozinho','serra'],a+2.1);poi('pagina',980,1070,['tanque','robozinho','serra'],a+4.2);
+ spot('cristal',330,420,1,200,a+.8);spot('cristal',430,700,4,220);spot('cristal',700,1100,4,240);spot('ferro',380,1100,12,300);
+ for(let i=0;i<8;i++)poi('bau',320+i*45,480+i*80,i>4?1:0);poi('mirante',430,560,0,a+3.1);poi('mirante',700,900,0,a+1);poi('mirante',700,900,0,a+5.2);poi('perdido',520,640,0,a+5.1);ver()}
+
+// o que o jogador já descobriu, em todas as partidas
+let PR={pg:0,v:{},cap:0};try{PR=Object.assign(PR,JSON.parse(localStorage.getItem('crayonmoon-caderno')))}catch(e){}
+const guardaPR=()=>{try{localStorage.setItem('crayonmoon-caderno',JSON.stringify(PR))}catch(e){}};
+const viu=t=>{if(on&&!PR.v[t]){PR.v[t]=1;guardaPR()}};
+const folha=i=>`<div class="folha paper"><img src="${IM['pg'+i]}" alt=""><p>${tx(TX_PG[i])}${i===2?'<span class="apagado">...</span>':''}</p></div>`;
+// quanto do projeto da nave já foi achado
+const projeto=n=>`<div class="projeto">${ETAPAS.map((t,i)=>`<div class="${i<n?'':'nao'}"><img src="${IM['nave'+(i+1)]}" alt=""><span>${i<n?tx(t):'?'}</span></div>`).join('')}</div>`;
+function acharPagina(n){PR.pg=Math.max(PR.pg,n);guardaPR();sfx('done');pop1(`<h2>${tx('Página {0} do caderno',n)}</h2>${folha(n-1)}${projeto(n)}<button class="go paper" data-m="ok">${tx('Guardar no caderno')}</button>`)}
+function caderno(){const G=[['Bonecos',Object.keys(U)],['Máquinas',Object.keys(E)],['Construções',Object.keys(B)],['Minérios',Object.keys(pedra)]],nome=t=>U[t]?.n||B[t]?.n||RES[t]||tx({borracha:'Borracha',robozinho:'Robozinho',serra:'Serra',tanque:'Tanque',robozao:'Robozão'}[t]);
+ pop1(`<h2>${tx('Caderno')}</h2>${PR.pg?`<div class="cards">${TX_PG.map((_,i)=>i<PR.pg?folha(i):`<div class="folha paper vazia">?</div>`).join('')}</div>${projeto(PR.pg)}`:`<p>${tx('As páginas que você achar aparecem aqui.')}</p>`}${G.map(([n,L])=>`<b class="tit">${tx(n)} ${L.filter(t=>PR.v[t]).length}/${L.length}</b><div class="album">${L.map(t=>`<div class="${PR.v[t]?'':'nao'}"><img src="${IM['g_'+t]}" alt=""><span>${PR.v[t]?nome(t):'?'}</span></div>`).join('')}</div>`).join('')}<button class="go alt paper" data-m="gibi">${tx('Ver a abertura de novo')}</button><button class="go paper" data-m="${on?'ok':'fecha'}">${tx('Fechar')}</button>`)}
+const abreCap=()=>abreHQ(()=>aviso('Sem pressa: ninguém ataca a sua base neste capítulo.','capsula'));
+function fimCap(){PR.cap=Math.max(PR.cap,S.cap);guardaPR();salvar()}
+
+// tripulação: até 4 lugares, um toque coloca e outro tira
+const LUGARES=4;let trip=[];
+function tripula(t=trip){trip=t.filter(id=>by[id]);const g={};S.u.filter(u=>!trip.includes(u.id)).forEach(u=>(g[u.t]??=[]).push(u.id));
+ pop1(`<h2>${tx('Quem vai na nave?')}</h2><p>${tx('Escolha até {0}. Vale misturar coletores, batedores e guerreiros.',LUGARES)}</p><div class="bancos">${Array.from({length:LUGARES},(_,i)=>{const u=by[trip[i]];return u?`<button class="paper" data-m="tira" data-id="${u.id}">${im(u.t)}</button>`:'<div class="paper vago"></div>'}).join('')}</div><div class="album esc">${Object.keys(g).map(k=>`<button data-m="poe" data-id="${g[k][0]}">${im(k)}<span>${U[k].n} x${g[k].length}</span></button>`).join('')}</div><button class="go paper${trip.length?'':' off'}" data-m="decola">${tx('Decolar!')}</button><button class="go alt paper" data-m="ok">${tx('Voltar')}</button>`)}
+function decola(){if(!trip.length)return sfx('no');fecha();const b=nave();sel=[];sheet=0;S.voo={t:0,f:0,h:0,ids:trip.slice()};for(const id of trip)setU(by[id],'idle');PR.trip=trip.map(id=>by[id].t);guardaPR();$('hud').hidden=true;foco(b);sfx('done')}
+function fimVoo(){S.voo=null;const b=nave();S.emb.forEach((u,i)=>{u.x=b.x-45+i*30;u.y=b.y+70;u.st='idle';u.carry=0;u.hv=0;S.u.push(u);by[u.id]=u});S.emb=[];S.voou=1;PR.cap=Math.max(PR.cap,1);guardaPR();salvar();$('hud').hidden=false;foco(b);sfx('done');mapa(1)}
+function mapa(fim){const Q=[['Lua',43,89,'Sua casa'],['Gelo Azul',77,88.5,'Próxima viagem'],['?',26,67],['?',75.6,53],['?',25.6,38],['?',75,19.5]];
+ pop1(`<h2>${tx(fim?'Fim do capítulo {0}':'Mapa dos planetas',1)}</h2><div class="mapa paper"><img src="${IM.cartaz}" alt="">${Q.map(([n,x,y,s])=>`<span style="left:${x}%;top:${y}%">${n==='?'?n:tx(n)}${s?`<small>${tx(s)}</small>`:''}</span>`).join('')}</div><p>${tx(fim?'A nave funciona! Do alto, a tripulação viu um planeta todo azul. No caminho, as Borrachas já apagaram algumas estrelas.':'O Gelo Azul é o próximo planeta. Ele ainda está sendo desenhado.')}</p>${fim?`<p>${tx('A nave voltou deste voo de teste. A viagem para o Gelo Azul vem no capítulo 2, que ainda está sendo desenhado.')}</p>`:''}<button class="go paper" data-m="ok">${tx('Voltar para a Lua')}</button>${fim?`<button class="go alt paper" data-m="sair">${tx('Tela inicial')}</button>`:''}`)}

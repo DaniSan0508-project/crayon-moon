@@ -1,0 +1,30 @@
+/* ---------- telas ---------- */
+const pop1=h=>{$('pop').innerHTML=`<div class="box paper">${h}</div>`;$('pop').hidden=false;paused=true};
+const fecha=()=>{$('pop').hidden=true;paused=false};
+function menu(){salvar();pop1(`<h2>${tx('Pausa')}</h2><div class="how"><b>${tx('Selecionar')}</b><span>${tx('Toque num boneco. Toque de novo nele para pegar todos iguais.')}</span><b>${tx('Mandar')}</b><span>${tx('Com alguém selecionado, toque na pedra, na plantação, no robô ou no chão.')}</span><b>${tx('Grupo')}</b><span>${tx('Segure o dedo e desenhe um laço em volta deles.')}</span><b>${tx('Mapa')}</b><span>${tx('Arraste para andar, use dois dedos para aproximar.')}</span></div><div class="seg" style="grid-template-columns:1fr 1fr"><button class="paper" data-m="sp">${tx('Velocidade: {0}x',S.sp)}</button><button class="paper" data-m="som">${tx(som?'Som: ligado':'Som: desligado')}</button><button class="paper" data-m="lang" style="grid-column:1/-1">${lang==='en'?'Idioma: Português':'Language: English'}</button><button class="paper" data-m="cad" style="grid-column:1/-1">${tx('Caderno')}</button></div><button class="go paper" data-m="ok">${tx('Voltar ao jogo')}</button><div class="seg" style="grid-template-columns:1fr 1fr"><button class="paper" data-m="sair">${tx('Tela inicial')}</button><button class="paper" data-m="novo">${tx('Começar de novo')}</button></div>`)}
+const apaga=(c=S.cap)=>{try{localStorage.removeItem(chave(c))}catch(e){}};
+function fim(v){S.over=v?0:1;sel=[];place=null;sheet=0;if(!v){apaga()}sfx(v?'done':'boom');
+ setTimeout(()=>pop1(v?`${im('piloto','hero')}<h2>${tx('A Lua é nossa!')}</h2><p>${tx('A fábrica virou sucata em {0} minutos. Ondas enfrentadas: {1}. Máquinas desmontadas: {2}.',S.t/60|0,S.wave,S.kills)}</p><button class="go paper" data-m="ok">${tx('Continuar construindo')}</button><button class="go alt paper" data-m="novo">${tx('Jogar de novo')}</button>`:`${im('robozao','hero')}<h2>${tx('A cápsula caiu')}</h2><p>${tx('As máquinas venceram na onda {0}. Vocês desmontaram {1}. Tente fazer o quartel e uma torre laser mais cedo.',S.wave,S.kills)}</p><button class="go paper" data-m="novo">${tx('Tentar outra vez')}</button>`),1100)}
+$('pop').addEventListener('click',e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;wake();if(m==='ok'||m==='fecha')fecha();if(m==='cad')caderno();if(m==='gibi'){fecha();abreHQ(()=>caderno())}if(m==='poe'||m==='tira'){const id=+e.target.closest('[data-id]').dataset.id;if(m==='tira')trip=trip.filter(x=>x!==id);else if(trip.length<LUGARES)trip.push(id);sfx('tap');tripula()}if(m==='decola')decola();if(m==='sair'){salvar();fecha();capa()}if(m==='jogar'){const c=+e.target.closest('[data-c]').dataset.c;fecha();novo(dif,c);sfx('done');joga();if(c)abreCap()}if(m==='volta'){const o=ler(+e.target.closest('[data-c]').dataset.c);fecha();if(o){carregar(o);joga()}}if(e.target.dataset.d){dif=+e.target.dataset.d;[...e.target.parentNode.children].forEach(x=>x.classList.toggle('on',x===e.target))}if(m==='lang'){idioma(lang==='en'?'pt':'en',1);hud();menu()}if(m==='som'){som=!som;if(MG)MG.gain.value=som?1:0;menu()}if(m==='sp'){S.sp=S.sp===1?2:1;menu()}
+ if(m==='novo'){if(!S.over&&!S.won&&!e.target.dataset.k){e.target.dataset.k=1;e.target.textContent=tx('Apagar esta colônia? Toque de novo');return}const c=S.cap;fecha();novo(dif,c);joga();if(c)abreCap()}});
+$('res').addEventListener('click',e=>{if(e.target.closest('#menuB'))menu()});
+let dif=1;
+function capa(){on=false;novo(1);cam={x:0,y:H*.06,z:clamp(W/370,.95,1.5)};$('hud').hidden=true;$('title').hidden=false;dk=''}
+function joga(){on=true;paused=false;alvoCam=null;fx=[];pegadas.length=0;pisou.clear();$('title').hidden=true;$('hud').hidden=false;$('toasts').innerHTML='';$('res').innerHTML='';dk=rk=mk2='';hud()}
+// escolha de modo: continua a partida salva ou começa outra
+function entra(c){wake();const o=ler(c);if(!o&&c){novo(1,c);sfx('done');joga();return abreCap()}
+ pop1(`<h2>${c?tx('Capítulo {0}: {1}',c,tx(CAPS[c].n)):tx('Colônia livre')}</h2>${c?'':`<p>${tx('Todas as bases e profissões, com ondas de máquinas cada vez maiores.')}</p>`}${o?`<button class="go paper" data-m="volta" data-c="${c}">${tx('Continuar')}</button>`:''}${c?'':`<div class="seg">${['Calmo','Normal','Difícil'].map((n,i)=>`<button data-m="dif" data-d="${i}" class="${i===dif?'on':''}">${tx(n)}</button>`).join('')}</div>`}<button class="go paper${o?' alt':''}" data-m="jogar" data-c="${c}">${tx(o?'Novo jogo':'Jogar')}</button><button class="go alt paper" data-m="fecha">${tx('Voltar')}</button>`)}
+$('cap1').onclick=()=>entra(1);$('livre').onclick=()=>entra(0);$('cad').onclick=()=>{wake();caderno()};
+addEventListener('visibilitychange',()=>{if(document.hidden){salvar();if(on&&$('pop').hidden&&!hq)menu()}});addEventListener('pagehide',salvar);
+
+let last=0,hu=0,sv=0;
+function quadro(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
+ if(on&&!paused&&!S.over){for(let i=0;i<S.sp;i++)if(!S.over)passo(dt);musica(dt);if((sv+=dt)>8){sv=0;salvar()}}
+ if(!paused){for(const p of pegadas)p.l-=dt;while(pegadas[0]?.l<=0)pegadas.shift();shake=Math.max(0,shake-dt);for(const f of fx){f.l-=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=160*dt}if(f.k==='m'&&f.l<=0){newN(f.t,f.x,f.y,Math.round(rnd(90,160)));po(f.x,f.y,'#ff8a24',16);shake=.3;sfx('boom');aviso(tx('Caiu um meteoro de {0}!',RES[f.t].toLowerCase()),f.t,()=>foco(f))}}fx=fx.filter(f=>f.l>0)}
+ if(alvoCam){cam.x+=(alvoCam.x-cam.x)*.16;cam.y+=(alvoCam.y-cam.y)*.16;if(dist(cam,alvoCam)<2)alvoCam=null}
+ if(hq)passaHQ(dt,now);else cena(now);if(on&&(hu+=dt)>.12){hu=0;hud()}requestAnimationFrame(quadro)}
+$('lang').onclick=e=>{const b=e.target.closest('button');if(b)idioma(b.dataset.l,1)};
+function boot(d){desenhar();artesHQ();idioma(idiomaInicial());if(d&&d.S&&d.on){carregar(d);joga()}else capa();requestAnimationFrame(quadro)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...pacote(),on:on&&!S.over}));
+window.jogo={tx,EN,get S(){return S},passo,cam:()=>cam,sel:()=>sel,toque,novo,joga,newU,newB,newN,B,U,revela,hud,onda,ler,get ex(){return ex},get PR(){return PR}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
