@@ -19,6 +19,7 @@ const U={
 const B={
  capsula:{n:'Cápsula',hp:700,r:44,makes:['explorador','batedor'],pop:6,drop:Object.keys(RES),dmg:7,range:150,cd:1.1,d:'O coração da colônia. Se ela cair, acabou.'},
  plantacao:{n:'Plantação',hp:120,r:38,farm:1,flat:1,cost:{ferro:20},t:8,un:['ferro',30],d:'Rende comida para sempre. Cabem 2 trabalhadores.'},
+ jardim:{n:'Jardim',hp:70,r:15,cost:{comida:20},t:5,un:['comida',5],d:'Traz a cor de volta, cura o chão ferido e faz os minérios por perto crescerem de novo.'},
  casinha:{n:'Casinha',hp:200,r:28,pop:5,cost:{ferro:25},t:9,un:['ferro',15],d:'Cabem mais 5 bonecos na colônia.'},
  mina:{n:'Base de Mineração',hp:340,r:40,makes:'minerador',drop:['ferro','gelo','cristal','helio'],cost:{ferro:50},t:14,un:['ferro',60],d:'Forma mineradores. Coloque perto dos minérios: serve de depósito.'},
  estufa:{n:'Estufa',hp:260,r:40,makes:'fazendeiro',drop:['comida'],cost:{ferro:40,gelo:20},t:13,un:['gelo',30],d:'Forma fazendeiros e guarda comida.'},
@@ -29,10 +30,14 @@ const B={
  laboratorio:{n:'Laboratório',hp:300,r:40,makes:'cientista',lab:1,cost:{ferro:100,cristal:40},t:18,un:['cristal',90],d:'Forma cientistas e pesquisa melhorias.'},
  hangar:{n:'Hangar',hp:460,r:46,makes:'piloto',cost:{ferro:150,cristal:80,helio:30},t:24,un:['helio',40],d:'Forma pilotos de disco voador.'},
  nave:{n:'Nave',hp:500,r:46,t:20,cost:{ferro:80},un:['pg',3],d:'Montada em três etapas, seguindo o caderno. Leva a colônia para outros planetas.'},
- fabrica:{n:'Fábrica das Máquinas',hp:1700,r:64,foe:1,dmg:14,range:190,cd:1.2,d:'De onde saem os robôs. Derrube para vencer.'}
+ ninho:{n:'Toca das Borrachas',hp:260,r:34,foe:1,t:14,d:'Aqui nascem os soldados delas.'},
+ canudo:{n:'Canudão',hp:180,r:30,foe:1,dep:1,t:12,d:'Suga as riquezas do chão.'},
+ apontador:{n:'Torre Apontador',hp:240,r:24,foe:1,dmg:9,range:170,cd:1.3,t:14,d:'Atira lascas em quem chega perto.'},
+ fabrica:{n:'Base das Borrachas',hp:1700,r:64,foe:1,dmg:14,range:190,cd:1.2,d:'Cresce sozinha e manda soldados. Derrube para vencer.'}
 };
-const ORDER=['casinha','plantacao','mina','estufa','quartel','torre','enfermaria','oficina','laboratorio','hangar'];
+const ORDER=['jardim','casinha','plantacao','mina','estufa','quartel','torre','enfermaria','oficina','laboratorio','hangar'];
 const E={
+ sugadora:{hp:26,sp:50,dmg:2,range:22,cd:1.2,s:1},
  borracha:{hp:34,sp:46,dmg:5,range:24,cd:1.1,s:1},
  robozinho:{hp:36,sp:42,dmg:5,range:24,cd:1,s:1},serra:{hp:30,sp:76,dmg:7,range:22,cd:.8,s:1},
  tanque:{hp:150,sp:29,dmg:16,range:125,cd:1.8,s:1},robozao:{hp:560,sp:25,dmg:36,range:44,cd:1.6,s:1}
@@ -59,5 +64,5 @@ const M=[
  ['Forme um cientista e termine 1 pesquisa',()=>Object.keys(S.tech).length,1,'laboratorio',{cristal:20}],
  ['Mineradores acham hélio lilás longe da base. Junte 40',()=>S.tot.helio,40,'helio',{comida:50}],
  ['Construa o Hangar e forme 1 piloto',()=>cnt('piloto'),1,'hangar',{cristal:40}],
- ['Junte o exército e destrua a Fábrica das Máquinas',()=>S.won?1:0,1,'fabrica',{}]
+ ['Junte o exército e destrua a Base das Borrachas',()=>S.won?1:0,1,'fabrica',{}]
 ];

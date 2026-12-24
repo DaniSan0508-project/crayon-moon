@@ -18,10 +18,11 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(!on)return;const w=mundo(e
 addEventListener('keydown',e=>{if(!on)return;const k={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[0,-40],ArrowDown:[0,40]}[e.key];if(k){cam.x+=k[0]/cam.z;cam.y+=k[1]/cam.z;lim()}if(e.key==='Escape'){place=null;sheet=0;sel=[];dock()}});
 function toque(w){
  if(place){place.x=w.x;place.y=w.y;place.ok=cabe(place.t,w.x,w.y);sfx('tap');return dock()}
+ if(!sel.length&&carinho(w))return;
  sheet=0;const m=clamp(1/cam.z,.8,1.8),near=(A,r,oy)=>{let b=null,q=r*m;for(const o of A){const d=Math.hypot(o.x-w.x,(o.y-oy-w.y)*.85);if(d<q){q=d;b=o}}return b};
  const e=near(S.e,34,18),u0=near(S.u,26,24),n=visto(w.x,w.y)?near(S.n,34,10):null;let b=null;for(const o of S.b){const r=B[o.t].r+8;if(Math.abs(o.x-w.x)<r&&w.y<o.y+18+(B[o.t].flat?10:0)&&w.y>o.y-(B[o.t].flat?34:r*1.7)&&(!b||o.y>b.y)&&visto(o.x,o.y))b=o}
- // boneco na frente de um prédio só ganha o toque se o dedo cair bem nele
- const u=u0&&b&&Math.hypot(u0.x-w.x,u0.y-24-w.y)>13*m?null:u0;
+ // boneco na frente de um prédio só ganha o toque se o dedo cair bem nele; atrás do prédio, nunca
+ const u=u0&&b&&((u0.y<b.y&&!B[b.t].flat)||Math.hypot(u0.x-w.x,u0.y-24-w.y)>13*m)?null:u0;
  const us=sel.filter(x=>x.k==='u');
  if(us.length){
   if(e||(b&&B[b.t].foe)){const o=e||b;us.forEach(x=>setU(x,'attack',o.id));po(o.x,o.y,'#e4452c',6);return sfx('ok')}

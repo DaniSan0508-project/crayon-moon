@@ -67,9 +67,9 @@ function boneco(t,p,f){
  if(t==='guarda'){p.shape(p.oval(0,-39,16,14,Math.PI,TAU),'#23409c',2.2);p.star(0,-46,4.6,'#ffe08a');p.shape(p.oval(-13,-13,7,9),'#a9dcf5',2)}
  c.restore()}
 // borracha: rabisco guloso com canudo
-function arteBorracha(p,f){const s=f%2?3:-3;for(const x of[-18,-4,12])p.line([[x,-12],[x+s*.6,-5],[x+s,0],[x+s+5,0]],INK,2.6);p.shape(p.poly([-34,-14],[-27,-52],[26,-52],[20,-14]),'#ff9fb8',2.8);p.shape(p.poly([-34,-14],[-30,-33],[-2,-33],[-7,-14]),'#5b83ea',2.4);
+function arteBorracha(p,f,c1='#ff9fb8',c2='#5b83ea'){const s=f%2?3:-3;for(const x of[-18,-4,12])p.line([[x,-12],[x+s*.6,-5],[x+s,0],[x+s+5,0]],INK,2.6);p.shape(p.poly([-34,-14],[-27,-52],[26,-52],[20,-14]),c1,2.8);p.shape(p.poly([-34,-14],[-30,-33],[-2,-33],[-7,-14]),c2,2.4);
   p.shape(p.oval(2,-40,6.4,5.6),'#ffffff',1.8);p.shape(p.oval(17,-40,6.4,5.6),'#ffffff',1.8);p.dot(4,-39,2.5,'#c42410');p.dot(19,-39,2.5,'#c42410');p.line(L(-5,-50,8,-45),INK,3);p.line(L(25,-50,13,-45),INK,3);p.line([[12,-26],[28,-27],[37,-19],[44,-10]],INK,6);p.line([[12,-26],[28,-27],[37,-19],[44,-10]],'#ffe45c',3);for(let i=0;i<5;i++)p.dot(-38-sr()*10,-6-sr()*16,1.4+sr()*1.6,'#ffd0dc')}
-function robo(t,p,f){if(t==='borracha'){p.c.scale(.64,.64);return arteBorracha(p,f)}
+function robo(t,p,f){if(t==='sugadora'){p.c.scale(.54,.54);arteBorracha(p,f,'#fff3d6','#5fbf8a');p.shape(p.oval(-3,-53,19,12,Math.PI,TAU),'#ffd23c',2.4);p.line(L(-26,-53,22,-53),INK,3.4);return}if(t==='borracha'){p.c.scale(.64,.64);return arteBorracha(p,f)}
  const K='#3a3f58',w=f%2?1.5:-1.5;
  if(t==='robozinho'){p.shape(p.oval(-9,-3,5,4),'#5d6780',2);p.shape(p.oval(9,-3,5,4),'#5d6780',2);p.shape(p.rect(-14,-28,28,23),K);p.line(L(0,-28,w,-37),INK,2);p.dot(w,-38,3,'#e4452c');p.shape(p.oval(0,-19,8,5.5),'#ffffff',1.6);p.dot(w,-19,3.4,'#e4452c');p.line([[-7,-10],[-3,-12],[0,-9],[4,-12],[7,-10]],'#ffffff',1.7);p.line(L(-14,-18,-21,-14+w*2),INK,2.6);p.line(L(14,-18,21,-14-w*2),INK,2.6)}
  if(t==='serra'){const q=[];for(let i=0;i<20;i++){const a=i*TAU/20+f*.16,r=i%2?12:20;q.push([Math.cos(a)*r,-18+Math.sin(a)*r])}p.shape(p.poly(...q),'#aab2c4');p.shape(p.oval(0,-18,9),K,1.8);p.dot(-3.5,-19,2.4,'#ff5a42');p.dot(3.5,-19,2.4,'#ff5a42');p.line(L(-6,-24,-1,-21),'#fff',1.5);p.line(L(6,-24,1,-21),'#fff',1.5)}
@@ -86,7 +86,24 @@ function arteNave(p,f,et){const cor=et>2?'#ffc93c':'#f7f3ea';
  if(et>2){p.shape([[-17,-83],[0,-108],[17,-83],[0,-78]],'#e4452c',2.4);p.shape(p.poly([-24,-34],[24,-34],[23,-24],[-23,-24]),'#3b8fd9',2.2);flag(p,0,-107,13,'#ff9fcb',f)}
  p.shape(p.oval(0,-60,12),'#8fd3f5',2.6);p.line(p.oval(-3,-62,6,6,3.3,4.6),'#fff',2.2);
  if(et<3)for(const y of[-44,-32,-20])p.dot(-14,y,1.7),p.dot(14,y,1.7)}
+// jardim em três fases: broto, arbusto e árvore florida (rosa, amarela ou lilás)
+function arteJardim(p,f,fase,v){const cor=['#ff9fcb','#ffd64f','#b79cf5'][v],s=f?1.4:-1.4,pet=(x,y,r=3)=>{for(let i=0;i<5;i++)p.shape(p.oval(x+Math.cos(i*TAU/5)*r,y+Math.sin(i*TAU/5)*r,r*.8),'#ffffff',1);p.dot(x,y,r*.55,'#ffe45c')};
+ p.shape(p.oval(0,1,fase===3?30:19,fase===3?9:7),'#8a5230',2.2);
+ if(fase===1){p.line([[0,0],[s*.5,-12],[s,-22]],'#3f9a58',3);p.shape([[s,-22],[s-8,-32],[s-16,-28],[s-8,-20]],'#7bd089',1.8);p.shape([[s,-22],[s+8,-34],[s+17,-30],[s+8,-20]],'#7bd089',1.8);return}
+ if(fase===2){p.line(L(0,0,s*.4,-20),'#8a5230',4.5);p.shape([[-24+s,-16],[-28+s,-32],[-14+s,-46],[4+s,-48],[20+s,-42],[27+s,-28],[20+s,-14],[0,-10]],'#6cc47c',2.4);for(const[x,y]of[[-14,-28],[2,-38],[14,-24]])p.shape(p.oval(x+s,y,4),cor,1.4);return}
+ p.shape([[-7,2],[-5,-24],[-15,-44],[-9,-46],[0,-32],[8,-50],[14,-47],[6,-24],[9,2]],'#8a5230',2.6);
+ for(const[x,y,a,b,k]of[[-26,-58,24,19,-.12],[26,-60,24,19,-.12],[0,-52,27,18,-.05],[-12,-82,24,19,0],[16,-84,22,18,0],[1,-98,17,13,.22]])p.shape(p.oval(x+s*(1-y/110),y,a,b),k?mix(cor,k):cor,2.4);
+ for(const[x,y]of[[-32,-62],[-10,-50],[22,-54],[34,-68],[-16,-86],[8,-76],[18,-92],[-2,-102]])pet(x+s*(1-y/110),y);
+ for(const[x,y]of[[-22,4],[20,6],[-6,8]])p.shape(p.oval(x,y,3.4,2),cor,1)}
+// base das Borrachas: 1 bolinha de papel, 2 estojo; o nível 3 é a fábrica
+const arteBase=[null,(p,f)=>{flag(p,2,-74,24,'#ff9fb8',f);p.shape([[-52,10],[-60,-14],[-48,-42],[-22,-64],[8,-76],[36,-60],[54,-34],[58,-8],[48,12],[0,18]],'#fffaf0',3);for(const q of[[-40,-30,-18,-44],[-18,-44,2,-34],[2,-34,22,-54],[22,-54,40,-36],[-46,-6,-30,-14],[34,-8,48,-20]])p.line(L(...q),'#b9b3a4',2.2);for(let i=0;i<3;i++)p.line(L(-34+i*4,-24+i*7,-14+i*3,-28+i*7),'#8fb4e8',1.6);p.shape([[-15,15],[-17,-8],[0,-22],[17,-8],[15,15]],'#2a2436',2.6);p.dot(-6,-4,3,'#ff5a42');p.dot(6,-4,3,'#ff5a42');p.line(L(-13,-11,-3,-8),'#ff5a42',2);p.line(L(13,-11,3,-8),'#ff5a42',2)},
+ (p,f)=>{for(const[x,h,c]of[[-40,-104,'#ffd23c'],[-12,-114,'#4fbf57'],[18,-108,'#3b8fd9'],[44,-98,'#ff8a3c']]){p.shape(p.poly([x-8,-50],[x-8,h+16],[x+8,h+16],[x+8,-50]),c,2.4);p.shape(p.poly([x-8,h+16],[x,h],[x+8,h+16]),'#ffd9b0',2);p.dot(x,h+4,2.4,c)}
+  p.shape([[-72,14],[-76,-30],[-66,-60],[0,-66],[66,-60],[76,-30],[72,14],[0,20]],'#d65f8a',3.2);p.line([[-74,-34],[0,-38],[74,-34]],'#fffaf0',4);const m=[];for(let i=0;i<17;i++)m.push([-64+i*8,i%2?-14:-2]);p.shape(p.poly([-66,-16],[66,-16],[62,2],[-62,2]),'#2a2436',2.4);p.line(m,'#ffe45c',3);p.shape(p.oval(68,-8,6,8),'#ffe45c',2);p.shape(p.poly([-46,-56],[-14,-46],[-18,-38],[-44,-40]),'#fff',2.2);p.shape(p.poly([46,-56],[14,-46],[18,-38],[44,-40]),'#fff',2.2);p.dot(-28,-45,4,'#e4452c');p.dot(28,-45,4,'#e4452c');flag(p,-66,-58,22,'#ff9fb8',f)}];
 const predio={
+ ninho(p,f){p.shape(p.poly([-44,12],[-50,-34],[50,-34],[44,12]),'#ff9fb8',2.8);p.shape(p.poly([-50,-34],[-34,-54],[34,-54],[50,-34]),'#ffd0dc',2.6);p.shape(p.poly([-47,-12],[47,-12],[44,12],[-44,12]),'#5b83ea',2.6);p.shape([[-18,12],[-20,-8],[0,-24],[20,-8],[18,12]],'#2a2436',2.6);p.dot(-7,-3,3,'#ff5a42');p.dot(7,-3,3,'#ff5a42');flag(p,-32,-52,22,'#e4452c',f);flag(p,30,-52,22,'#e4452c',f)},
+ canudo(p,f){p.shape(p.oval(-4,8,34,10),'#6d7186',2);p.shape([[-26,6],[-28,-26],[-18,-34],[18,-34],[28,-26],[26,6]],'#d8f1fb',2.8);p.shape(p.poly([-25,4],[-26,-12+f*3],[26,-14-f*3],[25,4]),'#ff8a5e',1.6);p.dot(-10,-4-f*3,3,'#ffe45c');p.dot(9,-2+f*2,2.6,'#ff5fb0');p.shape(p.rect(-20,-41,40,8),'#ff9fb8',2.2);for(const[c,w]of[[INK,13],['#ffe45c',8]])p.line([[4,-38],[8,-78],[14,-88],[34,-92],[44,-80],[46,4]],c,w);for(let i=0;i<4;i++)p.line(L(41,-70+i*18,50,-66+i*18),'#e4452c',2.6)},
+ apontador(p,f){p.shape(p.poly([-22,10],[-26,-52],[26,-52],[22,10]),'#8d96aa',2.8);p.shape(p.poly([-14,-46],[16,-40],[10,-2],[-16,-10]),'#e9edf5',2.4);p.dot(0,-24,3.4);p.shape(p.oval(0,-55,24,9),'#5d6780',2.6);p.shape(p.oval(0,-57,12,4.6),'#2a2436',2);p.line([[-6,-60],[-16,-72],[-6,-80+f*2],[6,-74],[2,-64]],'#ffd9b0',5);p.line([[-6,-60],[-16,-72],[-6,-80+f*2],[6,-74],[2,-64]],'#e4452c',1.6);p.dot(-9,2,2.6,'#ff5a42');p.dot(9,3,2.6,'#ff5a42')},
+ jardim:(p,f)=>arteJardim(p,f,3,0),
  capsula(p,f){p.line(L(-34,-14,-50,8),INK,4);p.line(L(34,-14,50,8),INK,4);p.shape(p.oval(-51,9,8,4),'#8d96aa');p.shape(p.oval(51,9,8,4),'#8d96aa');flag(p,0,-98,24,'#e4452c',f);
   p.shape([[-42,2],[-44,-25],[-37,-60],[-20,-88],[0,-100],[20,-88],[37,-60],[44,-25],[42,2],[20,9],[0,11],[-20,9]],'#f7f3ea',2.8);p.shape(p.poly([-41,-44],[41,-44],[43,-30],[-43,-30]),'#e4452c');p.shape(p.oval(0,-64,14),'#8fd3f5',2.6);p.line(p.oval(-3,-67,7,7,3.3,4.6),'#ffffff',2.4);p.shape(p.poly([-13,9],[-13,-14],[0,-23],[13,-14],[13,9]),'#ffd23c',2.4);p.dot(7,-3,1.8);p.dot(-28,-12,3,'#2f56c8');p.dot(28,-12,3,'#2f56c8')},
  plantacao(p,f){p.shape(p.poly([-42,-24],[42,-24],[48,22],[-48,22]),'#8a5230',2.6);for(let i=0;i<3;i++)p.line(L(-43,-9+i*14,43,-9+i*14),'#5f3318',2.6);for(let r=0;r<3;r++)for(let i=0;i<5;i++)planta(p,-32+i*16+(f?.8:-.8),-8+r*14,13,['#e4452c','#ff8a24','#ffd23c'][(i+r)%3]);p.line(p.oval(0,4,56,58,Math.PI,TAU),'#ffffff',2);p.line(p.oval(-10,2,38,46,3.5,4.3),'#ffffff',2)},
@@ -167,6 +184,8 @@ function desenhar(){
  for(const t in E)SP[t]=t==='robozao'?spr(130,116,65,108,4,(p,f)=>robo(t,p,f)):spr(82,58,41,50,4,(p,f)=>robo(t,p,f));
  for(const t in B){const big=t==='fabrica';SP[t]=big?spr(190,190,95,160,2,(p,f)=>predio[t](p,f)):spr(136,150,68,128,2,(p,f)=>predio[t](p,f))}
  for(const t in pedra)SP[t]=spr(70,66,35,50,2,(p,f)=>pedra[t](p,f));
+ for(const n of[1,2])SP['fab'+n]=spr(190,190,95,160,2,(p,f)=>arteBase[n](p,f));SP.fab3=SP.fabrica;for(const n of[1,2,3])IM['fab'+n]=recorte(SP['fab'+n].f[0]);
+ SP.farelo=spr(320,190,160,95,1,p=>{p.c.globalAlpha=.55;p.fill(p.oval(0,0,140,74),'#8d8798');p.c.globalAlpha=.9;for(let i=0;i<90;i++){const a=sr()*TAU,q=Math.sqrt(sr());p.dot(Math.cos(a)*q*150,Math.sin(a)*q*84,1.4+sr()*2.4,['#ffd0dc','#f1ecf2','#c9d6f5'][i%3])}});
  for(let e=1;e<4;e++)SP['nave'+e]=spr(136,150,68,128,2,(p,f)=>arteNave(p,f,e));
  rabisco.forEach((q,i)=>SP['rab'+i]=spr(120,130,58,72,1,p=>{p.c.globalAlpha=.8;q(p,P=>p.line(P,'#ffffff',3.4))}));
  SP.flor=spr(44,40,22,34,6,(p,f)=>{const cor=flores[f>>1],s=f%2?1.2:-1.2;for(const[x,h]of[[-11,14],[0,21],[11,12]]){p.line([[x*.5,2],[x*.8,-h*.5],[x+s,-h]],'#4a9a6a',2);for(let i=0;i<5;i++)p.shape(p.oval(x+s+Math.cos(i*TAU/5)*3.6,-h+Math.sin(i*TAU/5)*3.4,2.7),cor,1);p.dot(x+s,-h,1.9,'#fffaf0')}});

@@ -4,8 +4,8 @@
 
 A top-down strategy game for phones, drawn like a child's crayon picture. Start with one capsule and one farm on the Moon, gather ores, send scouts into the dark, find the pages of a lost notebook, and defend the colony from the machines.
 
-- **Chapter 1, The First Line:** a calm story chapter with no attacks on the base. Scouts, three kinds of warrior, sleeping robots and hidden pages. The three pages hold the plans for a ship, built in steps, that opens the planet map.
-- **Free colony:** every base and profession, with growing waves of machines.
+- **Chapter 1, The First Line:** a calm story chapter with one small raid near the end. Scouts, three kinds of warrior, sleeping robots and hidden pages. The three pages hold the plans for a ship, built in steps, that opens the planet map.
+- **Free colony:** every base and profession, against an Eraser base that gathers, builds, levels up and attacks.
 
 ## Run it
 
@@ -34,6 +34,8 @@ English and Portuguese. The game starts in the browser's language, and you can s
 | `js/som.js` | Sounds and music |
 | `js/simulacao.js` | Gathering, exploring, combat and waves |
 | `js/cena.js` | Drawing the map and minimap |
+| `js/jardim.js` | Color of the Moon: gardens, hurt ground, butterflies and bunnies |
+| `js/borrachas.js` | Eraser base: gathering, building, leveling up and attacks |
 | `js/interface.js` | Resource bar, missions and bottom panel |
 | `js/toque.js` | Touch, zoom and selection |
 | `js/historia.js` | Chapters, notebook and pages |

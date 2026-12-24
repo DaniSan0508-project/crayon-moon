@@ -33,7 +33,7 @@ function hud(){const f=v=>v>=10000?(v/1000|0)+'k':Math.floor(v),k=resv().map(r=>
  if(k!==rk){rk=k;for(const r of resv())$('r_'+r).lastChild.textContent=f(S.res[r]);$('r_pop').lastChild.textContent=pop()+'/'+cap();$('r_pop').style.color=pop()>=cap()?'#c42410':''}
  if(bump){const e=$('r_'+bump);if(e){e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}bump=''}
  const m=missoes()[S.mis],v=m?Math.min(m[2],Math.floor(m[1]())):0,q=S.mis+'|'+v;if(q!==mk2){mk2=q;$('mis').hidden=!m;if(m)$('mis').innerHTML=`${tx(m[0])}<i><u style="width:${v/m[2]*100}%"></u></i>`}
- const n=Math.ceil(S.next),w=$('wave');const q2=ondas().length;w.textContent=S.cap?tx('Páginas {0}/{1}',S.pg,CAPS[S.cap].pg):S.won?tx('Lua em paz'):q2?tx(q2>1?'{0} máquinas':'{0} máquina',q2):tx('Onda {0} em {1}',S.wave+1,`${n/60|0}:${String(n%60).padStart(2,'0')}`);w.classList.toggle('hot',!S.cap&&(q2>0||n<20&&!S.won));
+ const n=Math.ceil(S.next),w=$('wave');const q2=ondas().length;const maq=tx(q2>1?'{0} máquinas':'{0} máquina',q2);w.textContent=q2?maq:S.cap?tx('Páginas {0}/{1}',S.pg,CAPS[S.cap].pg):S.won?tx('Lua em paz'):S.next>0?tx('Onda {0} em {1}',S.wave+1,`${n/60|0}:${String(n%60).padStart(2,'0')}`):tx('Tropa delas {0}/{1}',Math.min(tropa().length,metaF()),metaF());$('corB').lastChild.textContent=tx('Cor {0}%',corPct<10?Math.round(corPct*10)/10:Math.round(corPct));w.classList.toggle('hot',q2>0||!S.cap&&!S.won&&n<20);
  dock();mini()}
 function pega(t){if(!pode(B[t].cost)){sfx('no');aviso(tx('Faltam recursos para {0}',B[t].n),t,null,1);return}
  const c={x:cam.x,y:cam.y+20};place={t,x:c.x,y:c.y};for(let i=0;i<260;i++){const a=i*.6,r=i*2.2,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;if(cabe(t,x,y)){place.x=x;place.y=y;break}}place.ok=cabe(t,place.x,place.y);sheet=0;sfx('tap')}
@@ -56,5 +56,6 @@ $('dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(a==='laco'){laco=!laco;if(laco)aviso('Desenhe um círculo em volta dos bonecos','explorador')}
  dock()});
 $('mis').onclick=()=>{const h=missoes()[S.mis]?.[3];if(!h)return;if(h==='pagina'){const p=perto({x:0,y:0},S.p,p=>p.t==='pagina');if(p){p.dica=p.sig=1;foco(p);sfx('tap')}return}const c={x:0,y:0},o=h==='fabrica'||B[h]?S.b.find(b=>b.t===h):perto(c,S.n,n=>n.t===h);if(o){if(o.k==='b'&&h!=='fabrica'){sheet=0;sel=[o]}revela(o.x,o.y,120);foco(o);sfx('tap')}else sfx('no')};
-$('wave').onclick=()=>{if(S.cap)return caderno();const e=ondas()[0];if(e){revela(e.x,e.y,140);foco(e)}};
+$('wave').onclick=()=>{const e=ondas()[0];if(e){revela(e.x,e.y,140);return foco(e)}if(S.cap)return caderno();if(S.ia)aviso(tx('As Borrachas estão no nível {0}. Derrote as sugadoras delas para atrasar o ataque.',nivelF()),'sugadora')};
 const mm=e=>{const r=mc.getBoundingClientRect();cam.x=((e.clientX-r.left)/r.width*192-96)/MK;cam.y=((e.clientY-r.top)/r.height*192-96)/MK;alvoCam=null};mc.onpointerdown=e=>{mc.setPointerCapture(e.pointerId);mm(e)};mc.onpointermove=e=>{if(e.buttons)mm(e)};
+$('corB').onclick=()=>aviso('Plante jardins para trazer a cor de volta. Borrachas e chão ferido apagam a cor.','jardim');
