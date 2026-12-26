@@ -19,8 +19,8 @@ function cuida(dt){
  for(const e of S.e)if(e.t==='borracha'&&!e.zz)for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const k=((e.y-H0)/CELL+j|0)*N+((e.x-H0)/CELL+i|0);if(vida[k]>0){vida[k]=Math.max(0,vida[k]-38*dt);suja(k)}}
  for(const[i]of naLua){const d=meta[i]-vida[i];if(d){vida[i]+=clamp(d,-7*dt,9*dt);suja(i)}if(vida[i]>30)soma++}
  corPct=soma/naLua.length*100;S.cor=corPct;
- // minério perto de jardim descansa e cresce de novo
- for(const n of S.n)if(n.a<n.m*.7&&S.b.some(b=>b.t==='jardim'&&b.done&&dist(b,n)<200))n.a=Math.min(n.m*.7,n.a+1.2*dt);
+ // minério perto de jardim rende até 40% a mais, mas também acaba
+ for(const n of S.n){n.reg??=n.m*.4;if(n.reg>0&&n.a<n.m*.7&&comJardim(n)){const q=Math.min(n.reg,1.2*dt);n.a+=q;n.reg-=q}}
  S.marco??=0;const m=MARCOS[S.marco];if(m&&corPct>=m[0]){S.marco++;sfx('done');aviso(m[1],['jardim','coelho','jardim'][S.marco-1])}
  if(S.marco>1&&bichos.length<Math.min(9,2+corPct/2)){const J=S.b.filter(b=>b.t==='jardim'&&b.done);if(J.length){const j=J[Math.random()*J.length|0];bichos.push({x:j.x+rnd(-50,50),y:j.y+rnd(20,60),v:Math.random()*2|0,esp:rnd(0,2),face:1,h:0})}}}
 const fere=(n,delas)=>{S.f.push({x:n.x,y:n.y});if(!S.avF&&!delas){S.avF=1;aviso('Esse minério acabou e o chão ficou ferido. Plante um Jardim ali para sarar.','jardim',()=>foco(n))}};

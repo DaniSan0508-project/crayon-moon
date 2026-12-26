@@ -10,7 +10,7 @@ const U={
  construtor:{n:'Construtor',cor:'#3b8fd9',hp:60,sp:62,build:3,dmg:3,range:22,cd:1,cost:{comida:30,ferro:20},t:9,d:'Constrói três vezes mais rápido e conserta tudo sozinho.'},
  cientista:{n:'Cientista',cor:'#9a63d6',hp:40,sp:56,dmg:2,range:22,cd:1,cost:{comida:30,cristal:10},t:10,d:'Trabalha no laboratório. Sem ele a pesquisa não anda.'},
  medica:{n:'Médica',cor:'#f27fb2',hp:55,sp:68,heal:9,dmg:2,range:22,cd:1,cost:{comida:35,gelo:15},t:10,d:'Corre até quem está machucado e cura.'},
- batedor:{n:'Batedor',cor:'#ffc93c',hp:30,sp:96,see:215,dmg:1,range:22,cd:1.2,cost:{comida:15},t:5,d:'Corre muito e enxerga longe, mas é frágil. Não coleta nem constrói.'},
+ batedor:{n:'Batedor',cor:'#ffc93c',hp:30,sp:96,see:215,dmg:1,range:22,cd:1.2,cost:{comida:15},t:5,d:'Galopa no seu cavalinho e enxerga longe. É frágil: não luta, não coleta e não constrói.'},
  escudeiro:{n:'Escudeiro',cor:'#b5713a',hp:190,sp:58,dmg:8,range:24,cd:.8,war:1,bom:'serra',cost:{comida:30,ferro:25},t:9,d:'Aguenta muita pancada e luta de perto. Forte contra serras.'},
  lancador:{n:'Lançador',cor:'#7b4fd6',hp:60,sp:60,dmg:15,range:175,cd:1.8,war:1,bom:'tanque',cost:{comida:35,cristal:10},t:11,d:'Atira bolas de giz de longe e acerta vários. Forte contra tanques.'},
  guarda:{n:'Guarda',cor:'#2f56c8',hp:100,sp:64,dmg:9,range:115,cd:.8,war:1,bom:'robozinho',cost:{comida:35,ferro:20},t:10,d:'Atira rápido com raio laser. Forte contra robozinhos.'},
@@ -18,8 +18,9 @@ const U={
 };
 const B={
  capsula:{n:'Cápsula',hp:700,r:44,makes:['explorador','batedor'],pop:6,drop:Object.keys(RES),dmg:7,range:150,cd:1.1,d:'O coração da colônia. Se ela cair, acabou.'},
- plantacao:{n:'Plantação',hp:120,r:38,farm:1,flat:1,cost:{ferro:20},t:8,un:['ferro',30],d:'Rende comida para sempre. Cabem 2 trabalhadores.'},
- jardim:{n:'Jardim',hp:70,r:15,cost:{comida:20},t:5,un:['comida',5],d:'Traz a cor de volta, cura o chão ferido e faz os minérios por perto crescerem de novo.'},
+ plantacao:{n:'Plantação',hp:120,r:38,farm:1,flat:1,cost:{ferro:20},t:8,un:['ferro',30],d:'Cabem 2 trabalhadores. A terra cansa com o uso e precisa ser replantada.'},
+ jardim:{n:'Jardim',hp:70,r:15,cost:{comida:20},t:5,un:['comida',5],d:'Traz a cor de volta, cura o chão ferido, protege a terra das plantações e faz os minérios por perto renderem mais.'},
+ fogueira:{n:'Fogueira',hp:90,r:15,cost:{ferro:15,comida:10},t:5,un:['ferro',15],d:'Quem está cansado vem descansar aqui e depois volta sozinho ao trabalho.'},
  casinha:{n:'Casinha',hp:200,r:28,pop:5,cost:{ferro:25},t:9,un:['ferro',15],d:'Cabem mais 5 bonecos na colônia.'},
  mina:{n:'Base de Mineração',hp:340,r:40,makes:'minerador',drop:['ferro','gelo','cristal','helio'],cost:{ferro:50},t:14,un:['ferro',60],d:'Forma mineradores. Coloque perto dos minérios: serve de depósito.'},
  estufa:{n:'Estufa',hp:260,r:40,makes:'fazendeiro',drop:['comida'],cost:{ferro:40,gelo:20},t:13,un:['gelo',30],d:'Forma fazendeiros e guarda comida.'},
@@ -35,7 +36,7 @@ const B={
  apontador:{n:'Torre Apontador',hp:240,r:24,foe:1,dmg:9,range:170,cd:1.3,t:14,d:'Atira lascas em quem chega perto.'},
  fabrica:{n:'Base das Borrachas',hp:1700,r:64,foe:1,dmg:14,range:190,cd:1.2,d:'Cresce sozinha e manda soldados. Derrube para vencer.'}
 };
-const ORDER=['jardim','casinha','plantacao','mina','estufa','quartel','torre','enfermaria','oficina','laboratorio','hangar'];
+const ORDER=['jardim','fogueira','casinha','plantacao','mina','estufa','quartel','torre','enfermaria','oficina','laboratorio','hangar'];
 const E={
  sugadora:{hp:26,sp:50,dmg:2,range:22,cd:1.2,s:1},
  borracha:{hp:34,sp:46,dmg:5,range:24,cd:1.1,s:1},

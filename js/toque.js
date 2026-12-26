@@ -22,15 +22,16 @@ function toque(w){
  sheet=0;const m=clamp(1/cam.z,.8,1.8),near=(A,r,oy)=>{let b=null,q=r*m;for(const o of A){const d=Math.hypot(o.x-w.x,(o.y-oy-w.y)*.85);if(d<q){q=d;b=o}}return b};
  const e=near(S.e,34,18),u0=near(S.u,26,24),n=visto(w.x,w.y)?near(S.n,34,10):null;let b=null;for(const o of S.b){const r=B[o.t].r+8;if(Math.abs(o.x-w.x)<r&&w.y<o.y+18+(B[o.t].flat?10:0)&&w.y>o.y-(B[o.t].flat?34:r*1.7)&&(!b||o.y>b.y)&&visto(o.x,o.y))b=o}
  // boneco na frente de um prédio só ganha o toque se o dedo cair bem nele; atrás do prédio, nunca
- const u=u0&&b&&((u0.y<b.y&&!B[b.t].flat)||Math.hypot(u0.x-w.x,u0.y-24-w.y)>13*m)?null:u0;
+ const u=u0&&b&&!B[b.t].foe&&((u0.y<b.y&&!B[b.t].flat)||Math.hypot(u0.x-w.x,u0.y-24-w.y)>13*m)?null:u0;
  const us=sel.filter(x=>x.k==='u');
  if(us.length){
-  if(e||(b&&B[b.t].foe)){const o=e||b;us.forEach(x=>setU(x,'attack',o.id));po(o.x,o.y,'#e4452c',6);return sfx('ok')}
-  if(n){const q=us.filter(x=>U[x.t].rate?.[n.t]);if(q.length){q.forEach(x=>colher(x,n));fx.push({k:'t',x:n.x,y:n.y-40,s:RES[n.t]+' '+Math.ceil(n.a),c:INK,l:1.1,m:1.1});sfx('ok');sel=[];return dock()}sfx('no');aviso(n.t==='helio'?'Só mineradores sabem coletar hélio':'Quem está selecionado não coleta isso','minerador',null,1);return}
+ // sugadora na frente do minério: quem só coleta quer o minério
+  if((e&&!(n&&e.tr&&us.every(x=>!U[x.t].war)))||(b&&B[b.t].foe)){const o=e||b;us.forEach(x=>setU(x,'attack',o.id));po(o.x,o.y,'#e4452c',6);return sfx('ok')}
+  if(n){const q=us.filter(x=>U[x.t].rate?.[rec(n)]);if(q.length){q.forEach(x=>colher(x,n));fx.push({k:'t',x:n.x,y:n.y-40,s:RES[rec(n)]+' '+Math.ceil(n.a),c:INK,l:1.1,m:1.1});sfx('ok');sel=[];return dock()}sfx('no');aviso(n.t==='helio'?'Só mineradores sabem coletar hélio':'Quem está selecionado não coleta isso','minerador',null,1);return}
   if(b){const q=us.filter(x=>U[x.t].build);if((!b.done||b.hp<B[b.t].hp)&&q.length){q.forEach(x=>setU(x,'build',b.id));sel=[];sfx('ok');return dock()}
-   if(B[b.t].farm){const f=us.filter(x=>U[x.t].rate?.comida&&x.tg!==b.id).slice(0,Math.max(0,2-naFazenda(b)));if(f.length){f.forEach(x=>colher(x,b));sel=[];sfx('ok');return dock()}if(us.some(x=>U[x.t].rate?.comida)){sfx('no');aviso('Essa plantação já tem 2 trabalhadores','plantacao',null,1);return}}
+   if(B[b.t].farm&&!b.seca){const f=us.filter(x=>U[x.t].rate?.comida&&x.tg!==b.id).slice(0,Math.max(0,2-naFazenda(b)));if(f.length){f.forEach(x=>colher(x,b));sel=[];sfx('ok');return dock()}if(us.some(x=>U[x.t].rate?.comida)){sfx('no');aviso('Essa plantação já tem 2 trabalhadores','plantacao',null,1);return}}
    if(B[b.t].lab){const c=us.filter(x=>x.t==='cientista');if(c.length){c.forEach(x=>setU(x,'lab',b.id));sel=[];sfx('ok');return dock()}}
    sel=[b];sfx('tap');return dock()}
   if(u){sel=us.length===1&&us[0]===u?S.u.filter(x=>x.t===u.t):[u];sfx('tap');return dock()}
   us.forEach((x,i)=>{x.auto=0;const r=i?14+Math.sqrt(i)*13:0,a=i*2.4;setU(x,'move',0,8);x.tx=w.x+Math.cos(a)*r;x.ty=w.y+Math.sin(a)*r;const q=Math.hypot(x.tx,x.ty);if(q>R-45){x.tx*=(R-45)/q;x.ty*=(R-45)/q}});po(w.x,w.y,'#ffffff',6);return sfx('tap')}
- const o=u||b;if(o&&!(o.k==='b'&&B[o.t].foe)){sel=[o];sfx('tap')}else{sel=[];if(n)txt(n.x,n.y-40,RES[n.t]+' '+Math.ceil(n.a),INK)}dock()}
+ const o=u||b;if(o&&!(o.k==='b'&&B[o.t].foe)){sel=[o];sfx('tap')}else{sel=[];if(n)txt(n.x,n.y-40,RES[rec(n)]+' '+Math.ceil(n.a),INK)}dock()}

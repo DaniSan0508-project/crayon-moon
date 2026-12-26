@@ -3,22 +3,26 @@ let S,by={},ex,cam={x:0,y:-10,z:.95},sel=[],place=null,sheet=0,laco=0,lasso=null
 const fogC=mk(N,N),fogG=fogC.getContext('2d');
 const add=(arr,o)=>{o.id=S.id++;S[arr].push(o);by[o.id]=o;return o};
 const maxhp=u=>Math.round(U[u.t].hp*(S.tech.capacete?1.35:1));
-const newU=(t,x,y)=>{const u=add('u',{k:'u',t,x,y,st:'idle',hp:1,carry:0,cr:'',cd:0,w:0,face:1,hold:0,an:Math.random()*9});u.hp=maxhp(u);return u};
+const newU=(t,x,y)=>{const u=add('u',{k:'u',t,x,y,st:'idle',hp:1,carry:0,cr:'',cd:0,w:0,face:1,hold:0,an:Math.random()*9,nome:nomeLivre(),en:rnd(75,100)});u.hp=maxhp(u);return u};
 const newB=(t,x,y,done=1)=>add('b',{k:'b',t,x,y,done,p:done?1:0,et:1,hp:done?B[t].hp:20,q:[],qt:0,cd:0,hit:0});
 const newN=(t,x,y,a)=>add('n',{k:'n',t,x,y,a,m:a});
+// jazidas: riqueza grande, no caminho entre as duas bases
+const jazidas=(ang,r0,r1,tipos)=>tipos.forEach((t,i)=>{for(let k=0;k<80;k++){const a=ang+(i-(tipos.length-1)/2)*.55+rnd(-.15,.15),r=rnd(r0,r1),x=Math.cos(a)*r,y=Math.sin(a)*r;if(livre(x,y,44,36)){newN(t,x,y,Math.round(rnd(560,700))).rico=1;break}}});
 function novo(dif,cap=0){
- S={v:1,id:1,t:0,dif,res:{comida:40,ferro:0,gelo:0,cristal:0,helio:0},tot:{comida:0,ferro:0,gelo:0,cristal:0,helio:0},u:[],b:[],n:[],e:[],tech:{},mis:0,made:0,wave:0,next:[420,300,230][dif],seen:{},sp:1,meteor:75,won:0,over:0,kills:0,cap,p:[],pg:0,desc:0,emb:[],voo:null,voou:0,f:[],marco:0,cor:0};
+ S={v:1,id:1,t:0,dif,res:{comida:40,ferro:0,gelo:0,cristal:0,helio:0},tot:{comida:0,ferro:0,gelo:0,cristal:0,helio:0},u:[],b:[],n:[],e:[],tech:{},mis:0,made:0,wave:0,next:[420,300,230][dif],seen:{},sp:1,meteor:75,won:0,over:0,kills:0,cap,p:[],pg:0,desc:0,emb:[],voo:null,voou:0,f:[],marco:0,cor:0,mv:3,guia:0,fase:1};
  by={};ex=new Uint8Array(N*N);sel=[];place=null;sheet=0;
  newB('capsula',0,0);const f=newB('plantacao',-108,62);
- const a=newU('explorador',-70,40);newU('explorador',46,58);newU('explorador',4,72);a.st='gather';a.tg=f.id;
+ const a=newU('explorador',-70,40),ni=newU('explorador',46,58);newU('explorador',4,72);if(cap){ni.nome='Nina';S.nina=ni.id;ni.hold=1e9}colher(a,f);
  const spot=(t,r0,r1,n,amt,a0)=>{for(let i=0;i<n;i++)for(let k=0;k<60;k++){const an=a0!==undefined&&i===0?a0:rnd(0,TAU),r=rnd(r0,r1),x=Math.cos(an)*r,y=Math.sin(an)*r;if(livre(x,y,26,30)){newN(t,x,y,Math.round(amt*rnd(.8,1.2)));break}}};
- spot('ferro',150,175,1,260,-.5);spot('ferro',190,240,2,260,2.6);if(!cap){spot('gelo',215,250,2,220,.75);spot('cristal',300,350,2,200,-2.1)}
+ spot('ferro',150,175,1,150,-.5);spot('ferro',190,240,2,150,2.6);spot('fruta',230,290,1,110);if(!cap){spot('gelo',215,250,2,120,.75);spot('cristal',300,350,2,120,-2.1)}
  if(cap)return mundoCap(spot);
- const fa=rnd(0,TAU);iaNova(newB('fabrica',Math.cos(fa)*1000,Math.sin(fa)*1000));
+ const fa=rnd(0,TAU);iaNova(newB('fabrica',Math.cos(fa)*1000,Math.sin(fa)*1000));jazidas(fa,470,600,['cristal','ferro','helio']);spot('fruta',380,1100,8,190);
  spot('ferro',400,1150,11,320);spot('gelo',380,1150,9,280);spot('cristal',480,1150,9,260);spot('helio',560,1150,8,240);spot('helio',520,600,1,220);
  for(let i=0;i<9;i++)poi('bau',380,1130,i>3?1:0);for(let i=0;i<3;i++)poi('mirante',450,1000);for(let i=0;i<2;i++)poi('perdido',550,1000);
  cam={x:0,y:-10,z:.95};ver();zeraCor()}
-const carregar=o=>{S=o.S;S.p??=[];S.cap??=0;S.pg??=0;S.desc??=0;S.voo=null;S.f??=[];for(const u of S.emb||[])S.u.push(u);S.emb=[];by={};for(const k of['u','b','n','e','p'])for(const x of S[k])by[x.id]=x;ex=Uint8Array.from(o.ex,Number);cam=o.cam;sel=[];place=null;fogDirty=1;zeraCor();
+const carregar=o=>{S=o.S;S.p??=[];S.cap??=0;S.pg??=0;S.desc??=0;S.voo=null;S.f??=[];for(const u of S.emb||[])S.u.push(u);S.emb=[];by={};for(const k of['u','b','n','e','p'])for(const x of S[k])by[x.id]=x;livraPagina();ex=Uint8Array.from(o.ex,Number);cam=o.cam;sel=[];place=null;fogDirty=1;zeraCor();falas=[];for(const u of S.u){u.nome??=nomeLivre();u.en??=90;if(u.st==='gather'&&!u.cr){const o=by[u.tg];if(o)colher(u,o)}}
+ if(!S.mv){S.mv=1;for(let i=0,k=0;i<5&&k<200;k++){const a=rnd(0,TAU),r=rnd(300,1000),x=Math.cos(a)*r,y=Math.sin(a)*r;if(livre(x,y,26,30)){newN('fruta',x,y,170);i++}}} // salvamentos de antes da fogueira e das frutinhas
+ if(S.mv<3){if(S.mv<2)S.guia=99;S.mv=3;if(S.cap&&S.guia>=14){if(S.pg>1||S.raid||etapa())S.treino=2;let i=0;const m=missoes();while(m[i]&&m[i][1]()>=m[i][2])i++;S.mis=S.voou?m.length:i;S.fase=m[S.mis]?.[5]||4}} // e de antes das fases
  if(!S.ia&&!S.iaFim&&!S.won){const f=S.b.find(b=>b.t==='fabrica');f?iaNova(f):S.cap&&fundaBase(undefined,820,1040,1)}}; // salvamentos de antes da base viva
 const pacote=()=>({S,ex:Array.from(ex).join(''),cam});
 const salvar=()=>{if(on&&!S.over)try{localStorage.setItem(chave(),JSON.stringify(pacote()))}catch(e){}};
@@ -32,5 +36,5 @@ const ver=()=>{for(const u of S.u)revela(u.x,u.y,U[u.t].see||(U[u.t].fly?240:150
 const cap=()=>Math.min(70,S.b.reduce((s,b)=>s+(b.done?B[b.t].pop||0:0),0)),pop=()=>S.u.length+S.b.reduce((s,b)=>s+b.q.length,0);
 const pode=c=>Object.keys(c).every(k=>S.res[k]>=c[k]),paga=(c,s=-1)=>{for(const k in c)S.res[k]+=s*c[k]};
 const naLua=(()=>{const a=[];for(let i=0;i<N*N;i++){const x=(i%N+.5)*CELL+H0,y=((i/N|0)+.5)*CELL+H0;if(Math.hypot(x,y)<R-40)a.push([i,x,y])}return a})();
-const ondas=()=>S.e.filter(e=>e.hx===undefined&&!e.tr),nave=()=>S.b.find(b=>b.t==='nave'),etapa=()=>{const b=nave();return b?b.et-(b.done?0:1):0},lista=()=>S.cap?CAPS[S.cap].b.filter(t=>t!=='nave'||!nave()):ORDER,resv=()=>S.cap?CAPS[S.cap].res:Object.keys(RES0),missoes=()=>S.cap?CAPS[S.cap].m:M;
+const ondas=()=>S.e.filter(e=>e.hx===undefined&&!e.tr),nave=()=>S.b.find(b=>b.t==='nave'),etapa=()=>{const b=nave();return b?b.et-(b.done?0:1):0},lista=()=>guiando()?(S.guia<10?[]:S.guia<12?['jardim']:['jardim','casinha']):S.cap?CAPS[S.cap].b.filter(t=>t!=='nave'||!nave()):ORDER,resv=()=>S.cap?CAPS[S.cap].res:Object.keys(RES0),missoes=()=>S.cap?CAPS[S.cap].m:M;
 const tenho=t=>B[t].un[0]==='pg'?S.pg:S.tot[B[t].un[0]],abre=t=>tenho(t)>=B[t].un[1];

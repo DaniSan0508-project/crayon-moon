@@ -36,9 +36,12 @@ English and Portuguese. The game starts in the browser's language, and you can s
 | `js/cena.js` | Drawing the map and minimap |
 | `js/jardim.js` | Color of the Moon: gardens, hurt ground, butterflies and bunnies |
 | `js/borrachas.js` | Eraser base: gathering, building, leveling up and attacks |
+| `js/vida.js` | Names, moods, speech balloons and the campfire |
 | `js/interface.js` | Resource bar, missions and bottom panel |
 | `js/toque.js` | Touch, zoom and selection |
 | `js/historia.js` | Chapters, notebook and pages |
+| `js/guia.js` | Guided first phase with Nina, phase intros and the pointing hand |
+| `js/objetivo.js` | Goal of each place, lessons of chapter 1 and the invasion alarm |
 | `js/quadrinhos.js` | Animated comic that opens chapter 1 |
 | `js/telas.js` | Title, pause and start-up |
 

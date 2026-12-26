@@ -92,7 +92,7 @@ function passaHQ(dt,now){if((hq.esp+=dt)>4.6&&hq.q.length<2&&!hq.so)mostraQuadro
 // primeira invasão: um quadrão só, com os bonecos falando
 function abreAlerta(){paused=true;sheet=0;place=null;hq={pag:0,q:[],esp:0,so:1,fim(){const c=S.b.find(b=>b.t==='capsula');foco(c);dock()}};
  $('hq').innerHTML=`<div class="alerta"><figure><div class="baloes"><p>${tx('Oh, não! As Borrachas estão aqui!')}</p><p>${tx('Desta vez, não vão acabar com as nossas riquezas!')}</p></div><canvas aria-hidden="true"></canvas></figure><button data-h="pula" class="go paper">${tx('Defender a Lua!')}</button></div>`;
- $('hq').hidden=false;hq.q.push({i:8,cv:$('hq').querySelector('canvas'),t:0});sfx('alarm');nota(180,1.2,'sawtooth',.03,1,640)}
+ $('hq').hidden=false;hq.q.push({i:8,cv:$('hq').querySelector('canvas'),t:0});nota(180,1.2,'sawtooth',.03,1,640)}
 function fechaHQ(){const f=hq.fim;hq=null;$('hq').hidden=true;$('hq').innerHTML='';paused=false;f&&f()}
 $('hq').addEventListener('click',e=>{if(!hq)return;wake();const a=e.target.closest('[data-h]')?.dataset.h;if(a==='pula')return fechaHQ();if(hq.so)return;
  if(hq.q.length<2){sfx('tap');return mostraQuadro(1)}if(!a&&hq.esp<1.2)return;if(hq.pag<TX_HQ.length/2-1){sfx('tap');paginaHQ(hq.pag+1)}else if(a)fechaHQ()});
