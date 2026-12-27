@@ -10,13 +10,12 @@ const garante=(k,n)=>{if(S.res[k]<n)S.res[k]=n};
 const miraObra=t=>place?place.t===t&&{el:'#okb'}:sheet?{el:`#dock [data-b=${t}]`}:noDock('[data-a=build]')?{el:'#dock [data-a=build]'}:{el:'#dock [data-a=close]'};
 const comeca=t=>S.b.some(b=>b.t===t);
 const PASSOS=[
- {fim:()=>objetivo(1),d:()=>[
-   {t:'Oi! Eu sou a Nina. Chegamos! Só que a nossa cápsula gastou todo o combustível na viagem.',img:'q1'},
-   {t:'Um planeta só já acabou uma vez, lembra? Por isso queremos cuidar bem daqui e espalhar a colônia por outros planetas.',img:'q2'},
-   {t:'Para isso, precisamos de uma nave nova, que vai e volta. Mas primeiro, vamos arrumar a nossa casa. Eu te mostro!',img:'q3'}]},
+ {fim:()=>bandeira(),d:()=>[
+   {t:'Chegamos! Eu sou a Nina, e a nossa cápsula gastou todo o combustível na viagem.',img:'q1'},
+   {t:'Para a colônia crescer em outros planetas, precisamos de uma nave nova. Vem, vamos começar!',img:'q2'}]},
  {t:'Toque em mim!',mira:()=>miraU(nina()),ok:()=>sel.some(u=>u.t==='explorador')||S.u.some(u=>u.cr==='ferro')},
  {t:'Agora toque na pedra de ferro, e eu vou buscar.',mira(){if(!sel.some(u=>u.t==='explorador'))return miraU(nina());const n=perto({x:0,y:0},S.n,n=>n.t==='ferro');return n&&{x:n.x,y:n.y-12,w:1}},ok:()=>S.u.some(u=>u.cr==='ferro'&&(u.st==='gather'||u.st==='ret'))},
- {t:'Isso! Enquanto eu cavo, arraste a tela para passear pela Lua.',entra(){S.gx=[cam.x,cam.y]},mira:()=>({arrasta:1}),ok:()=>S.gx&&Math.hypot(cam.x-S.gx[0],cam.y-S.gx[1])>90},
+ {get t(){return PC?'Isso! Enquanto eu cavo, passeie pela Lua com as teclas WASD ou segurando o botão direito.':'Isso! Enquanto eu cavo, arraste a tela para passear pela Lua.'},entra(){S.gx=[cam.x,cam.y]},mira:()=>PC?null:{arrasta:1},ok:()=>S.gx&&Math.hypot(cam.x-S.gx[0],cam.y-S.gx[1])>90},
  {t:'O ferro serve para construir. Vamos juntar 15!',v:()=>S.tot.ferro,m:15,ok:()=>S.tot.ferro>=15,mira(){const u=S.u.find(u=>u.st==='idle'&&u.t==='explorador');return passoT>5&&u&&!S.u.some(u=>u.cr==='ferro'&&u.st!=='idle')?miraU(u):null}},
  {t:'Está tudo escuro em volta. Toque na Cápsula para chamar um batedor.',entra:()=>garante('comida',20),mira:()=>({x:0,y:-46,w:1}),ok:()=>sel[0]?.t==='capsula'||cnt('batedor')||S.b[0].q.includes('batedor')},
  {t:'Crie um Batedor. Ele galopa no cavalinho e enxerga longe!',mira:()=>noDock('[data-t=batedor]')?{el:'#dock [data-t=batedor]'}:{x:0,y:-46,w:1},ok:()=>cnt('batedor')||S.b[0].q.includes('batedor')},
@@ -30,7 +29,7 @@ const PASSOS=[
 ];
 // conversa que abre cada fase; a fase 1 é o próprio passeio
 const FASES={1:{n:'Primeiros passos'},
- 2:{n:'Explorar a Lua',d:()=>[{t:'E a nave? Alguém que viveu aqui antes já sabia construir uma. Os desenhos estão num caderno, em 3 páginas perdidas pela Lua.',img:'projeto'},{t:'Procure as ondas amarelas no escuro. No caminho também há baús, mirantes e até amigos perdidos!',img:'bau'}]},
+ 2:{n:'Explorar a Lua',d:()=>[{t:'Alguém que viveu aqui antes já sabia construir uma nave. Os desenhos estão em 3 páginas de um caderno, perdidas pela Lua.',img:'projeto'},{t:'Procure as ondas amarelas no escuro. No caminho também há baús, mirantes e até amigos perdidos!',img:'bau'}]},
  3:{n:'Defender a colônia',d:()=>[{t:'As outras duas páginas estão vigiadas pelas Borrachas! O batedor é rápido, mas não sabe lutar.',img:'fab1'},{t:'Então precisamos de soldados, para buscar as páginas e proteger a nossa casa. Vamos fazer um Quartel!',img:'quartel'}]},
  4:{n:'A nave nova',d:()=>[{t:'Conseguimos as 3 páginas! Agora dá para montar a nave: o casco, o motor e as asas.',img:'nave3'},{t:'Com ela, a colônia cresce: levamos gente e sementes para outros planetas e trazemos o que falta aqui. A Lua continua sendo a nossa casa.',img:'q2'}]}}; // a última conversa de cada fase lembra o objetivo
 const guiando=()=>S.cap===1&&S.guia<PASSOS.length;
@@ -42,15 +41,17 @@ function guia(dt){if(S.cap!==1||dlg||paused||hq||S.voo)return;if(espera>0){esper
 function avanca(){S.guia++;passoT=0;mk2='';dk='';if(S.guia>=PASSOS.length)$('hud').dataset.g=9}
 // o que já foi apresentado aparece na tela; o resto espera a vez
 const nivelG=()=>!guiando()?9:S.guia<6?1:S.guia<10?2:3;
-function dialogo(T,fim,i=0){const q=T[i],ult=i===T.length-1;dlg={T,fim,i};paused=true;const pic=q.img==='projeto'?projeto(S.pg):q.img?`<img class="${/^q\d/.test(q.img)?'larga':''}" src="${IM[q.img]}" alt="">`:'';
- $('dlg').innerHTML=`<div class="fala paper"><div class="cena">${pic}</div><div class="quem"><img src="${IM.nina}" alt=""><p><b>Nina</b>${tx(q.t)}</p></div><div class="passa2">${S.guia===0?`<button class="pula3" data-g="pula">${tx('Já sei jogar')}</button>`:'<span></span>'}<button class="go paper" data-g="vai">${tx(ult?'Vamos!':'Continuar')}</button></div></div>`;$('dlg').hidden=false;sfx('tap')}
-$('dlg').addEventListener('click',e=>{if(!dlg)return;wake();const a=e.target.closest('[data-g]')?.dataset.g;if(a==='pula'){S.guia=99;S.semMao=1;$('hud').dataset.g=9;return fechaDlg()}if(a!=='vai')return;if(dlg.i<dlg.T.length-1)return dialogo(dlg.T,dlg.fim,dlg.i+1);const f=dlg.fim;fechaDlg();f&&f()});
+function dialogo(T,fim,i=0){const q=T[i];dlg={T,fim,i,em:performance.now()};paused=true;const gr=/^q\d/.test(q.img||''),pic=q.img==='projeto'?projeto(S.pg):q.img?`<img src="${IM[q.img]}" alt="">`:'';
+ $('dlg').innerHTML=`<div class="fala" data-g="vai">${pic?`<div class="mostra paper${gr?' gr':''}">${pic}</div>`:''}<img class="busto" src="${IM.nina}" alt=""><div class="bal paper" role="status"><b>Nina</b><p>${tx(q.t)}</p><i></i></div></div>${S.guia===0?`<button class="pula3" data-g="pula">${tx('Já sei jogar')}</button>`:''}`;$('dlg').hidden=false;sfx('tap')}
+// um toque em qualquer lugar segue a conversa
+function segueDlg(){if(!dlg||performance.now()-dlg.em<250)return;if(dlg.i<dlg.T.length-1)return dialogo(dlg.T,dlg.fim,dlg.i+1);const f=dlg.fim;fechaDlg();f&&f()}
+$('dlg').addEventListener('click',e=>{if(!dlg)return;wake();if(e.target.closest('[data-g=pula]')){S.guia=99;S.semMao=1;$('hud').dataset.g=9;return fechaDlg()}segueDlg()});
 function fechaDlg(){dlg=null;$('dlg').hidden=true;$('dlg').innerHTML='';paused=!$('pop').hidden;mk2=''}
 // faixa grande com o nome da fase
 function faixa(n){espera=2.6;$('toasts').innerHTML='';document.querySelectorAll('.faixa').forEach(e=>e.remove());const d=document.createElement('div');d.className='faixa';d.innerHTML=`<small>${tx('Fase {0}',n)}</small>${tx(FASES[n].n)}`;$('hud').append(d);setTimeout(()=>d.remove(),3400)}
 // mãozinha: acompanha o alvo a cada quadro
 const topoDock=()=>$('dock').getBoundingClientRect().top-22||H-150; // o painel de baixo muda de altura
-function mostraMao(now){const m=$('mao');const mis=!guiando(),p=on&&!paused&&!hq&&!S.voo&&S.cap===1&&(!mis||(!S.semMao&&passoT>(S.gp||ondas().length?1:3.5)))&&passoVale(),a0=p&&p.mira&&p.mira();let a=a0;
+function mostraMao(now){const m=$('mao');const mis=!guiando(),p=on&&!paused&&!hq&&!(espera>0)&&!S.voo&&S.cap===1&&(!mis||(!S.semMao&&passoT>(S.gp||ondas().length?1:3.5)))&&passoVale(),a0=p&&p.mira&&p.mira();let a=a0;
  if(p&&mis&&place&&a?.el!=='#okb')a={el:'#dock [data-a=cancel]'}; // ficou um desenho aberto que não é o da vez
  if(a&&a.w&&mis&&!P.size){const x=(a.x-cam.x)*cam.z+W/2,y=(a.y-cam.y)*cam.z+H/2;if(x<24||x>W-24||y<150||y>topoDock())a={el:'#mis'}} // longe: o cartão da Nina leva até lá
  if(!a||a.el&&!dom(a.el)){m.hidden=true;return}

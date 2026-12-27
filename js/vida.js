@@ -13,6 +13,7 @@ const DIZ={
  longe:['O que tem ali?','Quanta estrela!','Vou só mais um pouco!'],
  forte:['Por aqui, ninguém passa!','Estou de olho.'],
  ferida:['Coitadinho do chão.','Vamos plantar aqui?'],
+ frio:['Brrr!','Que friiio!','Meus dedinhos!','Cadê o fogo?'],
  fogo:['Que quentinho!','Conta uma história?','Lembra do nosso planeta?','Mais uma música!']};
 const PAPO=[['Viu aquela estrela?','Vi! Parecia de giz.'],['Desta vez, vamos cuidar.','Prometido!'],['Quem será que desenhou a Lua?','Alguém com um giz enorme!'],['Você ronca, sabia?','Eu não ronco!'],['Quer ser meu amigo?','Já sou!']];
 let falas=[],calado=new Map(),tPapo=4;
@@ -52,7 +53,7 @@ function artesVida(){for(const t in U){if(t==='piloto')continue;const cor=t==='c
    if(t==='cientista')for(const s of[-5,5])p.line(p.oval(s,-1.5,4.9),INK,1.4,1)})}
  SP.fogo=spr(70,80,35,66,3,(p,f)=>{const s=[-2.5,0,2.5][f];p.shape([[-17,2],[-19+s,-14],[-11,-30],[-6+s,-25],[-2+s,-49],[8+s,-31],[13,-35],[19+s,-15],[16,2]],'#ff8a24',2.4);p.fill([[-10,2],[-11+s,-11],[-4,-24],[1+s,-34],[6,-20],[11+s,-11],[9,2]],'#ffd23c');p.fill([[-5,2],[-5,-8],[s*.6,-17],[5,-8],[5,2]],'#fffbe0')})
  {const b=SP.fogueira.f[0],c=mk(b.width,b.height),q=c.getContext('2d');q.drawImage(b,0,0);q.drawImage(SP.fogo.f[1],33*Q,59*Q);IM.fogueira=IM.g_fogueira=recorte(c)}}
-const rosto=(o,f,y)=>{if(o.t==='piloto')return;const h=o.med?'medo':o.en<25&&trabalhador(o)?'sono':o.st==='fogo'&&o.sen||vidaEm(o.x,o.y)>35?'feliz':'';if(!h)return;if(o.t==='batedor')return img(SP['ro_'+o.t+h],0,o.x-3*o.face,o.y+y-50.5+(f>1&&f<6?[0,-4,-1.3,-5.2][f-2]:0),.8);img(SP['ro_'+o.t+h],0,o.x,o.y+y-33.5-(f>1&&f<6&&f%2?2:0))};
+const rosto=(o,f,y)=>{if(o.t==='piloto')return;const h=o.med?'medo':o.fr?'frio':o.en<25&&trabalhador(o)?'sono':o.st==='fogo'&&o.sen||vidaEm(o.x,o.y)>35?'feliz':'';if(!h)return;if(o.t==='batedor'&&S.cap===2)return img(SP['ro_'+o.t+h],0,o.x-34*o.face,o.y+y-46.5+(f>1&&f<6?[0,-1.5,-.5,-2][f-2]:0),.8);if(o.t==='batedor')return img(SP['ro_'+o.t+h],0,o.x-3*o.face,o.y+y-50.5+(f>1&&f<6?[0,-4,-1.3,-5.2][f-2]:0),.8);img(SP['ro_'+o.t+h],0,o.x,o.y+y-33.5-(f>1&&f<6&&f%2?2:0))};
 const pulinho=(o,now)=>o.st==='fogo'&&o.sen&&by[o.tg]?.canta?-Math.abs(Math.sin(now/210+o.id))*6:0;
 const luzFogo=(vis,now)=>{for(const b of S.b)if(b.t==='fogueira'&&b.done&&vis(b.x,b.y,150)){const q=calm?1:1+Math.sin(now/130)*.05+Math.sin(now/57)*.03;g.globalAlpha=.95;g.drawImage(LUZ.quente,b.x-170*q,b.y-104*q,340*q,214*q);g.globalAlpha=1}};
 const chama=(o,now)=>img(SP.fogo,calm?1:now/120|0,o.x,o.y-3);

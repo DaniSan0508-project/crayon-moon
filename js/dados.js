@@ -2,9 +2,9 @@ const $=i=>document.getElementById(i),TAU=Math.PI*2,INK='#1d2350',R=1250,CELL=40
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ---------- dados do jogo ---------- */
-const RES={comida:'Comida',ferro:'Ferro',gelo:'Gelo',cristal:'Cristal',helio:'Hélio'},RES0={...RES};
+const RES={comida:'Comida',ferro:'Ferro',gelo:'Gelo',cristal:'Cristal',helio:'Hélio',lenha:'Lenha'},RES0={...RES};
 const U={
- explorador:{n:'Explorador',cor:'#e4452c',hp:45,sp:64,cap:8,rate:{comida:1,ferro:1,gelo:.9,cristal:.7},build:1,dmg:3,range:22,cd:1,cost:{comida:20},t:7,d:'Faz de tudo um pouco: coleta, planta e constrói.'},
+ explorador:{n:'Explorador',cor:'#e4452c',hp:45,sp:64,cap:8,rate:{comida:1,ferro:1,gelo:.9,cristal:.7,lenha:1},build:1,dmg:3,range:22,cd:1,cost:{comida:20},t:7,d:'Faz de tudo um pouco: coleta, planta e constrói.'},
  fazendeiro:{n:'Fazendeiro',cor:'#4aa84e',hp:45,sp:60,cap:16,rate:{comida:2.6},dmg:2,range:22,cd:1,cost:{comida:25,gelo:5},t:8,d:'Vai sozinho para uma plantação livre. Colhe muito mais.'},
  minerador:{n:'Minerador',cor:'#f08a24',hp:60,sp:56,cap:16,rate:{ferro:2.4,gelo:2.2,cristal:2,helio:1.5},dmg:5,range:22,cd:1,cost:{comida:30,ferro:10},t:9,d:'Cava rápido e é o único que coleta hélio.'},
  construtor:{n:'Construtor',cor:'#3b8fd9',hp:60,sp:62,build:3,dmg:3,range:22,cd:1,cost:{comida:30,ferro:20},t:9,d:'Constrói três vezes mais rápido e conserta tudo sozinho.'},
@@ -14,6 +14,7 @@ const U={
  escudeiro:{n:'Escudeiro',cor:'#b5713a',hp:190,sp:58,dmg:8,range:24,cd:.8,war:1,bom:'serra',cost:{comida:30,ferro:25},t:9,d:'Aguenta muita pancada e luta de perto. Forte contra serras.'},
  lancador:{n:'Lançador',cor:'#7b4fd6',hp:60,sp:60,dmg:15,range:175,cd:1.8,war:1,bom:'tanque',cost:{comida:35,cristal:10},t:11,d:'Atira bolas de giz de longe e acerta vários. Forte contra tanques.'},
  guarda:{n:'Guarda',cor:'#2f56c8',hp:100,sp:64,dmg:9,range:115,cd:.8,war:1,bom:'robozinho',cost:{comida:35,ferro:20},t:10,d:'Atira rápido com raio laser. Forte contra robozinhos.'},
+ foguista:{n:'Foguista',cor:'#ff6a2b',hp:60,sp:62,cap:16,rate:{lenha:2.4},dmg:4,range:22,cd:1,cost:{comida:30,lenha:10},t:9,d:'Leva uma lanterna que aquece quem anda perto. Corta lenha muito mais rápido.'},
  piloto:{n:'Piloto',cor:'#14a3a0',hp:190,sp:108,dmg:20,range:140,cd:.9,war:1,fly:1,cost:{comida:50,cristal:30,helio:20},t:16,d:'Voa por cima de tudo num disco armado.'}
 };
 const B={
@@ -31,6 +32,7 @@ const B={
  laboratorio:{n:'Laboratório',hp:300,r:40,makes:'cientista',lab:1,cost:{ferro:100,cristal:40},t:18,un:['cristal',90],d:'Forma cientistas e pesquisa melhorias.'},
  hangar:{n:'Hangar',hp:460,r:46,makes:'piloto',cost:{ferro:150,cristal:80,helio:30},t:24,un:['helio',40],d:'Forma pilotos de disco voador.'},
  nave:{n:'Nave',hp:500,r:46,t:20,cost:{ferro:80},un:['pg',3],d:'Montada em três etapas, seguindo o caderno. Leva a colônia para outros planetas.'},
+ gigante:{n:'Fogueira gigante',hp:460,r:52,t:1,drop:[],d:'Quando acende, derrete o gelo por toda a volta e também serve de depósito.'},
  ninho:{n:'Toca das Borrachas',hp:260,r:34,foe:1,t:14,d:'Aqui nascem os soldados delas.'},
  canudo:{n:'Canudão',hp:180,r:30,foe:1,dep:1,t:12,d:'Suga as riquezas do chão.'},
  apontador:{n:'Torre Apontador',hp:240,r:24,foe:1,dmg:9,range:170,cd:1.3,t:14,d:'Atira lascas em quem chega perto.'},
@@ -50,6 +52,7 @@ const T={
  capacete:{n:'Capacete duro',d:'Bonecos com 35% mais vida',cost:{ferro:100,gelo:60},t:40},
  laser:{n:'Laser forte',d:'Guardas, pilotos e torres batem 40% mais',cost:{cristal:90,helio:15},t:45}
 };
+const COR={ferro:'#c25a3c',gelo:'#8fdcff',cristal:'#ff5fb0',helio:'#a98af5',comida:'#ff8a24',lenha:'#a86a3c'};
 const have=t=>S.b.filter(b=>b.t===t&&b.done).length,cnt=t=>S.u.filter(u=>u.t===t).length;
 const M=[
  ['Toque num explorador e depois numa pedra de ferro. Junte 15',()=>S.tot.ferro,15,'ferro',{comida:20}],

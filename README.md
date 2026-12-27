@@ -42,7 +42,9 @@ English and Portuguese. The game starts in the browser's language, and you can s
 | `js/historia.js` | Chapters, notebook and pages |
 | `js/guia.js` | Guided first phase with Nina, phase intros and the pointing hand |
 | `js/objetivo.js` | Goal of each place, lessons of chapter 1 and the invasion alarm |
-| `js/quadrinhos.js` | Animated comic that opens chapter 1 |
+| `js/gelo_arte.js` | Chapter 2 art: sleigh, giant campfires, lake, frozen trees, aurora |
+| `js/gelo.js` | Chapter 2 rules: warmth, wood, thin ice, footprints, thaw and the final defense |
+| `js/quadrinhos.js` | Story films: full-screen animated scenes, camera and crayon transitions |
 | `js/telas.js` | Title, pause and start-up |
 
 The files are plain scripts that share one scope, so their order in `index.html` matters.

@@ -5,12 +5,12 @@ const NIVEL=['','Bolinha de papel','Estojo','Fábrica'],
  PLANTA=[['canudo',1,45],['ninho',1,60],['apontador',2,60],['canudo',2,60],['apontador',2,70],['ninho',3,90],['apontador',3,80]],
  PRECO={sugadora:22,borracha:18,robozinho:24,serra:28,tanque:65},SOBE=[0,330,1100];
 const baseF=()=>S.ia&&by[S.ia.b],nivelF=()=>S.ia?.nv||1;
-const metaF=()=>S.cap?2:Math.min(20,2+Math.round(S.wave*1.5)+(S.dif>1?2:0)-(S.dif<1&&S.wave?1:0));
+const metaF=()=>S.cap?S.cap+1:Math.min(20,2+Math.round(S.wave*1.5)+(S.dif>1?2:0)-(S.dif<1&&S.wave?1:0));
 // quando acaba tudo por perto, elas vão cada vez mais longe
 const alcanceF=()=>440+nivelF()*90+(S.ia.raio||0);
 const tropa=()=>S.e.filter(e=>e.casa);
 function fundaBase(ang,r0,r1,escondida){for(let k=0;k<200;k++){const a=ang===undefined||k>80?rnd(0,TAU):ang+rnd(-.35,.35),r=rnd(r0,r1),x=Math.cos(a)*r,y=Math.sin(a)*r;if(!livre(x,y,64,46)||(escondida&&visto(x,y)))continue;return iaNova(newB('fabrica',x,y))}}
-function iaNova(b){S.ia={riq:25,nv:1,b:b.id,fila:null,up:0,rt:0};const tipos=S.cap?['ferro','cristal','ferro']:['ferro','gelo','cristal','ferro'];
+function iaNova(b){S.ia={riq:25,nv:1,b:b.id,fila:null,up:0,rt:0};const tipos=S.cap===2?['ferro','gelo','ferro']:S.cap?['ferro','cristal','ferro']:['ferro','gelo','cristal','ferro'];
  for(const t of tipos)for(let k=0;k<50;k++){const a=rnd(0,TAU),r=rnd(150,330),x=b.x+Math.cos(a)*r,y=b.y+Math.sin(a)*r;if(livre(x,y,26,24)){newN(t,x,y,280);break}}
  for(let i=0;i<2;i++)nasceF('sugadora')}
 function nasceF(t){const b=baseF(),e=nasceE(t,b);if(t==='sugadora'){e.tr=1;e.carry=0;return}const n=tropa().length,a=Math.atan2(-b.y,-b.x)+(n%5-2)*.3,r=118+(n/5|0)*26;e.casa=1;e.hx=b.x+Math.cos(a)*r;e.hy=b.y+Math.sin(a)*r;return e}
@@ -32,7 +32,8 @@ function pensa(dt){const I=S.ia,b=baseF();if(!I||!b)return;
  // produção: um por vez, mais rápida com tocas
  if(I.fila){if((I.fila.r-=dt*(1+n('ninho')*.6))<=0){nasceF(I.fila.t);I.fila=null}}
  else{const mw=S.cap?3:1+I.nv*2,poupa=quer||I.nv<max;let t=null;if(W.length<mw)t='sugadora';else if(X.length<metaF()+(poupa?0:2))t=I.prox??=tipoSoldado();if(t&&I.riq>=PRECO[t]){I.riq-=PRECO[t];I.fila={t,r:t==='tanque'?14:8};if(t!=='sugadora')I.prox=null}}
- if(S.cap){ // capítulo 1: uma invasão só, pequena, enquanto a nave é montada
+ if(S.cap===2){} // no Gelo Azul, o ataque é na última fogueira
+ else if(S.cap){ // capítulo 1: uma invasão só, pequena, enquanto a nave é montada
   if(!S.raid&&!S.voo&&etapa()>=2&&(I.rt+=dt)>10){S.raid=1;for(let i=0;i<3;i++)nasceE('borracha',b);anuncia()}}
  else if(S.next<=0&&X.length>=metaF())ataca()}
 function ataca(){const b=baseF();for(const e of tropa()){e.casa=0;delete e.hx;delete e.hy;e.tg=0}const w=S.wave+1;if(w%5===0)for(let i=0;i<w/5;i++)nasceE('robozao',b);S.next=[170,130,95][S.dif];anuncia()}
@@ -44,6 +45,6 @@ function trabalha(e,dt,d){const b=baseF();if(!b)return;e.wk=(e.wk||0)-dt;
  if(e.volta){const h=perto(e,S.b,x=>x.done&&B[x.t].dep)||b;if(anda(e,h.x,h.y,B[h.t].r+14,dt,d.sp,h.id)){S.ia.riq+=e.carry*[.7,1,1.3][S.dif];e.carry=0;e.volta=0;e.ac=0}return}
  let n=by[e.tg];if(!n||n.k!=='n'){n=(nivelF()>1&&e.id%3===0&&perto(b,S.n,q=>q.rico,820))||perto(b,S.n,()=>1,alcanceF());if(!n){anda(e,b.x+Math.cos(e.id)*110,b.y+Math.sin(e.id)*90,12,dt,d.sp,b.id);return}e.tg=n.id}
  if(n.rico&&!S.avJ&&visto(n.x,n.y)&&dist(e,n)<150){S.avJ=1;aviso(tx('As Borrachas também querem a jazida de {0}! Leve guerreiros.',RES[rec(n)].toLowerCase()),'sugadora',()=>foco(n),1)}
- if(anda(e,n.x+(e.id*37%30-15)*.5,n.y+(e.id*53%20-6),25,dt,d.sp,n.id)){e.wk=.2;e.face=n.x>e.x?1:-1;e.cr=n.t;e.ac=(e.ac||0)+2.1*dt;if(e.ac>=1){e.ac--;n.a--;e.carry++;if(Math.random()<.5)po(n.x+rnd(-12,12),n.y-12,{ferro:'#c25a3c',gelo:'#8fdcff',cristal:'#ff5fb0',helio:'#a98af5'}[n.t],2)}if(n.a<1){rem('n',n);fere(n,1);e.volta=1}if(e.carry>=12)e.volta=1}}
+ if(anda(e,n.x+(e.id*37%30-15)*.5,n.y+(e.id*53%20-6),25,dt,d.sp,n.id)){e.wk=.2;e.face=n.x>e.x?1:-1;e.cr=n.t;e.ac=(e.ac||0)+2.1*dt;if(e.ac>=1){e.ac--;n.a--;e.carry++;if(Math.random()<.5)po(n.x+rnd(-12,12),n.y-12,COR[n.t],2)}if(n.a<1){rem('n',n);if(n.t!=='lenha'&&n.t!=='fruta')fere(n,1);e.volta=1}if(e.carry>=12)e.volta=1}}
 function caiuF(o){if(o.t!=='fabrica')return aviso(tx('Você derrubou: {0}',B[o.t].n),o.t);S.ia=null;S.iaFim=1;for(const e of S.e.slice())if(!S.cap||e.tr||e.casa||e.hx===undefined){po(e.x,e.y-15,'#ff9fb8',8);rem('e',e)}for(const x of S.b.slice())if(B[x.t].foe){po(x.x,x.y-20,'#ff9fb8',12);rem('b',x)}
- if(S.cap){paga({ferro:80,cristal:40},1);sfx('done');aviso('Você acabou com o acampamento das Borrachas! +80 ferro, +40 cristal','borracha')}else{S.won=1;fim(1)}}
+ if(S.cap===2){paga({ferro:80,lenha:40},1);sfx('done');aviso('Você acabou com o acampamento das Borrachas! +80 ferro, +40 lenha','borracha')}else if(S.cap){paga({ferro:80,cristal:40},1);sfx('done');aviso('Você acabou com o acampamento das Borrachas! +80 ferro, +40 cristal','borracha')}else{S.won=1;fim(1)}}
