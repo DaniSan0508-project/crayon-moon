@@ -1,5 +1,9 @@
 /* ---------- idiomas / languages: a chave é o texto em português ---------- */
 const EN={
+ "{0} está em perigo! Toque para ver.":"{0} is in danger! Tap to see.",
+ "Estão atacando: {0}. Toque para ver.":"Under attack: {0}. Tap to see.",
+ "Ver anteriores":"See previous",
+ "Ver mais":"See more",
  "Tinha plantas, água e riquezas para todo mundo.":"It had plants, water and riches for everyone.",
  "Mas os bonecos usaram demais. E, pouco a pouco, a cor foi embora.":"But its people used too much. And little by little, the color went away.",
  "Do planeta, sobrou quase só um rascunho.":"Of the planet, almost only a sketch was left.",

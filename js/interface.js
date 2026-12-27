@@ -2,9 +2,17 @@
 const im=(t,c='')=>`<img src="${IM[t]}" alt="" class="${c}">`;
 const custo=c=>`<span class="cost">${Object.keys(c).map(k=>`<span data-c="${k},${c[k]}">${im(k)}${c[k]}</span>`).join('')}</span>`;
 $('res').innerHTML='';
-function aviso(s,t,fn,bad){const d=document.createElement('button');d.className='toast paper tap'+(bad?' bad':'');d.innerHTML=im(t)+'<span></span>';d.lastChild.textContent=tx(s);d.onclick=()=>{fn&&fn();d.remove()};$('toasts').prepend(d);while($('toasts').children.length>(S.cap?1:2))$('toasts').lastChild.remove();setTimeout(()=>d.remove(),bad?7000:5000)}
+function aviso(s,t,fn,bad){const d=document.createElement('button');d.className='toast paper tap'+(bad?' bad':'');d.innerHTML=im(t)+'<span></span>';d.lastChild.textContent=tx(s);d.onclick=()=>{fn&&fn();d.remove()};$('toasts').prepend(d);while($('toasts').children.length>(S.cap&&!$('toasts').querySelector('.bad')?1:2))$('toasts').lastChild.remove();setTimeout(()=>d.remove(),bad?7000:5000)}
 let alvoCam=null;const foco=o=>{alvoCam={x:o.x,y:o.y}};
 let dk='';
+/* fileiras de cartões: no dedo rolam sozinhas; no mouse, com a roda, arrastando ou pelas setas */
+const setas=c=>{const r=c.parentNode,m=c.scrollWidth-c.clientWidth;r.classList.toggle('tem-e',c.scrollLeft>4);r.classList.toggle('tem-d',c.scrollLeft<m-4)};
+function vesteCards(raiz){raiz.querySelectorAll('.cards').forEach(c=>{const r=document.createElement('div');r.className='rola';c.replaceWith(r);r.append(c);for(const[k,l,d]of[['e','Ver anteriores',-1],['d','Ver mais',1]]){const b=document.createElement('button');b.className='seta '+k;b.setAttribute('aria-label',tx(l));b.onclick=e=>{e.stopPropagation();sfx('tap');c.scrollBy({left:d*c.clientWidth*.7,behavior:calm?'auto':'smooth'})};r.append(b)}
+ c.addEventListener('scroll',()=>setas(c),{passive:true});c.addEventListener('wheel',e=>{if(c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollLeft+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?32:1)},{passive:false});
+ let p=null;c.addEventListener('dragstart',e=>e.preventDefault());c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button)p={x:e.clientX,s:c.scrollLeft,m:0}});
+ c.addEventListener('pointermove',e=>{if(!p||e.pointerType!=='mouse')return;if(!e.buttons){p=null;return}const d=e.clientX-p.x;if(!p.m&&Math.abs(d)>7){p.m=1;c.setPointerCapture(e.pointerId);c.classList.add('puxa')}if(p.m)c.scrollLeft=p.s-d});
+ const fim=()=>{if(p?.m){c.classList.remove('puxa');const nao=e=>{e.stopPropagation();e.preventDefault()};c.addEventListener('click',nao,{capture:true,once:true});setTimeout(()=>c.removeEventListener('click',nao,true),60)}p=null};c.addEventListener('pointerup',fim);c.addEventListener('pointercancel',fim);
+ setas(c);requestAnimationFrame(()=>setas(c))})}
 document.body.classList.toggle('pc',PC);
 const zIni=()=>clamp(Math.min(W/390,H/520)*.95,.95,1.9),zMax=()=>Math.max(1.9,zIni()*1.5);
 const trab=()=>sel.filter(u=>u.k==='u'&&U[u.t].build),parados=()=>S.u.filter(u=>(u.st==='idle'||(u.st==='fogo'&&!u.dep))&&!U[u.t].war&&u.t!=='batedor'&&u.t!=='medica'&&u.t!=='construtor'),exer=()=>S.u.filter(u=>U[u.t].war);
@@ -23,7 +31,7 @@ function dock(){const s=sel[0];let k,h;
  else if(s&&s.k==='u'){const by2={};sel.forEach(u=>by2[u.t]=(by2[u.t]||0)+1);const t=Object.keys(by2);k='u'+sel.map(u=>u.id+(u.auto?'a':'')).join();
   h=`<div class="head">${t.slice(0,3).map(x=>im(x)).join('')}<div><b>${t.length===1&&sel.length===1?s.nome:t.map(x=>by2[x]+' '+U[x].n.toLowerCase()).join(', ')}</b><p id="fz"></p>${sel.length===1?`<span class="bar"><u id="hp"></u></span>${U[s.t].war?'':'<span class="bar"><u id="en" style="background:#ffb52e"></u></span>'}`:''}</div><button class="x paper" data-a="close" aria-label="${tx('Soltar seleção')}">${im('x')}</button></div><div class="row">${trab().length?`<button class="big paper" data-a="build">${im('martelo')}${tx('Construir')}</button>`:''}${sel.some(u=>u.t==='batedor')?`<button class="big paper${sel.some(u=>u.auto)?' on':''}" data-a="auto">${im('olho')}${tx('Explorar sozinho')}</button>`:''}<button class="big blue paper" data-a="same">${im(s.t)}${tx('Todos iguais')}</button><button class="big paper" data-a="laco" id="lc">${im('laco')}${tx('Laço')}</button></div>`}
  else{k='d';h=`<div class="row"><button class="big paper" data-a="build" data-tecla="B">${im('martelo')}${tx('Construir')}</button><button class="big paper" data-a="idle" data-tecla="E">${im('zzz')}<span id="pn"></span></button><button class="big blue paper" data-a="army" data-tecla="F">${im('escudo')}<span id="an"></span></button><button class="big paper" data-a="laco" id="lc">${im('laco')}${tx('Laço')}</button></div>`}
- if(k!==dk){dk=k;$('dock').dataset.k=k;$('dock').innerHTML=h}
+ if(k!==dk){dk=k;$('dock').dataset.k=k;$('dock').innerHTML=h;vesteCards($('dock'))}
  const T1=(i,v)=>{const e=$(i);if(e&&e.textContent!==v)e.textContent=v},W1=(i,v)=>{const e=$(i);if(e)e.style.width=clamp(v*100,0,100)+'%'};
  T1('pn',tx('Parados {0}',parados().length));T1('an',tx('Defesa {0}',exer().length));$('lc')?.classList.toggle('on',!!laco);
  if(place){T1('pl',tx(place.ok?'Arraste o desenho ou toque no lugar.':'Aqui não cabe. Tente outro lugar.'));$('okb').classList.toggle('off',!place.ok)}

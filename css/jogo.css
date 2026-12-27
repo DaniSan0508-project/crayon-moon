@@ -141,3 +141,8 @@ body.cinema #hud,body.cinema #mao{visibility:hidden}
  #title{align-items:flex-start;justify-content:center;gap:4vh;padding-left:7vw;background:linear-gradient(90deg,#182258f2,#182258b0 34%,#18225800 62%)}#title h1{margin:0}#logo{width:min(40vw,560px)}#title nav{justify-items:start;margin-left:14px;width:360px}#title nav .lk{padding:0 12px}
 }
 @media (max-height:520px) and (orientation:landscape){#title h1{margin:0}#logo{width:min(44vw,300px)}#title{flex-direction:row;align-items:center}.mostra{display:none}}
+/* fileiras de cartões com o mouse */
+.rola{position:relative}.seta{display:none}.cards.puxa{cursor:grabbing}.cards.puxa *{pointer-events:none}
+@media (any-hover:hover) and (any-pointer:fine){.seta{position:absolute;top:50%;translate:0 -50%;width:46px;height:62px;z-index:1;background:var(--red);border:2.5px solid var(--line);border-radius:12px 9px 13px 8px}.seta::before{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;border:solid #fff;border-width:4px 4px 0 0;transform:translate(-68%,-50%) rotate(45deg)}.seta.e::before{transform:translate(-32%,-50%) rotate(225deg)}.seta.e{left:-4px}.seta.d{right:-4px}.tem-e>.seta.e,.tem-d>.seta.d{display:block}.seta:hover{scale:1.08}}
+@media (min-width:900px){#dock[data-k^=s]{width:min(980px,100%)}}
+#mini.briga{border-color:#ff8a24;animation:briga .7s infinite alternate}@keyframes briga{to{box-shadow:0 0 0 7px #ff8a2488}}#mini.invade.briga{border-color:#ff2a1a}

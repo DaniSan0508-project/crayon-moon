@@ -68,9 +68,9 @@ function achar(p,u){if(p.gelo||p.t==='amigo')return;if(p.t==='pegada'&&dlg)retur
  if(p.t==='pagina'){S.pg++;acharPagina(S.pg)}}
 const alvo=(a,r)=>{const e=perto(a,S.e,e=>!e.zz,r);if(e)return e;return perto(a,S.b,b=>B[b.t].foe&&visto(b.x,b.y),r+40)};
 const rem=(k,o)=>{const i=S[k].indexOf(o);if(i>=0)S[k].splice(i,1);delete by[o.id];sel=sel.filter(s=>s!==o)};
-function dano(o,g,de){if(o.t==='fabrica')g*=[0,2.2,1.4,1][nivelF()];o.hp-=g;if(S.cap&&(o.t==='capsula'||o.t==='nave'))o.hp=Math.max(1,o.hp);o.hit=.12;if(o.k==='e'&&o.hx!==undefined)for(const e of S.e)if(e.zz&&dist(e,o)<170)e.zz=0;
+function dano(o,g,de){if(o.t==='fabrica')g*=[0,2.2,1.4,1][nivelF()];o.hp-=g;if(S.cap&&(o.t==='capsula'||o.t==='nave'))o.hp=Math.max(1,o.hp);o.hit=.12;if(o.k==='u'||(o.k==='b'&&!B[o.t].foe))sobAtaque(o,de);if(o.k==='e'&&o.hx!==undefined)for(const e of S.e)if(e.zz&&dist(e,o)<170)e.zz=0;
  if(o.t==='fabrica'&&S.t-(o.def||-99)>22&&o.hp>0){o.def=S.t;for(let i=0;i<1+nivelF();i++)nasceE(nivelF()<2?'borracha':i%2?'serra':'robozinho',o);aviso('A base delas soltou defensores!','borracha',()=>foco(o),1)}
- if(o.k==='u'&&de&&o.st==='idle'&&!U[o.t].war)setU(o,'attack',de.id);if(o.k==='u'&&U[o.t].war&&o.st==='idle'&&de)setU(o,'attack',de.id);
+ if(o.k==='u'&&de&&o.t==='batedor'&&(o.auto||o.st==='idle'))foge(o,de);else if(o.k==='u'&&de&&o.st==='idle'&&!U[o.t].war)setU(o,'attack',de.id);if(o.k==='u'&&U[o.t].war&&o.st==='idle'&&de)setU(o,'attack',de.id);
  if(o.hp>0)return;
  if(o.t==='gigante')return apagaF(o);
  if(o.k==='e'){S.kills++;po(o.x,o.y-15,'#5d6780',10);po(o.x,o.y-15,'#e4452c',5);const f=o.t==='robozao'?40:o.t==='tanque'?12:4;S.res.ferro+=f;txt(o.x,o.y-30,'+'+f+' '+RES.ferro.toLowerCase(),INK);if(o.saco){paga(o.saco,1);txt(o.x,o.y-54,Object.keys(o.saco).map(k=>`+${o.saco[k]} ${RES[k].toLowerCase()}`).join(' '),'#1f7a38')}rem('e',o);sfx('hit')}
@@ -82,15 +82,16 @@ const nasceE=(t,f)=>{const a=rnd(0,TAU),k=1+Math.max(0,S.wave-3)*.07;const e=add
 function suga(e,o){const k=resv().filter(r=>S.res[r]>=1);if(!k.length)return;const r=k[Math.random()*k.length|0],n=Math.min(3,Math.floor(S.res[r]));S.res[r]-=n;(e.saco??={})[r]=(e.saco[r]||0)+n;txt(e.x+rnd(-14,14),e.y-46-rnd(0,24),`-${n} ${RES[r].toLowerCase()}`,'#c42410')}
 function passoE(e,dt){const d=E[e.t];e.cd-=dt;e.mv=(e.mv||0)-dt;e.hit=(e.hit||0)-dt;if(e.tr)return trabalha(e,dt,d);let o=by[e.tg];
  if(e.hx!==undefined){ // robô de guarda: dorme, acorda com visita e volta para casa
-  if(e.zz){if((tick+e.id)%15===0&&perto(e,S.u,()=>1,105)){e.zz=0;po(e.x,e.y-40,'#e4452c',6)}return}
+  if(e.zz){if(e.hp<e.mh)e.hp=Math.min(e.mh,e.hp+e.mh*.006*dt);if((tick+e.id)%15===0&&perto(e,S.u,()=>1,105)){e.zz=0;po(e.x,e.y-40,'#e4452c',6)}return}
   if(!e.vai&&(Math.hypot(e.x-e.hx,e.y-e.hy)>300||e.cac>6))e.vai=1; // foi longe ou cansou: volta até em casa, sem mudar de ideia no caminho
-  o=e.vai?null:perto(e,S.u,()=>1,215);if(!o){e.cac=0;if(anda(e,e.hx,e.hy,6,dt,d.sp)){e.vai=0;if(!e.casa)e.zz=1;e.hp=e.mh}return}
+  o=e.vai?null:perto(e,S.u,()=>1,215);if(!o){e.cac=0;if(anda(e,e.hx,e.hy,6,dt,d.sp)){e.vai=0;if(!e.casa)e.zz=1}return}
  }else if(!o||(tick+e.id)%20===0||e.cac>5){if(e.cac>5){e.cansou=S.t+12;e.cac=0}o=(S.t<(e.cansou||0)?null:perto(e,S.u,()=>1,170))||perto(e,S.b,b=>!B[b.t].foe&&(b.t!=='gigante'||b.aceso),240)||(by[e.alvo]?.aceso&&by[e.alvo])||S.b.find(b=>b.t==='capsula');e.tg=o?.id}
  if(!o)return;const chegou=anda(e,o.x,o.y,d.range+raioB(o)-4,dt,d.sp,o.id);e.cac=o.k==='u'&&!chegou?(e.cac||0)+dt*(e.rota?.4:1):0;if(chegou&&e.cd<=0){e.cd=d.cd;e.face=o.x>e.x?1:-1;if(d.range>60){raio(e,o,'#ff6a00',28,20);sfx('laser')}else sfx('hit');po(o.x,o.y-16,'#ffffff',3);dano(o,d.dmg*[.7,1,1.2][S.dif],e);if(e.t==='borracha'&&o.k==='b')suga(e,o);if(o.t==='capsula'&&!(S.alr>S.t)){S.alr=S.t+20;aviso(S.cap===2?'Estão atacando a Nave!':'Estão atacando a Cápsula!','capsula',()=>foco(o),1);sfx('alarm')}}}
 function passoB(b,dt){const d=B[b.t];b.hit-=dt;if(!b.done)return;
  if(b.q.length){b.qt+=dt/U[b.q[0]].t;if(b.qt>=1){b.qt=0;const t=b.q.shift(),u=newU(t,b.x+rnd(-18,18),b.y+d.r+14);S.made++;fala(u,tx('Oi! Eu sou {0}!',u.nome));po(u.x,u.y-20,U[t].cor,8);sfx('ok')}}
  if(b.rq){const s=S.u.filter(u=>u.st==='lab'&&u.tg===b.id&&u.wk>0).length;b.rt+=dt*Math.min(3,s)/T[b.rq].t;if(b.rt>=1){const old=S.u.map(u=>u.hp/maxhp(u));S.tech[b.rq]=1;S.u.forEach((u,i)=>u.hp=old[i]*maxhp(u));aviso(tx('Pesquisa pronta: {0}',T[b.rq].n),'laboratorio');b.rq='';sfx('done')}}
  if(d.dmg){b.cd-=dt;if(b.cd<=0){const o=d.foe?perto(b,S.u,()=>1,d.range):perto(b,S.e,()=>1,d.range);if(o){b.cd=d.cd;raio(b,o,d.foe?'#ff6a00':'#ff2f8e',b.t==='torre'?64:b.t==='fabrica'?31:64);sfx('laser');dano(o,d.dmg*(b.t==='torre'&&S.tech.laser?1.4:1)*(b.t==='fabrica'?.4+nivelF()*.2:1),0)}else b.cd=.2}}
+ if(b.t==='capsula')for(const u of S.u)if(u.hp<maxhp(u)&&dist(u,b)<190)u.hp=Math.min(maxhp(u),u.hp+2.5*dt); // em casa, todo mundo se recupera
  if(b.t==='enfermaria')for(const u of S.u)if(dist(u,b)<130&&u.hp<maxhp(u))u.hp=Math.min(maxhp(u),u.hp+3*dt)}
 // pegadas: só enfeite, não vão para o salvamento
 const pegadas=[],pisou=new Map();

@@ -76,7 +76,18 @@ function aulas(dt){const m=missaoG();if(S.treino===1&&!ondas().length)S.treino=2
 let tAlarme=0,nAlarme=0;
 function perigo(){tAlarme=0;nAlarme=0;S.viuInv=0;sfx('sirene');try{navigator.vibrate?.([180,90,180])}catch(e){}const p=$('perigo');p.hidden=false;p.style.animation='none';void p.offsetWidth;p.style.animation='';setTimeout(()=>p.hidden=true,3600)}
 function vigia(dt){const o=ondas();if(!o.length)return;if((tAlarme+=dt)>7&&nAlarme<5){tAlarme=0;const e=perto({x:0,y:0},o,()=>1);if(Math.hypot(e.x,e.y)>230){nAlarme++;sfx('alerta')}}}
-function sinalMini(){const o=ondas();mc.classList.toggle('invade',!!o.length);if(!o.length)return;const e=perto({x:0,y:0},o,()=>1),q=calm?.5:performance.now()/900%1,d=Math.hypot(e.x,e.y)||1;
+/* pedido de socorro: qualquer boneco ou construção atacada avisa, uma vez por briga */
+let brigas=[];
+function sobAtaque(o,de){let b=brigas.find(b=>Math.hypot(b.x-o.x,b.y-o.y)<280);const nova=!b;if(nova)brigas.push(b={});b.x=o.x;b.y=o.y;b.t=S.t;if(!nova||o.t==='capsula'||!on)return;
+ const guerra=o.k==='u'&&U[o.t].war&&o.st==='attack',onda=de&&de.hx===undefined&&!de.casa&&Math.hypot(o.x,o.y)<520;if(o.k==='u'&&!U[o.t].war)fala(o,'Socorro!',2.6);if((guerra&&naTela(o))||onda)return; // luta que a pessoa já está vendo ou invasão que já tocou a sirene
+ sfx('socorro');try{navigator.vibrate?.(120)}catch(e){}aviso(o.k==='u'?tx('{0} está em perigo! Toque para ver.',o.nome||U[o.t].n):tx('Estão atacando: {0}. Toque para ver.',B[o.t].n),o.t,()=>{foco(by[o.id]||b);if(by[o.id])sel=[o]},1)}
+// o batedor não luta: corre para longe e depois continua o passeio
+function foge(u,e){const c=S.b[0],d=Math.hypot(u.x-e.x,u.y-e.y)||1,h=Math.hypot(c.x-u.x,c.y-u.y)||1;let x=u.x+(u.x-e.x)/d*170+(c.x-u.x)/h*170,y=u.y+(u.y-e.y)/d*170+(c.y-u.y)/h*170;const q=Math.hypot(x,y);if(q>R-60){x*=(R-60)/q;y*=(R-60)/q}u.st='move';u.tx=x;u.ty=y;u.rota=null;naBeira(u)}
+const vivas=()=>brigas.filter(b=>S.t-b.t<5);
+// seta na borda apontando para a briga que está fora da tela
+function pintaBrigas(now){brigas=brigas.filter(b=>S.t>=b.t&&S.t-b.t<9);const z=cam.z;for(const b of vivas()){const x=(b.x-cam.x)*z+W/2,y=(b.y-cam.y)*z+H/2,base=W>=900?40:topoDock();if(x>20&&x<W-20&&y>70&&y<(W>=900?H-20:base))continue;const a=Math.atan2(y-H/2,x-W/2),px=clamp(x,34,W-34),py=clamp(y,W>=900?90:210,W>=900?H-130:base-26),k=1+(calm?0:Math.sin(now/130)*.13);g.save();g.translate(px,py);g.scale(k,k);g.fillStyle='#ff8a24';g.strokeStyle='#fffaf0';g.lineWidth=4;g.lineJoin='round';g.beginPath();g.arc(0,0,19,a+.55,a-.55+TAU);g.lineTo(Math.cos(a)*33,Math.sin(a)*33);g.closePath();g.stroke();g.fill();g.fillStyle='#fff';g.font='30px "Gochi Hand",cursive';g.textAlign='center';g.fillText('!',0,10);g.textAlign='left';g.restore()}}
+function miniBrigas(){const V=vivas();mc.classList.toggle('briga',!!V.length);const q=calm?.5:performance.now()/800%1;for(const b of V){mg.fillStyle='#ff8a24';mg.beginPath();mg.arc(b.x,b.y,62,0,TAU);mg.fill();mg.strokeStyle='#ff8a24';mg.lineWidth=34;mg.globalAlpha=1-q;mg.beginPath();mg.arc(b.x,b.y,70+q*230,0,TAU);mg.stroke();mg.globalAlpha=1}}
+function sinalMini(){miniBrigas();const o=ondas();mc.classList.toggle('invade',!!o.length);if(!o.length)return;const e=perto({x:0,y:0},o,()=>1),q=calm?.5:performance.now()/900%1,d=Math.hypot(e.x,e.y)||1;
  mg.setLineDash([70,55]);mg.lineDashOffset=calm?0:-performance.now()/9;mg.strokeStyle='#ff2a1a';mg.lineWidth=26;mg.beginPath();mg.moveTo(e.x,e.y);if(d>220)mg.lineTo(e.x/d*150,e.y/d*150);mg.stroke();mg.setLineDash([]);
  for(const k of[q,(q+.5)%1]){mg.globalAlpha=1-k;mg.lineWidth=34;mg.beginPath();mg.arc(e.x,e.y,60+k*230,0,TAU);mg.stroke()}mg.globalAlpha=1;
  for(const x of o){mg.fillStyle='#fff';mg.beginPath();mg.arc(x.x,x.y,62,0,TAU);mg.fill();mg.fillStyle='#ff2a1a';mg.beginPath();mg.arc(x.x,x.y,44,0,TAU);mg.fill()}}
