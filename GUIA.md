@@ -23,7 +23,7 @@ Regras que toda mudança no jogo segue.
 
 **Ritmo**
 1. Perigo sempre avisa antes: som, mapa e direção.
-2. Perder custa pouco e nunca apaga o progresso.
+2. Boneco que cai morre, e outro custa comida e minério. O progresso da história nunca se perde.
 3. Cada planeta traz um problema novo.
 4. Explorar é livre, mas sempre há um próximo passo definido.
 5. A dificuldade sobe por fase: cada uma pede um pouco mais do jogador que a anterior.

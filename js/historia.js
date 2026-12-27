@@ -12,7 +12,7 @@ const CAPS={1:{n:'O primeiro risco',pg:3,res:['comida','ferro','cristal'],b:['na
  ['Acenda uma Fogueira para todo mundo descansar',()=>have('fogueira'),1,0,{comida:20},2,'fogueira'],
  ['Construa a Base de Mineração (libera com 60 de ferro)',()=>have('mina'),1,'ferro',{comida:30},2,'mina'],
  ['Toque na Base de Mineração e crie um Minerador',()=>cnt('minerador'),1,'mina',{comida:20},2,'minerador'],
- ['Vá mais longe: ache a segunda página do caderno',()=>livresPg(),2,'pagina',{comida:30,ferro:20},2,'pag2'],
+ ['Ache a segunda página, em outra beirada da Lua',()=>livresPg(),2,'pagina',{comida:30,ferro:20},2,'pag2'],
  ['Ache cristal cor-de-rosa e junte 30',()=>S.tot.cristal,30,'cristal',{ferro:40},2,'cristal'],
  ['A última página está presa com as Borrachas. Construa um Quartel para formar soldados',()=>have('quartel'),1,0,{comida:40,cristal:10},3,'quartel'],
  ['Tenha 2 tipos diferentes de guerreiro',()=>new Set(exer().map(u=>u.t)).size,2,'quartel',{comida:40},3,'guerreiros'],
@@ -24,7 +24,8 @@ const CAPS={1:{n:'O primeiro risco',pg:3,res:['comida','ferro','cristal'],b:['na
  ['Toque na nave e monte o motor',()=>etapa(),2,'nave',{comida:40},4,'motor'],
  ['Agora as asas e a pintura',()=>etapa(),3,'nave',{comida:20},4,'asas'],
  ['Toque na nave, escolha a tripulação e decole',()=>S.voou,1,'nave',{},4,'decola']]}};
-function mundoCap(spot){const a=rnd(0,TAU);poi('pagina',620,700,0,a);poi('pagina',900,990,0,a+2.2);
+function mundoCap(spot){const a=rnd(0,TAU);poi('pagina',1090,1150,0,a);poi('pagina',1090,1150,0,a+2.2); // nas beiradas da Lua, uma longe da outra
+
  spot('cristal',330,420,1,200,a+.8);spot('cristal',430,700,4,220);spot('cristal',700,1100,4,240);spot('ferro',380,1100,12,250);spot('fruta',340,1050,7,170);
  for(let i=0;i<8;i++)poi('bau',320+i*45,480+i*80);poi('mirante',430,560,0,a+3.1);poi('mirante',700,900,0,a+1);poi('mirante',700,900,0,a+5.2);poi('perdido',520,640,0,a+5.1);fundaBase(a+4.24,840,940);prende(add('p',{k:'p',t:'pagina',x:0,y:0}));{const b=baseF();if(b)jazidas(Math.atan2(b.y,b.x),470,580,['ferro','cristal'])}cam={x:0,y:-10,z:zIni()};ver();zeraCor()}
 /* a última página fica presa numa jaulinha, na casa das Borrachas, com dois seguranças na porta */

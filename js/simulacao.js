@@ -59,7 +59,8 @@ function passoU(u,dt){const d=U[u.t],sp=d.sp*(S.tech.botas?1.25:1)*(vidaEm(u.x,u
 // batedor sozinho: procura o canto escuro mais perto, longe de robôs já vistos
 function explora(u){const v=perto(u,S.p,p=>!p.gelo&&!p.jaula&&p.t!=='amigo'&&p.t!=='pegada'&&visto(p.x,p.y)&&!S.e.some(e=>dist(e,p)<150),270);if(v){u.st='move';u.tx=v.x;u.ty=v.y;return} // viu uma coisa boa: vai buscar
  let b=null,m=1e9;for(let k=0;k<70;k++){const c=naLua[Math.random()*naLua.length|0];if(ex[c[0]]||noLago(c[1],c[2]))continue;const d=Math.hypot(c[1]-u.x,c[2]-u.y)+Math.hypot(c[1],c[2])*.35;if(d<m&&!S.e.some(e=>Math.hypot(e.x-c[1],e.y-c[2])<210&&visto(e.x,e.y))){m=d;b=c}}
- if(!b){if(S.desc>94){u.auto=0;aviso('O batedor já viu quase tudo!','batedor')}return}u.st='move';u.tx=b[1];u.ty=b[2]}
+ if(!b){const q=S.cap===1&&S.desc>88&&S.p.find(p=>p.t==='pagina'&&!p.jaula);if(q){q.dica=q.sig=1;u.st='move';u.tx=q.x;u.ty=q.y;return} // sobrou só um cantinho: é lá
+  if(S.desc>94){u.auto=0;aviso('O batedor já viu quase tudo!','batedor')}return}u.st='move';u.tx=b[1];u.ty=b[2]}
 const PREMIO=[{ferro:60},{comida:60},{cristal:25},{ferro:40,comida:30}];
 function achar(p,u){if(p.gelo||p.t==='amigo'||(p.jaula&&S.e.some(e=>e.seg===p.id)))return;if(p.t==='pegada'&&dlg)return;po(p.x,p.y-20,'#ffe45c',16);rem('p',p);
  if(p.t==='bau'){const q=S.cap===2?[{lenha:50},{comida:60},{ferro:40},{lenha:30,comida:30}][p.id%4]:PREMIO[p.id%PREMIO.length];paga(q,1);for(const k in q)S.tot[k]+=q[k];sfx('done');aviso(tx('Baú encontrado! {0}',Object.keys(q).map(k=>`+${q[k]} ${RES[k].toLowerCase()}`).join(', ')),'bau')}
@@ -76,8 +77,8 @@ function dano(o,g,de){if(o.t==='fabrica')g*=[0,2.2,1.4,1][nivelF()];o.hp-=g;if(S
  if(o.hp>0)return;
  if(o.t==='gigante')return apagaF(o);
  if(o.k==='e'){S.kills++;po(o.x,o.y-15,'#5d6780',10);po(o.x,o.y-15,'#e4452c',5);const f=o.t==='robozao'?40:o.t==='tanque'?12:o.t==='seguranca'?15:4;S.res.ferro+=f;txt(o.x,o.y-30,'+'+f+' '+RES.ferro.toLowerCase(),INK);if(o.saco){paga(o.saco,1);txt(o.x,o.y-54,Object.keys(o.saco).map(k=>`+${o.saco[k]} ${RES[k].toLowerCase()}`).join(' '),'#1f7a38')}rem('e',o);sfx('hit')}
- else if(o.k==='u'&&S.cap){po(o.x,o.y-20,U[o.t].cor,12);const c=S.b.find(b=>b.t==='capsula');o.hp=maxhp(o)*.4;o.x=c.x+rnd(-40,40);o.y=c.y+66;o.auto=0;o.carry=0;o.hv=0;setU(o,'idle');aviso(tx(S.cap===2?'{0} voltou para a nave para descansar':'{0} voltou para a cápsula para descansar',o.nome),o.t,()=>foco(o))}
- else if(o.k==='u'){po(o.x,o.y-20,U[o.t].cor,12);txt(o.x,o.y-40,tx('Ai!'),'#c42410');rem('u',o)}
+ else if(o.k==='u'&&S.cap&&o.id===S.nina){po(o.x,o.y-20,U[o.t].cor,12);const c=S.b.find(b=>b.t==='capsula');o.hp=maxhp(o)*.4;o.x=c.x+rnd(-40,40);o.y=c.y+66;o.auto=0;o.carry=0;o.hv=0;setU(o,'idle');aviso(tx(S.cap===2?'{0} voltou para a nave para descansar':'{0} voltou para a cápsula para descansar',o.nome),o.t,()=>foco(o))}
+ else if(o.k==='u')morre(o);
  else{shake=.5;po(o.x,o.y-30,'#5d6780',26);sfx('boom');const t=o.t;rem('b',o);if(t==='capsula')fim(0);else if(B[t].foe)caiuF(o);else aviso(tx('Perdemos: {0}',B[t].n),t,null,1)}}
 const nasceE=(t,f)=>{const a=rnd(0,TAU),k=1+Math.max(0,S.wave-3)*.07;const e=add('e',{k:'e',t,x:f.x+Math.cos(a)*95,y:f.y+Math.sin(a)*95,hp:E[t].hp*k*[.7,1,1.25][S.dif],cd:0,face:1,an:Math.random()*9});e.mh=e.hp;return e};
 // a borracha suga recursos da base e devolve tudo quando é derrotada
@@ -109,7 +110,7 @@ function passo(dt){S.t+=dt;tick++;if(S.voo)voa(dt);
  for(const A of[S.u,S.e])for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j],dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)<17&&Math.abs(dy)<13){const q=Math.hypot(dx,dy)||1,m=(17-q)*2.4*dt;if(m>0){const x=q>1?dx/q:(a.id%2?1:-1),y=q>1?dy/q:.3;a.x-=x*m;a.y-=y*m;b.x+=x*m;b.y+=y*m}}}
  if(tick%15===0){ver();cuida(.5);vive(.5)}if(S.cap===2){andaBo(dt);if(tick%6===0)gelo(.2)}
  if(tick%6===0)for(const p of S.p.slice()){const u=perto(p,S.u,()=>1,38);if(u)achar(p,u)}
- if(tick%30===0){for(const p of S.p)if(p.t==='pagina'){p.vig=vigias(p).length;p.sig=p.dica||(!p.jaula&&S.u.some(u=>dist(u,p)<(u.t==='batedor'?620:360)))}if(S.cap===1)papoJ();let n=0;for(const c of naLua)n+=ex[c[0]];S.desc=n/naLua.length*100;for(const A of[S.u,S.b])for(const o of A)if(!B[o.t]?.foe||visto(o.x,o.y))viu(o.t);for(const A of[S.e,S.n])for(const o of A)if(visto(o.x,o.y))viu(o.t)}
+ if(tick%30===0){for(const p of S.p)if(p.t==='pagina'){p.vig=vigias(p).length;p.sig=p.dica||(!p.jaula&&S.u.some(u=>dist(u,p)<(S.cap===1?(u.t==='batedor'?360:260):u.t==='batedor'?620:360)))}if(S.cap===1)papoJ();explicaMorte();let n=0;for(const c of naLua)n+=ex[c[0]];S.desc=n/naLua.length*100;for(const A of[S.u,S.b])for(const o of A)if(!B[o.t]?.foe||visto(o.x,o.y))viu(o.t);for(const A of[S.e,S.n])for(const o of A)if(visto(o.x,o.y))viu(o.t)}
  if(!S.won&&!S.cap&&S.next>0)S.next-=dt;if(tick%6===0){guia(.2);vigia(.2)}if(guiando()){S.meteor=Math.max(S.meteor,40)}else if(tick%15===0)pensa(.5);
  if((S.meteor-=dt)<=0){S.meteor=rnd(70,110);for(let k=0;k<30;k++){const a=rnd(0,TAU),r=rnd(180,650),x=Math.cos(a)*r,y=Math.sin(a)*r;if(livre(x,y,26,26)&&visto(x,y)){const o=S.cap===2?['ferro','gelo','ferro']:S.cap?['ferro','ferro','cristal']:['ferro','gelo','cristal','ferro','helio'],t=o[Math.random()*(S.wave>2||S.cap?o.length:4)|0];fx.push({k:'m',x,y,t,l:1.3,m:1.3});break}}}
  for(const t of lista())if(!S.seen[t]&&abre(t)&&!(S.t<S.avN)){S.seen[t]=1;S.avN=S.t+3;if(guiando())continue;sfx('done');aviso(t==='nave'?'Projeto completo! Já dá para construir a nave.':tx('Nova base liberada: {0}',B[t].n),t,()=>{sheet=1;sel=[]})}

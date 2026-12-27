@@ -42,7 +42,7 @@ function avanca(){S.guia++;passoT=0;mk2='';dk='';if(S.guia>=PASSOS.length)$('hud
 // o que já foi apresentado aparece na tela; o resto espera a vez
 const nivelG=()=>!guiando()?9:S.guia<6?1:S.guia<10?2:3;
 function dialogo(T,fim,i=0){const q=T[i];dlg={T,fim,i,em:performance.now()};paused=true;const gr=/^q\d/.test(q.img||''),pic=q.img==='projeto'?projeto(S.pg):q.img?`<img src="${IM[q.img]}" alt="">`:'';
- $('dlg').innerHTML=`<div class="fala" data-g="vai">${pic?`<div class="mostra paper${gr?' gr':''}">${pic}</div>`:''}<img class="busto" src="${IM.nina}" alt=""><div class="bal paper" role="status"><b>Nina</b><p>${tx(q.t)}</p><i></i></div></div>${S.guia===0?`<button class="pula3" data-g="pula">${tx('Já sei jogar')}</button>`:''}`;$('dlg').hidden=false;sfx('tap')}
+ $('dlg').innerHTML=`<div class="fala" data-g="vai">${pic?`<div class="mostra paper${gr?' gr':''}">${pic}</div>`:''}<img class="busto" src="${IM[q.cara||'nina']}" alt=""><div class="bal paper" role="status"><b>Nina</b><p>${tx(q.t)}</p><i></i></div></div>${S.guia===0?`<button class="pula3" data-g="pula">${tx('Já sei jogar')}</button>`:''}`;$('dlg').hidden=false;sfx('tap')}
 // um toque em qualquer lugar segue a conversa
 function segueDlg(){if(!dlg||performance.now()-dlg.em<250)return;if(dlg.i<dlg.T.length-1)return dialogo(dlg.T,dlg.fim,dlg.i+1);const f=dlg.fim;fechaDlg();f&&f()}
 $('dlg').addEventListener('click',e=>{if(!dlg)return;wake();if(e.target.closest('[data-g=pula]')){S.guia=99;S.semMao=1;$('hud').dataset.g=9;return fechaDlg()}segueDlg()});
@@ -53,14 +53,16 @@ function faixa(n){espera=2.6;$('toasts').innerHTML='';document.querySelectorAll(
 const topoDock=()=>$('dock').getBoundingClientRect().top-22||H-150; // o painel de baixo muda de altura
 function mostraMao(now){const m=$('mao');const mis=!guiando(),p=on&&!paused&&!hq&&!(espera>0)&&!S.voo&&S.cap===1&&(!mis||(!S.semMao&&passoT>(S.gp||ondas().length?1:3.5)))&&passoVale(),a0=p&&p.mira&&p.mira();let a=a0;
  if(p&&mis&&place&&a?.el!=='#okb')a={el:'#dock [data-a=cancel]'}; // ficou um desenho aberto que não é o da vez
- if(a&&a.w&&mis&&!P.size){const x=(a.x-cam.x)*cam.z+W/2,y=(a.y-cam.y)*cam.z+H/2;if(x<24||x>W-24||y<150||y>topoDock())a={el:'#mis'}} // longe: o cartão da Nina leva até lá
+ if(a&&a.w&&mis&&!P.size){const x=(a.x-cam.x)*cam.z+W/2,y=(a.y-cam.y)*cam.z+H/2;if(x<24||x>W-24||y<150||y>topoDock()||[[0,0],[20,0],[-20,0],[0,20],[0,-20]].some(([i,j])=>document.elementFromPoint(x+i,y+j)!==cv))a={el:'#mis'}} // longe: o cartão da Nina leva até lá
  if(!a||a.el&&!dom(a.el)){m.hidden=true;return}
  let x,y,r=30;if(a.arrasta){x=W/2+Math.sin(now/650)*70;y=H*.52;r=0}else if(a.el){const e=dom(a.el);let b=e.getBoundingClientRect();if(b.right>W-4||b.left<4){e.scrollIntoView({inline:'center',block:'nearest'});b=e.getBoundingClientRect()}x=b.left+b.width/2;y=b.top+b.height*.55;r=0}
  else{x=(a.x-cam.x)*cam.z+W/2;y=(a.y-cam.y)*cam.z+H/2;const fora=x<30||x>W-30||y<150||y>topoDock();if(fora&&!P.size&&!alvoCam)foco({x:a.x,y:a.y+20})}
  m.hidden=false;const s=calm?0:Math.sin(now/190)*5;const vira=y>H-105;m.style.transform=`translate(${x-10}px,${y+(vira?-4:a.el?4:6)+s}px)`+(vira?' scaleY(-1)':'');m.firstElementChild.style.display=r?'':'none'}
 function artesGuia(){
  IM.mao=spr(64,70,14,8,1,p=>{p.shape([[-4,0],[0,-6],[5,-1],[9,20],[14,16],[20,19],[25,18],[31,22],[37,22],[42,30],[42,44],[36,55],[17,56],[4,42],[-6,33],[-3,27],[4,29]],'#ffe3c4',2.8);p.line([[14,18],[16,30]],INK,1.8);p.line([[25,20],[26,31]],INK,1.8);p.line([[36,24],[36,32]],INK,1.8);p.shape(p.poly([12,56],[40,54],[42,64],[12,66]),'#e4452c',2.4)}).f[0].toDataURL();$('mao').lastElementChild.src=IM.mao;
- IM.nina=recorte((()=>{const a=SP.explorador,c=mk(a.f[0].width,a.f[0].height),q=c.getContext('2d');q.drawImage(a.f[0],0,0);q.drawImage(SP.ro_exploradorfeliz.f[0],(39-18)*Q,(72-33.5-16)*Q);return c})());
+ // rostinho triste, para as notícias ruins: sobrancelha caída, boca para baixo e uma lágrima
+ SP.ro_exploradortriste=spr(36,32,18,16,1,p=>{p.c.fillStyle=mix(U.explorador.cor,.22);p.path(p.oval(0,1.5,10.4,8));p.c.fill();p.line([[-8,-2.4],[-5,-4.6],[-2.6,-5.4]],INK,1.5);p.line([[8,-2.4],[5,-4.6],[2.6,-5.4]],INK,1.5);for(const x of[-4.6,4.6]){p.dot(x,0,1.9);p.dot(x-.6,-.7,.6,'#fff')}p.line([[-3.6,7.2],[-1.8,5.2],[0,4.6],[1.8,5.2],[3.6,7.2]],INK,1.7);p.shape([[6.4,2.2],[4.9,5],[6.4,6.6],[7.9,5]],'#8fd3f5',.9,'#3b8fd9')});
+ const busto=h=>recorte((()=>{const a=SP.explorador,c=mk(a.f[0].width,a.f[0].height),q=c.getContext('2d');q.drawImage(a.f[0],0,0);q.drawImage(SP['ro_explorador'+h].f[0],(39-18)*Q,(72-33.5-16)*Q);return c})());IM.nina=busto('feliz');IM.ninaT=busto('triste');
  const plan=(p,x,y,r,c,f)=>{p.shape(p.oval(x,y,r),c,2.6);f&&f()};
  // por que a nave: cápsula vazia, colônia em vários planetas, nave que vai e volta
  IM.q1=spr(240,118,0,0,1,p=>{ceu(p);p.fill([[-10,92],[80,82],[160,90],[250,80],[250,130],[-10,130]],'#c4c7d1');p.line([[-6,92],[80,83],[160,90],[246,81]],'#f1f2f6',3);dentro(p,84,98,.78,()=>predio.capsula(p,0));p.shape(p.rect(146,30,26,54),'#fffaf0',2.6);p.fill(p.rect(150,74,18,7),'#e4452c');for(let i=0;i<4;i++)p.line(L(162,38+i*10,170,38+i*10),INK,1.8);p.shape([[190,40],[183,54],[190,62],[197,54]],'#ff8a24',2.2);p.line(L(178,36,204,66),'#e4452c',4);dentro(p,212,104,.62,()=>boneco('explorador',p,0))}).f[0].toDataURL();

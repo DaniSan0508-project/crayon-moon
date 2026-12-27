@@ -31,7 +31,8 @@ English and Portuguese. The game starts in the browser's language, and you can s
 | `js/idiomas.js` | English texts (`EN`) and language switch |
 | `js/desenhos.js` | Crayon drawing tools and every sprite |
 | `js/estado.js` | Game state, new game, save and load |
-| `js/som.js` | Sounds and music |
+| `js/som.js` | Sound effects |
+| `js/musica.js` | Soundtracks, written as notes and played by the browser |
 | `js/simulacao.js` | Gathering, exploring, combat and waves |
 | `js/cena.js` | Drawing the map and minimap |
 | `js/jardim.js` | Color of the Moon: gardens, hurt ground, butterflies and bunnies |

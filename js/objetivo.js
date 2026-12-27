@@ -37,7 +37,7 @@ function miraPagina(){const p=paginaAlvo();if(!p)return null;p.dica=p.sig=1;cons
  if(!sel.some(u=>G.includes(u)))return guerra?miraTropa():miraU(G[0]);
  const e=guerra&&perto(p,v,e=>visto(e.x,e.y));return e?{x:e.x,y:e.y-14,w:1}:{x:p.x,y:p.y,w:1}}
 // páginas livres: o batedor procura; quando a onda amarela aparece, dá para mandar ele direto
-function miraLivre(){const p=S.p.filter(p=>p.t==='pagina'&&!p.jaula).sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y)),o=p.find(p=>p.sig);if(!o){if(passoT>110&&p[0])p[0].dica=p[0].sig=1;return miraExplora()}
+function miraLivre(){const p=S.p.filter(p=>p.t==='pagina'&&!p.jaula).sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y)),o=p.find(p=>p.sig);if(!o){if(passoT>240&&p[0])p[0].dica=p[0].sig=1;return miraExplora()}
  const G=S.u.filter(u=>u.t==='batedor');if(!G.length)return miraExplora();if(G.some(u=>u.st==='move'&&Math.hypot(u.tx-o.x,u.ty-o.y)<60))return null;return sel.some(u=>G.includes(u))?{x:o.x,y:o.y,w:1}:miraU(G[0])}
 const sinalPg=()=>S.p.some(p=>p.t==='pagina'&&!p.jaula&&p.sig)?'Onda amarela! Selecione o batedor e toque nela.':'';
 function miraEtapa(c){const b=nave();if(!b||!b.done)return null;const k=c&&faltaDe(c)[0];if(k)return miraColeta(k);return sel[0]===b?{el:`#dock [data-a=${c?'etapa':'tripula'}]`}:miraB(b)}
@@ -46,8 +46,8 @@ function treino(){S.treino=1;const b=baseF()||{x:0,y:-900},a=Math.atan2(b.y,b.x)
 // d: conversa que abre a missão · p: passinhos antes dela · mira: mãozinha · custo: mostra o que falta
 const GUIAS={
  desc:{p:[{t:'O minimapa mostra o que já vimos da Lua. Toque nele para espiar!',mira:()=>({el:'#mini'}),ok:()=>S.viuMini}],mira:miraExplora},
- pag1:{d:()=>[{t:'Agora o batedor procura as páginas pela Lua. Quando ele chegar perto de uma, aparecem ondas amarelas!',img:'pagina'}],t:sinalPg,mira:miraLivre},
- pag2:{d:()=>[{t:'A segunda página está bem mais longe. Deixe o batedor explorar, ou mande você mesmo para o escuro!',img:'batedor'}],t:sinalPg,mira:miraLivre},
+ pag1:{d:()=>[{t:'O vento levou as páginas para as beiradas da Lua! Perto de uma, aparecem ondas amarelas.',img:'pagina'}],t:sinalPg,mira:miraLivre},
+ pag2:{d:()=>[{t:'A segunda página está em outra beirada, longe da primeira. Veja no minimapa o que ainda está escuro!',img:'batedor'}],t:sinalPg,mira:miraLivre},
  fogueira:{d:()=>[{t:'Uma página já é nossa! Agora, uma fogueira: quem cansa descansa nela e volta sozinho ao trabalho.',img:'fogueira'}],mira:()=>miraFaz('fogueira'),custo:()=>B.fogueira.cost},
  mina:{mira:()=>S.tot.ferro<60?miraColeta('ferro'):miraFaz('mina'),custo:()=>B.mina.cost},
  minerador:{d:()=>[{t:'Cada base ensina uma profissão. Aqui nascem os mineradores, que cavam muito mais rápido.',img:'minerador'}],mira:()=>miraTreina('mina','minerador')},
@@ -57,18 +57,25 @@ const GUIAS={
  treino:{d:()=>[{t:'Atenção: as Borrachas vêm aí! Toda vez que elas invadem, o alarme toca e um sinal vermelho pisca no minimapa.',img:'borracha'},{t:'Vou te mostrar como a gente se defende. Fique calmo, a cápsula aguenta!',img:'guarda'}],depois:treino,
   mira(){const e=perto({x:0,y:0},ondas(),()=>1);if(!e)return null;if(!S.viuInv)return{el:'#wave'};if(exer().some(u=>u.st==='attack'))return null;return sel.some(u=>u.k==='u'&&U[u.t].war)?{x:e.x,y:e.y-14,w:1}:miraTropa()},
   t:()=>!S.viuInv?'Toque no aviso vermelho para ver onde elas estão.':sel.some(u=>u.k==='u'&&U[u.t].war)?'Agora toque numa Borracha para atacar!':'Toque em Defesa para chamar todos os guerreiros.'},
- cor:{d:()=>[{t:'Conseguimos! Por onde passam, elas apagam a cor, então vamos plantar jardins para trazer tudo de volta.',img:'jardim'}],mira:()=>S.b.some(b=>b.t==='jardim'&&(!b.done||S.t-b.nasc<14))||have('jardim')>7?null:miraFaz('jardim'),custo:()=>B.jardim.cost},
+ cor:{d:()=>[{t:'Conseguimos! Por onde passam, elas apagam a cor, então vamos plantar jardins para trazer tudo de volta.',img:'jardim'}],mira:()=>S.b.some(b=>b.t==='jardim'&&(!b.done||S.t-b.nasc<14))||have('jardim')>13?null:miraFaz('jardim'),custo:()=>B.jardim.cost},
  exercito:{d:()=>[{t:'As Borrachas crescem com as riquezas que sugam da Lua. Derrote as sugadoras, e elas demoram mais para evoluir!',img:'sugadora'},{t:'Quando tivermos 5 guerreiros, vamos juntos buscar a página da jaulinha.',img:'jaula'}],mira:()=>soldados()<5?miraSoldado():null},
- jaula:{d:()=>[{t:'Chegou a hora! Os dois seguranças se acham muito importantes, mas nós temos um exército.',img:'seguranca'},{t:'Toque em Defesa para chamar todos e depois toque num segurança. Quem se machucar volta para casa e se recupera.',img:'escudeiro'}],mira:miraPagina,
+ jaula:{d:()=>[{t:'Chegou a hora! Os dois seguranças se acham muito importantes, mas nós temos um exército.',img:'seguranca'},{t:'Toque em Defesa para chamar todos e depois toque num segurança. Cuidado: quem cair não volta.',img:'escudeiro'}],mira:miraPagina,
   t:()=>!segs().length?'Caminho livre! Leve alguém até a jaulinha para abrir.':exer().length<5?'Precisamos de 5 guerreiros para vencer os seguranças.':sel.some(u=>u.k==='u'&&U[u.t].war)?'Agora toque num segurança!':'Exército pronto! Toque em Defesa para chamar todos.',cont:()=>segs().length&&exer().length<5?[exer().length,5]:null},
  casco:{mira:()=>miraFaz('nave'),custo:()=>B.nave.cost},
  motor:{mira:()=>miraEtapa(CUSTO_ET[1]),custo:()=>CUSTO_ET[1]},
  asas:{mira:()=>miraEtapa(CUSTO_ET[2]),custo:()=>CUSTO_ET[2]},
  decola:{d:()=>[{t:'A nave está pronta, conseguimos juntos! Escolha quem vai e aperte Decolar.',img:'nave3'}],mira:()=>miraEtapa()}};
 const missaoG=()=>S.cap===1&&!guiando()&&missoes()[S.mis],guiaM=()=>GUIAS[missaoG()?.[6]];
+// perdeu gente demais: antes de seguir, a colônia se refaz
+function reforco(m){if(S.treino!==2||m[5]<3)return null;const mao=S.u.filter(u=>U[u.t].rate?.ferro).length,q=ondas().length?1:m[5]>3?2:0;
+ if(mao<2)return{t:'Falta gente para trabalhar! Crie outro explorador na Cápsula.',v:()=>mao,m:2,mira:()=>miraTreina('capsula','explorador'),custo:()=>U.explorador.cost,mis:1,cara:'ninaT'};
+ if(exer().length<q)return{t:have('quartel')?'Ficamos sem soldados! Vamos formar outros no Quartel.':'Ficamos sem soldados! Vamos construir outro Quartel.',v:()=>exer().length,m:q,mira:()=>soldados()<q?miraSoldado():null,mis:1,cara:'ninaT'};return null}
+// sem ninguém para enfrentar, elas pegam o que querem e vão embora: perder não vira castigo sem fim
+let semEx=0;
+function cansam(dt){if(S.cap!==1||!ondas().length||exer().length){semEx=0;return}if((semEx+=dt)<25)return;semEx=0;const b=baseF();for(const e of ondas())if(b){const a=Math.random()*TAU;e.hx=b.x+Math.cos(a)*130;e.hy=b.y+Math.sin(a)*130;e.casa=1;e.vai=1;e.tg=0}else rem('e',e);aviso('As Borrachas se cansaram e foram embora.','borracha')}
 // o passo que está valendo agora, com texto e mira
 function passoVale(){if(guiando())return PASSOS[S.guia];const m=missaoG();if(!m)return null;const inv=ondas().length&&exer().length,g=inv?GUIAS.treino:guiaM(); // invasão passa na frente de tudo
- if(inv)return{t:g.t(),mira:g.mira,mis:1};const s=S.gm===m[6]&&g?.p?.[S.gp];const c=g?.cont?.();return s||{t:g?.t?.()||m[0],v:c?()=>c[0]:m[1],m:c?c[1]:m[2],mira:g?.mira,custo:S.b.some(b=>!b.done&&!B[b.t].foe)?null:g?.custo,mis:1}}
+ if(inv)return{t:g.t(),mira:g.mira,mis:1};const rf=reforco(m);if(rf)return rf;const s=S.gm===m[6]&&g?.p?.[S.gp];const c=g?.cont?.();return s||{t:g?.t?.()||m[0],v:c?()=>c[0]:m[1],m:c?c[1]:m[2],mira:g?.mira,custo:S.b.some(b=>!b.done&&!B[b.t].foe)?null:g?.custo,mis:1}}
 function aulas(dt){const m=missaoG();if(S.treino===1&&!ondas().length)S.treino=2;if(!m)return;const g=GUIAS[m[6]];
  if(S.gm!==m[6]){S.gm=m[6];S.gp=0;passoT=0;mk2=''}passoT+=dt;S.gd??={};
  if(g?.d&&!S.gd[m[6]]&&!ondas().length)return dialogo(g.d(),()=>{S.gd[m[6]]=1;g.depois?.()});
@@ -79,12 +86,21 @@ function aulas(dt){const m=missaoG();if(S.treino===1&&!ondas().length)S.treino=2
 /* alarme de invasão: sirene, borda vermelha e sinal no minimapa */
 let tAlarme=0,nAlarme=0;
 function perigo(){tAlarme=0;nAlarme=0;S.viuInv=0;sfx('sirene');try{navigator.vibrate?.([180,90,180])}catch(e){}const p=$('perigo');p.hidden=false;p.style.animation='none';void p.offsetWidth;p.style.animation='';setTimeout(()=>p.hidden=true,3600)}
-function vigia(dt){const o=ondas();if(!o.length)return;if((tAlarme+=dt)>7&&nAlarme<5){tAlarme=0;const e=perto({x:0,y:0},o,()=>1);if(Math.hypot(e.x,e.y)>230){nAlarme++;sfx('alerta')}}}
+function vigia(dt){cansam(dt);const o=ondas();if(!o.length)return;if((tAlarme+=dt)>7&&nAlarme<5){tAlarme=0;const e=perto({x:0,y:0},o,()=>1);if(Math.hypot(e.x,e.y)>230){nAlarme++;sfx('alerta')}}}
 /* pedido de socorro: qualquer boneco ou construção atacada avisa, uma vez por briga */
 let brigas=[];
+/* quem cai morre de verdade. No lugar fica uma caveirinha de giz, que some sozinha */
+const TUMBA=18;let ultM=null;
+const tumbas=()=>S.cv=(S.cv||[]).filter(c=>S.t-c.t<TUMBA),apagaT=c=>Math.min(1,(TUMBA-(S.t-c.t))/5);
+function morre(o){po(o.x,o.y-20,U[o.t].cor,14);po(o.x,o.y-8,'#fffaf0',8);rem('u',o);tumbas().push({x:o.x,y:o.y,t:S.t});S.mortes=(S.mortes||0)+1;if(!on)return;sfx('morreu');$('toasts').querySelector(`[data-u="${o.id}"]`)?.remove();
+ const ja=ultM&&ultM.s===S&&S.t-ultM.t<5&&ultM.el.isConnected,n=ja?ultM.n+1:1;if(ja)ultM.el.remove();aviso(n>1?tx('Perdemos {0} bonecos. Toque para ver onde.',n):tx('{0} morreu. Toque para ver onde.',o.nome||U[o.t].n),'caveira',()=>foco({x:o.x,y:o.y}),1);ultM={s:S,t:S.t,n,el:$('toasts').firstChild}}
+// na primeira vez, e só depois da briga, a Nina explica
+function explicaMorte(){if(!S.cap||!S.mortes||S.avMorte||dlg||guiando()||ondas().length||vivas().length||!$('pop').hidden)return;S.avMorte=1;dialogo([{t:'Perdemos um amigo. Para ter outro no lugar, vamos precisar de comida e minério.',img:'caveira',cara:'ninaT'}])}
+function pintaTumbas(vis){for(const c of tumbas())if(vis(c.x,c.y,40)){const e=calm?1:Math.min(1,(S.t-c.t)*3);g.globalAlpha=Math.max(0,apagaT(c));img(SP.caveira,0,c.x,c.y,e);g.globalAlpha=1}}
+function miniTumbas(){for(const c of tumbas()){mg.globalAlpha=Math.max(0,apagaT(c));mg.drawImage(SP.caveira.f[0],c.x-150,c.y-160,300,300);mg.globalAlpha=1}}
 function sobAtaque(o,de){let b=brigas.find(b=>Math.hypot(b.x-o.x,b.y-o.y)<280);const nova=!b;if(nova)brigas.push(b={});b.x=o.x;b.y=o.y;b.t=S.t;if(!nova||o.t==='capsula'||!on)return;
  const guerra=o.k==='u'&&U[o.t].war&&o.st==='attack',onda=de&&de.hx===undefined&&!de.casa&&Math.hypot(o.x,o.y)<520;if(o.k==='u'&&!U[o.t].war)fala(o,'Socorro!',2.6);if((guerra&&naTela(o))||onda)return; // luta que a pessoa já está vendo ou invasão que já tocou a sirene
- sfx('socorro');try{navigator.vibrate?.(120)}catch(e){}aviso(o.k==='u'?tx('{0} está em perigo! Toque para ver.',o.nome||U[o.t].n):tx('Estão atacando: {0}. Toque para ver.',B[o.t].n),o.t,()=>{foco(by[o.id]||b);if(by[o.id])sel=[o]},1)}
+ sfx('socorro');try{navigator.vibrate?.(120)}catch(e){}aviso(o.k==='u'?tx('{0} está em perigo! Toque para ver.',o.nome||U[o.t].n):tx('Estão atacando: {0}. Toque para ver.',B[o.t].n),o.t,()=>{foco(by[o.id]||b);if(by[o.id])sel=[o]},1);$('toasts').firstChild.dataset.u=o.id}
 // o batedor não luta: corre para longe e depois continua o passeio
 function foge(u,e){const c=S.b[0],d=Math.hypot(u.x-e.x,u.y-e.y)||1,h=Math.hypot(c.x-u.x,c.y-u.y)||1;let x=u.x+(u.x-e.x)/d*170+(c.x-u.x)/h*170,y=u.y+(u.y-e.y)/d*170+(c.y-u.y)/h*170;const q=Math.hypot(x,y);if(q>R-60){x*=(R-60)/q;y*=(R-60)/q}u.st='move';u.tx=x;u.ty=y;u.rota=null;naBeira(u)}
 const vivas=()=>brigas.filter(b=>S.t-b.t<5);
@@ -97,6 +113,7 @@ function sinalMini(){miniBrigas();const o=ondas();mc.classList.toggle('invade',!
  for(const x of o){mg.fillStyle='#fff';mg.beginPath();mg.arc(x.x,x.y,62,0,TAU);mg.fill();mg.fillStyle='#ff2a1a';mg.beginPath();mg.arc(x.x,x.y,44,0,TAU);mg.fill()}}
 const artesObj=()=>{SP.seguranca=spr(84,92,42,80,4,(p,f)=>{p.c.scale(.92,.92);arteSeg(p,f)});IM.seguranca=IM.g_seguranca=recorte(SP.seguranca.f[0]);
  // a página espia assustada por trás das grades
+ SP.caveira=spr(60,60,30,34,1,p=>{for(const[a,b,c,d]of[[-21,8,21,20],[21,8,-21,20]]){p.line(L(a,b,c,d),INK,9);p.line(L(a,b,c,d),'#fffaf0',5)}for(const[x,y]of[[-22,6],[-23,11],[22,6],[23,11],[-22,18],[-20,22],[22,18],[20,22]])p.shape(p.oval(x,y,2.6),'#fffaf0',1.6);p.shape([[-17,-10],[-14,-22],[0,-28],[14,-22],[17,-10],[13,0],[9,3],[9,11],[-9,11],[-9,3],[-13,0]],'#fffaf0',2.8);p.shape(p.oval(-7,-9,4.6,5.2),INK,1);p.shape(p.oval(7,-9,4.6,5.2),INK,1);p.line([[-2,0],[0,-3],[2,0]],INK,2);p.line(L(-3,5,-3,11),INK,1.8);p.line(L(3,5,3,11),INK,1.8)});IM.caveira=recorte(SP.caveira.f[0]);
  SP.jaula=spr(104,112,52,94,2,(p,f)=>{const s=f?1:-1;p.shape(p.oval(0,2,42,11),'#5d6780',2.6);p.line([[-34,-4],[-34,-58],[-20,-76],[0,-82],[20,-76],[34,-58],[34,-4]],'#8d96aa',3);
   p.shape(p.poly([-17+s,-6],[-19+s,-54],[17+s,-56],[19+s,-7]),'#fffaf0',2.4);for(let i=0;i<3;i++)p.line(L(-12+s,-18+i*5,13+s,-18+i*5),'#9cc4ea',1.4);p.shape(p.oval(-6+s,-42,4.6,5.4),'#fff',1.6);p.shape(p.oval(8+s,-42,4.6,5.4),'#fff',1.6);p.dot(-5+s*2,-41,2);p.dot(9+s*2,-41,2);p.line([[-4+s,-30],[1+s,-33],[6+s,-30]],INK,1.8);p.shape([[16+s,-52],[13+s,-46],[17+s,-43],[20+s,-47]],'#8fd3f5',1.3);
   for(const x of[-34,-20,-7,7,20,34]){const y=x%34?-78+Math.abs(x)*.12:-58;p.line(L(x,2,x,y),INK,5.4);p.line(L(x,2,x,y),'#aab2c4',2.6)}p.line([[-34,-58],[-20,-74],[0,-82],[20,-74],[34,-58]],INK,6);p.line([[-34,-58],[-20,-74],[0,-82],[20,-74],[34,-58]],'#aab2c4',3);p.line(L(-34,-30,34,-30),INK,5);p.line(L(-34,-30,34,-30),'#aab2c4',2.4);
