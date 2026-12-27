@@ -7,27 +7,39 @@ const CAPS={1:{n:'O primeiro risco',pg:3,res:['comida','ferro','cristal'],b:['na
  ['Toque na Cápsula e crie um Batedor',()=>cnt('batedor'),1,'capsula',{comida:15},1,'batedor'],
  ['Cumpra a promessa: plante um Jardim e veja a cor voltar',()=>have('jardim'),1,0,{comida:20},1,'jardim'],
  ['Construa uma Casinha para caber mais gente',()=>have('casinha'),1,0,{comida:20},1,'casinha'],
- ['Selecione o batedor e toque em Explorar sozinho. Descubra 25% da Lua',()=>S.desc,25,0,{ferro:20},2,'desc'],
- ['Siga o sinal amarelo e ache uma página do caderno',()=>S.pg,1,'pagina',{comida:30},2,'pag1'],
+ ['Selecione o batedor e toque em Explorar sozinho. Descubra 20% da Lua',()=>S.desc,20,0,{ferro:20},2,'desc'],
+ ['O batedor está procurando! Ache uma página do caderno',()=>livresPg(),1,'pagina',{comida:30},2,'pag1'],
  ['Acenda uma Fogueira para todo mundo descansar',()=>have('fogueira'),1,0,{comida:20},2,'fogueira'],
  ['Construa a Base de Mineração (libera com 60 de ferro)',()=>have('mina'),1,'ferro',{comida:30},2,'mina'],
  ['Toque na Base de Mineração e crie um Minerador',()=>cnt('minerador'),1,'mina',{comida:20},2,'minerador'],
+ ['Vá mais longe: ache a segunda página do caderno',()=>livresPg(),2,'pagina',{comida:30,ferro:20},2,'pag2'],
  ['Ache cristal cor-de-rosa e junte 30',()=>S.tot.cristal,30,'cristal',{ferro:40},2,'cristal'],
- ['As outras páginas estão vigiadas. Construa um Quartel para formar soldados',()=>have('quartel'),1,0,{comida:40,cristal:10},3,'quartel'],
+ ['A última página está presa com as Borrachas. Construa um Quartel para formar soldados',()=>have('quartel'),1,0,{comida:40,cristal:10},3,'quartel'],
  ['Tenha 2 tipos diferentes de guerreiro',()=>new Set(exer().map(u=>u.t)).size,2,'quartel',{comida:40},3,'guerreiros'],
  ['Defenda a base: derrote as Borrachas',()=>S.treino===2?1:0,1,0,{ferro:20,cristal:10},3,'treino'],
  ['Deixe 4% da Lua colorida com jardins',()=>S.cor,4,0,{comida:30,ferro:20},3,'cor'],
- ['Mande seus soldados buscar a segunda página',()=>S.pg,2,'pagina',{cristal:20,comida:30},3,'pag2'],
- ['Mande seus soldados buscar a última página',()=>S.pg,3,'pagina',{ferro:40},3,'pag3'],
+ ['Junte 5 guerreiros para enfrentar os seguranças',()=>exer().length,5,'quartel',{comida:40,ferro:20},3,'exercito'],
+ ['Vença os seguranças e abra a jaulinha',()=>S.solta?1:0,1,'jaula',{cristal:40,comida:30},3,'jaula'],
  ['O projeto está completo! Toque em Construir e comece a nave',()=>etapa(),1,0,{cristal:20},4,'casco'],
  ['Toque na nave e monte o motor',()=>etapa(),2,'nave',{comida:40},4,'motor'],
  ['Agora as asas e a pintura',()=>etapa(),3,'nave',{comida:20},4,'asas'],
  ['Toque na nave, escolha a tripulação e decole',()=>S.voou,1,'nave',{},4,'decola']]}};
-function mundoCap(spot){const a=rnd(0,TAU);poi('pagina',540,600,0,a);poi('pagina',760,820,['borracha','borracha'],a+2.1);poi('pagina',980,1070,['tanque','borracha','borracha'],a+4.2);
+function mundoCap(spot){const a=rnd(0,TAU);poi('pagina',620,700,0,a);poi('pagina',900,990,0,a+2.2);
  spot('cristal',330,420,1,200,a+.8);spot('cristal',430,700,4,220);spot('cristal',700,1100,4,240);spot('ferro',380,1100,12,250);spot('fruta',340,1050,7,170);
- for(let i=0;i<8;i++)poi('bau',320+i*45,480+i*80,i>4?1:0);poi('mirante',430,560,0,a+3.1);poi('mirante',700,900,0,a+1);poi('mirante',700,900,0,a+5.2);poi('perdido',520,640,0,a+5.1);fundaBase(a+3.15,860,980);{const b=baseF();if(b)jazidas(Math.atan2(b.y,b.x),470,580,['ferro','cristal'])}livraPagina();cam={x:0,y:-10,z:zIni()};ver();zeraCor()}
-// a primeira página é do batedor: nenhum guarda adormecido perto dela
-function livraPagina(){if(!S.cap||S.pg)return;const p=perto({x:0,y:0},S.p,p=>p.t==='pagina');if(p)S.e=S.e.filter(e=>!e.zz||dist(e,p)>380||(delete by[e.id],0))}
+ for(let i=0;i<8;i++)poi('bau',320+i*45,480+i*80);poi('mirante',430,560,0,a+3.1);poi('mirante',700,900,0,a+1);poi('mirante',700,900,0,a+5.2);poi('perdido',520,640,0,a+5.1);fundaBase(a+4.24,840,940);prende(add('p',{k:'p',t:'pagina',x:0,y:0}));{const b=baseF();if(b)jazidas(Math.atan2(b.y,b.x),470,580,['ferro','cristal'])}cam={x:0,y:-10,z:zIni()};ver();zeraCor()}
+/* a última página fica presa numa jaulinha, na casa das Borrachas, com dois seguranças na porta */
+function prende(p){const b=baseF()||{x:p.x||600,y:p.y||0},c=Math.atan2(-b.y,-b.x),d=baseF()?205:0;for(let k=0;k<60;k++){const a=c+(k%2?1:-1)*k*.05,x=b.x+Math.cos(a)*(d+k),y=b.y+Math.sin(a)*(d+k);p.x=x;p.y=y;const S0=S.p;S.p=S0.filter(q=>q!==p);const ok=livre(x,y,46,12);S.p=S0;if(ok)break}
+ p.jaula=1;for(const i of[-1,1]){const e=nasceE('seguranca',p);e.x=e.hx=p.x+i*70;e.y=e.hy=p.y+9;e.seg=p.id;e.face=i}return p}
+const presaJ=()=>S.p.find(p=>p.jaula),segs=()=>S.e.filter(e=>e.seg),livresPg=()=>S.pg-(S.solta?1:0);
+const DIZ_SEG=['Seu nome não está na lista.','Circulando, circulando!','Sem crachá, não entra.','Evento fechado, amigo.','Tira a mão da grade!','Meu chefe não gosta de giz.'],DIZ_PAG=['Me tirem daqui!','Eu sou só um papel!','Alguém traz uma lixa?','Psiu! Aqui!'];
+// um pouco de conversa na porta da jaula
+function papoJ(){const p=presaJ();if(!p||!visto(p.x,p.y)||!naTela(p)||(S.pj||0)>S.t)return;S.pj=S.t+4.5+Math.random()*4;const G=segs().filter(e=>e.cd<=0);if(Math.random()<.35||!G.length)fala(p,um(DIZ_PAG),2.6);else fala(um(G),um(DIZ_SEG),2.6)}
+// partidas salvas antes da jaulinha: as páginas soltas perdem os guardas e a mais longe vai para a jaula
+function mudaPaginas(era){S.mv=4;if(S.cap!==1)return;for(const p of S.p)if(p.t==='pagina')S.e=S.e.filter(e=>!(e.zz&&e.hx!==undefined&&!e.casa&&dist(e,p)<200)||(delete by[e.id],0));
+ const P2=S.p.filter(p=>p.t==='pagina').sort((a,b)=>Math.hypot(b.x,b.y)-Math.hypot(a.x,a.y));if(P2[0])prende(P2[0]);else S.solta=1;const m=missoes(),de=id=>m.findIndex(q=>q[6]===id);
+ if(era){const id=S.voou?'fim':['ferro','batedor','jardim','casinha','desc','pag1','fogueira','mina','minerador','cristal','quartel','guerreiros','treino','cor','pag2','pag3','casco','motor','asas','decola'][S.mis]||'fim',meio=['cristal','quartel','guerreiros','treino','cor','pag2','pag3'].includes(id);
+  S.mis=id==='fim'?m.length:meio&&livresPg()<2?de('pag2'):/^pag[23]/.test(id)?de('exercito'):de(id)}
+ S.gm='';if(S.guia>=14)S.fase=m[S.mis]?.[5]||4}
 
 // o que o jogador já descobriu, em todas as partidas
 let PR={pg:0,v:{},cap:0};try{PR=Object.assign(PR,JSON.parse(localStorage.getItem('crayonmoon-caderno')))}catch(e){}
@@ -37,7 +49,7 @@ const folha=i=>`<div class="folha paper"><img src="${IM['pg'+i]}" alt=""><p>${tx
 // quanto do projeto da nave já foi achado
 const projeto=n=>`<div class="projeto">${ETAPAS.map((t,i)=>`<div class="${i<n?'':'nao'}"><img src="${IM['nave'+(i+1)]}" alt=""><span>${i<n?tx(t):'?'}</span></div>`).join('')}</div>`;
 function acharPagina(n){PR.pg=Math.max(PR.pg,n);guardaPR();sfx('done');pop1(`<h2>${tx('Página {0} do caderno',n)}</h2>${folha(n-1)}${projeto(n)}<button class="go paper" data-m="ok">${tx('Guardar no caderno')}</button>`)}
-function caderno(){const G=[['Bonecos',Object.keys(U)],['Máquinas',Object.keys(E)],['Construções',Object.keys(B)],['Riquezas',Object.keys(pedra)]],nome=t=>U[t]?.n||B[t]?.n||RES[t]||tx({fruta:'Frutinhas',sugadora:'Sugadora',borracha:'Borracha',robozinho:'Robozinho',serra:'Serra',tanque:'Tanque',robozao:'Robozão'}[t]);
+function caderno(){const G=[['Bonecos',Object.keys(U)],['Máquinas',Object.keys(E)],['Construções',Object.keys(B)],['Riquezas',Object.keys(pedra)]],nome=t=>U[t]?.n||B[t]?.n||RES[t]||tx({fruta:'Frutinhas',sugadora:'Sugadora',borracha:'Borracha',robozinho:'Robozinho',serra:'Serra',tanque:'Tanque',robozao:'Robozão',seguranca:'Segurança'}[t]);
  pop1(`<h2>${tx('Caderno')}</h2>${PR.pg?`<div class="cards">${TX_PG.map((_,i)=>i<PR.pg?folha(i):`<div class="folha paper vazia">?</div>`).join('')}</div>${projeto(PR.pg)}`:`<p>${tx('As páginas que você achar aparecem aqui.')}</p>`}${G.map(([n,L])=>`<b class="tit">${tx(n)} ${L.filter(t=>PR.v[t]).length}/${L.length}</b><div class="album">${L.map(t=>`<div class="${PR.v[t]?'':'nao'}"><img src="${IM['g_'+t]}" alt=""><span>${PR.v[t]?nome(t):'?'}</span></div>`).join('')}</div>`).join('')}<button class="go alt paper" data-m="gibi">${tx('Ver a abertura de novo')}</button><button class="go paper" data-m="${on?'ok':'fecha'}">${tx('Fechar')}</button>`)}
 const abreCap=()=>S.cap===2?abreGelo():abreHQ(p=>{const vai=()=>{faixaT(tx('Capítulo {0}',1),tx(CAPS[1].n));espera=2.8};p?vai():pousa(vai)});
 function fimCap(){PR.cap=Math.max(PR.cap,S.cap);guardaPR();salvar()}

@@ -25,6 +25,9 @@ Regras que toda mudança no jogo segue.
 1. Perigo sempre avisa antes: som, mapa e direção.
 2. Perder custa pouco e nunca apaga o progresso.
 3. Cada planeta traz um problema novo.
+4. Explorar é livre, mas sempre há um próximo passo definido.
+5. A dificuldade sobe por fase: cada uma pede um pouco mais do jogador que a anterior.
+6. As Borrachas crescem com o que tiram do mapa, e o jogador sempre pode atrapalhar.
 
 **Identidade**
 1. Tudo parece desenhado com giz de cera.

@@ -43,6 +43,7 @@ const E={
  sugadora:{hp:26,sp:50,dmg:2,range:22,cd:1.2,s:1},
  borracha:{hp:34,sp:46,dmg:5,range:24,cd:1.1,s:1},
  robozinho:{hp:36,sp:42,dmg:5,range:24,cd:1,s:1},serra:{hp:30,sp:76,dmg:7,range:22,cd:.8,s:1},
+ seguranca:{hp:80,sp:44,dmg:7,range:26,cd:1.1,s:1},
  tanque:{hp:150,sp:29,dmg:16,range:125,cd:1.8,s:1},robozao:{hp:560,sp:25,dmg:36,range:44,cd:1.6,s:1}
 };
 const T={

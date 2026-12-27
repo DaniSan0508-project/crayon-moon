@@ -29,13 +29,13 @@ const PASSOS=[
 ];
 // conversa que abre cada fase; a fase 1 é o próprio passeio
 const FASES={1:{n:'Primeiros passos'},
- 2:{n:'Explorar a Lua',d:()=>[{t:'Alguém que viveu aqui antes já sabia construir uma nave. Os desenhos estão em 3 páginas de um caderno, perdidas pela Lua.',img:'projeto'},{t:'Procure as ondas amarelas no escuro. No caminho também há baús, mirantes e até amigos perdidos!',img:'bau'}]},
- 3:{n:'Defender a colônia',d:()=>[{t:'As outras duas páginas estão vigiadas pelas Borrachas! O batedor é rápido, mas não sabe lutar.',img:'fab1'},{t:'Então precisamos de soldados, para buscar as páginas e proteger a nossa casa. Vamos fazer um Quartel!',img:'quartel'}]},
+ 2:{n:'Explorar a Lua',d:()=>[{t:'Alguém que viveu aqui antes já sabia construir uma nave. Os desenhos estão em 3 páginas de um caderno, perdidas pela Lua.',img:'projeto'},{t:'Duas estão soltas por aí, bem longe, e o batedor vai achar. No caminho também há baús, mirantes e até amigos perdidos!',img:'bau'}]},
+ 3:{n:'Enfrentar as Borrachas',antes(){const p=presaJ();if(p){revela(p.x,p.y,170);foco(p)}},depois:()=>foco({x:0,y:0}),d:()=>[{t:'Achei a última página! As Borrachas trancaram a coitada numa jaulinha, com dois seguranças na porta.',img:'jaula'},{t:'O batedor não luta, então precisamos de soldados. Vamos voltar para casa e fazer um Quartel!',img:'quartel'}]},
  4:{n:'A nave nova',d:()=>[{t:'Conseguimos as 3 páginas! Agora dá para montar a nave: o casco, o motor e as asas.',img:'nave3'},{t:'Com ela, a colônia cresce: levamos gente e sementes para outros planetas e trazemos o que falta aqui. A Lua continua sendo a nossa casa.',img:'q2'}]}}; // a última conversa de cada fase lembra o objetivo
 const guiando=()=>S.cap===1&&S.guia<PASSOS.length;
 // roda algumas vezes por segundo, só com o jogo andando
 function guia(dt){if(S.cap!==1||dlg||paused||hq||S.voo)return;if(espera>0){espera-=dt;return} // deixa ler o nome da fase
- if(S.falta){const f=S.falta;S.falta=0;return dialogo(FASES[f].d())}
+ if(S.falta){const f=S.falta;S.falta=0;FASES[f].antes?.();return dialogo(FASES[f].d(),FASES[f].depois)}
  if(guiando()){const p=PASSOS[S.guia];if(p.d)return dialogo(p.d(),()=>{avanca();p.fim?.()});if(!passoT&&p.entra)p.entra();passoT+=dt;if(p.ok()){sfx('ok');avanca()}return}
  const f=ondas().length?S.fase:missoes()[S.mis]?.[5]||S.fase;if(f>S.fase){S.fase=f;S.falta=f;faixa(f);return}aulas(dt)}
 function avanca(){S.guia++;passoT=0;mk2='';dk='';if(S.guia>=PASSOS.length)$('hud').dataset.g=9}
