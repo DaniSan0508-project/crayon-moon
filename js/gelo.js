@@ -60,7 +60,7 @@ function via(u,tx2,ty2){const l=S.lago,a=ondeL(u.x,u.y),b=ondeL(tx2,ty2),T=l.tr,
  const q=[];if(!a)q.push(...volta(u.x,u.y,...T[0]));for(let k=i;i<=j?k<=j:k>=j;k+=i<=j?1:-1)q.push(T[k]);if(!b)q.push(...volta(...T[0],tx2,ty2));q.push([tx2,ty2]);return q}
 // tocar na água leva até a beirada
 function naBeira(x){if(!noLago(x.tx,x.ty)||(S.lago.st<2&&!S.lago.st)||naTrilha(x.tx,x.ty,30))return;const l=S.lago,a=Math.atan2(x.ty-l.y,x.tx-l.x),d=Math.hypot(x.tx-l.x,x.ty-l.y),r=d-l.ri<l.r-d?l.ri-34:l.r+26;x.tx=l.x+Math.cos(a)*r;x.ty=l.y+Math.sin(a)*r}
-const querLenha=o=>falta3(o)>0&&(!o.aceso||(S.fin&&falta3(o)>5));
+const querLenha=o=>falta3(o)>0&&!o.aceso&&!turno();
 function racha(){const l=S.lago;if(l.st>1)return;const G=S.u.filter(u=>noLago(u.x,u.y)&&!naTrilha(u.x,u.y,40));for(const u of G){const V=G.filter(v=>dist(u,v)<95);if(V.length<3)continue;const x=V.reduce((s,v)=>s+v.x,0)/V.length,y=V.reduce((s,v)=>s+v.y,0)/V.length;S.bur.push({x,y,l:26});shake=.35;sfx('racha');
   for(const v of V){po(v.x,v.y-10,'#8fdcff',9);const c=S.b[0];v.x=c.x+rnd(-46,46);v.y=c.y+70;v.carry=0;v.hv=0;v.rota=null;setU(v,'idle')}aviso(l.st?'Ploft! O gelo rachou. Usem a trilha firme!':'Ploft! O gelo fino só aguenta dois por vez. Todos voltaram para se secar.','gelo',()=>foco({x,y}),1);
   if(!S.gd.racha){S.gd.racha=1;depois(1.2,()=>dialogo([{t:'O gelo do lago é fino e só aguenta dois de cada vez. Quem fez aquelas pegadinhas deve conhecer um caminho firme...',img:neve2()?'pegada':'borrachinha'}]))}return}}
@@ -72,7 +72,7 @@ function acende(b){b.aceso=S.t;b.hp=B.gigante.hp;sfx('fogo');shake=.4;for(let i=
  if(k===1)derrete();if(nova)faixaT(tx('{0} de 3',n),tx('Fogueira gigante acesa!'));
  if(n>2&&!S.raid&&!S.neve)depois(5,()=>atacaFogo(b.id),'final',b.id)}
 function derrete(){const l=S.lago;l.st=2;S.bur=[];for(const u of[...S.u,...S.e])if(noLago(u.x,u.y)&&!naTrilha(u.x,u.y,30)){const a=Math.atan2(u.y-l.y,u.x-l.x),r=Math.hypot(u.x-l.x,u.y-l.y)<(l.r+l.ri)/2?l.ri-34:l.r+26;u.x=l.x+Math.cos(a)*r;u.y=l.y+Math.sin(a)*r;u.rota=null}}
-function apagaF(b){b.aceso=0;b.le=Math.round(b.pr*.6);b.hp=B.gigante.hp;po(b.x,b.y-40,'#8d96aa',22);sfx('boom');aviso('A fogueira apagou! Leve mais lenha para acender de novo.','gigfria',()=>foco(b),1)}
+function apagaF(b){b.aceso=0;b.le=Math.round(b.pr*.6);b.hp=B.gigante.hp;po(b.x,b.y-40,'#8d96aa',22);sfx('boom');aviso(turno()?'A fogueira apagou! Mande alguém de casaco de pele para acender.':'A fogueira apagou! Leve mais lenha para acender de novo.','gigfria',()=>foco(b),1)}
 // a única invasão: elas correm para a última chama
 function atacaFogo(id){const b=by[id]||gigs()[2];if(S.raid||!b)return;S.raid=1;S.ult=b.id;dialogo([{t:'As Borrachas viram a luz! Elas vêm com tudo para apagar a última chama.',img:'borracha'},{t:'Leve todos os soldados para perto do fogo. Se a chama aguentar, o planeta inteiro descongela!',img:'gigante'}],()=>{S.levas=2;S.tL=0;leva(b,['borracha','borracha','serra','borracha','robozinho','borracha','serra']);S.wave++;perigo();aviso('As Borrachas querem apagar o fogo!','borracha',()=>{const e=ondas()[0];e&&foco(e)},1)})}
 // a invasão tem o tamanho que elas conseguiram crescer
@@ -113,8 +113,10 @@ function abastece(u,o,dt,sp){if(!o||!querLenha(o))return setU(u,'idle');if(presa
  if(S.res.lenha<1){const n=perto(o,S.n,n=>n.t==='lenha'&&visto(n.x,n.y),520)||perto(u,S.n,n=>n.t==='lenha'&&visto(n.x,n.y));if(n&&U[u.t].rate?.lenha)return colher(u,n);return setU(u,'idle')}
  if(S.mt&&alt(o.x,o.y)&&!escala(u))return setU(u,'idle');
  const h=perto(u,S.b,b=>b.t!=='gigante'?b.done&&B[b.t].drop?.includes('lenha'):b.aceso);if(!h)return setU(u,'idle');if(anda(u,h.x,h.y,B[h.t].r+14,dt,sp,h.id)){const a=S.u.reduce((s,v)=>s+(v.st==='abast'&&v.tg===o.id&&v.hv?v.n:0),0),n=Math.min(U[u.t].cap||8,Math.floor(S.res.lenha),Math.ceil(falta3(o)-a));if(n<1)return setU(u,'idle');S.res.lenha-=n;u.n=n;u.cr='lenha';u.hv=1;u.carry=0}}
-const mandaLenha=(L,o)=>{for(const u of L){if(u.hv&&u.cr!=='lenha')u.hv=0;setU(u,'abast',o.id)}};
-function chamaLenha(o){const q=S.u.filter(u=>U[u.t].rate?.lenha&&u.st!=='abast'&&(!S.mt||escala(u)||!alt(o.x,o.y))).sort((a,b)=>((a.st==='idle'||a.st==='fogo')?0:500)+dist(a,o)-((b.st==='idle'||b.st==='fogo')?0:500)-dist(b,o)).slice(0,3);if(!q.length){if(S.mt&&alt(o.x,o.y))friaLa();return sfx('no')}mandaLenha(q,o);sfx('ok')}
+const mandaLenha=(L,o)=>{for(const u of L){if(u.hv&&u.cr!=='lenha')u.hv=0;setU(u,'abast',o.id)}
+ // conta para onde eles vão primeiro: buscar o que está guardado ou cortar mais
+ const q=L.filter(u=>!u.hv),u=q[0];if(!u)return;if(S.res.lenha<1)return aviso('Acabou a lenha guardada. Eles vão cortar mais!','lenha');const h=perto(u,S.b,b=>b.t!=='gigante'?b.done&&B[b.t].drop?.includes('lenha'):b.aceso),n=h?.t==='gigante';fala(u,n?'Indo buscar lenha!':'Indo buscar lenha na nave!',3.2);aviso(n?'Indo buscar lenha na fogueira gigante acesa':'Indo buscar lenha na nave','lenha',()=>h&&foco(h))};
+function chamaLenha(o){if(turno())return chamaCuida(o);const q=S.u.filter(u=>U[u.t].rate?.lenha&&u.st!=='abast'&&(!S.mt||escala(u)||!alt(o.x,o.y))).sort((a,b)=>(!a.fica&&(a.st==='idle'||a.st==='fogo')?0:500)+dist(a,o)-(!b.fica&&(b.st==='idle'||b.st==='fogo')?0:500)-dist(b,o)).slice(0,3);if(!q.length){if(S.mt&&alt(o.x,o.y))friaLa();return sfx('no')}mandaLenha(q,o);sfx('ok')}
 
 /* missões e objetivo */
 const pctF=i=>{const b=gigs()[i];return!b?0:b.aceso||(S.raid&&i===S.g3.indexOf(S.ult))?100:Math.min(99,Math.floor(b.le/b.pr*100))};

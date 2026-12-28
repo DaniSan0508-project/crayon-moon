@@ -24,7 +24,9 @@ const carregar=o=>{S=o.S;tamanho(raioP());precos();const era=S.mv===3;aplica(S.c
  if(!S.mv){S.mv=1;for(let i=0,k=0;i<5&&k<200;k++){const a=rnd(0,TAU),r=rnd(300,1000),x=Math.cos(a)*r,y=Math.sin(a)*r;if(livre(x,y,26,30)){newN('fruta',x,y,170);i++}}} // salvamentos de antes da fogueira e das frutinhas
  if(S.mv<3){if(S.mv<2)S.guia=99;S.mv=3;if(S.cap&&S.guia>=14){if(S.pg>1||S.raid||etapa())S.treino=2;let i=0;const m=missoes();while(m[i]&&m[i][1]()>=m[i][2])i++;S.mis=S.voou?m.length:i;S.fase=m[S.mis]?.[5]||4}} // e de antes das fases
  if(!S.ia&&!S.iaFim&&!S.won){const f=S.b.find(b=>b.t==='fabrica');f?iaNova(f):S.cap&&fundaBase(undefined,820,1040,1)}
- if(S.mv<4)mudaPaginas(era);if(S.mv<5){S.mv=5;if(S.guia>=14)S.guia=99;else if(S.guia>0)S.guia=passoI(S.guia<5?'escolhe':S.guia<9?'capsula':S.guia<12?'planta':'casinha')}if(S.neve===1)mudaNeve();S.exp??=Object.fromEntries(S.b.filter(b=>b.done).map(b=>[b.t,1]))}; // salvamentos de antes da base viva
+ if(S.mv<4)mudaPaginas(era);if(S.mv<5){S.mv=5;if(S.guia>=14)S.guia=99;else if(S.guia>0)S.guia=passoI(S.guia<5?'escolhe':S.guia<9?'capsula':S.guia<12?'planta':'casinha')}for(const w of S.w||[])if(w.b==='galinha')w.b='lobinho';for(const u of S.u)for(const q of[u,u.job])if(q?.bic==='galinha')q.bic='lobinho'; // antes eram galinhas
+ if(S.neve===1)mudaNeve();if(S.neve){const e=S.e.find(e=>e.t==='urso'),m=E.urso.hp*[.75,1,1.25][S.dif];if(e&&e.mh>m){e.hp*=m/e.mh;e.mh=m}} // urso de antes de ficar mais fraco
+ S.exp??=Object.fromEntries(S.b.filter(b=>b.done).map(b=>[b.t,1]))}; // salvamentos de antes da base viva
 // mapas guardados quando a grade era menor: entram no meio da nova
 const mapaDe=s=>{if(s.length===N*N)return Uint8Array.from(s,Number);const a=new Uint8Array(N*N),v=Math.sqrt(s.length)|0,d=(N-v)/2;for(let i=0;i<v*v;i++)if(s[i]==='1')a[((i/v|0)+d)*N+i%v+d]=1;return a};
 const pacote=()=>({S,ex:Array.from(ex).join(''),cam:glb?{...(glb.ir||glb.de)}:cam});

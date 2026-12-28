@@ -69,6 +69,6 @@ Jogo de estratégia para celular, visto de cima e com visual de desenho de crian
 
 ## A Lua grande
 
-O Gelo Azul novo fica em `js/neve.js` (regras) e `js/neve_arte.js` (desenhos): pouso forçado, bichos que dão lã, ovos e peixe (não há plantações no frio), Ateliê, montanhas que só se sobe com casaco de pele, um único urso escondido, nevasca, avalanche, a blindagem da nave e a Borrachinha, que só aparece congelada no fim. Não há Borrachas inimigas nesse mundo, e as tarefas dizem o que fazer, nunca onde. Partidas antigas do capítulo 2 continuam com as regras antigas (`js/gelo.js`).
+O Gelo Azul novo fica em `js/neve.js` (regras) e `js/neve_arte.js` (desenhos): pouso forçado, bichos que dão lã, cenouras e peixe (não há plantações no frio), Ateliê, montanhas que só se sobe com casaco de pele, um único urso escondido, nevasca, avalanche, a blindagem da nave, a grande nevasca (cada fogueira gigante precisa de alguém de casaco de pele) e a Borrachinha, que só aparece congelada no fim. Não há Borrachas inimigas nesse mundo, e as tarefas dizem o que fazer, nunca onde. Partidas antigas do capítulo 2 continuam com as regras antigas (`js/gelo.js`).
 
 O capítulo 1 usa um planeta maior (`LONGE`, em `js/estado.js`), e o Gelo Azul, o maior de todos (`VASTO`). As regras dele ficam em `js/aventura.js`: calor das fogueiras, passos lentos fora da área quente ou colorida, chuva de meteoros, invasões e objetivos. Partidas antigas continuam no mapa pequeno.

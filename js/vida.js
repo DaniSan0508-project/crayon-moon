@@ -26,6 +26,8 @@ function vaiFogo(u,volta,max=1e9){const f=perto(u,S.b,b=>b.t==='fogueira'&&b.don
 function descansa(u,o,dt,sp){if(!o)return setU(u,'idle');const a=u.lug*TAU/LUG+.4;if(!anda(u,o.x+Math.cos(a)*68,o.y+8+Math.sin(a)*(Math.sin(a)>0?46:34),5,dt,sp,o.id)){u.sen=0;return}
  u.sen=1;u.face=o.x>u.x?1:-1;u.en=Math.min(100,u.en+6*dt);u.hp=Math.min(maxhp(u),u.hp+1.5*dt);
  if(u.dep&&u.en>94){const d=by[u.dep];u.dep=0;if(d&&!d.seca&&(d.k==='n'||naFazenda(d)<2))colher(u,d)}}
+// tocar na fogueira com gente escolhida manda descansar ali; se lotar, vão para outra
+function mandaFogo(q,b){for(const u of q){const us=new Set(noFogo(b).filter(v=>v!==u).map(v=>v.lug));let l=0;while(us.has(l))l++;if(l<LUG){setU(u,'fogo',b.id);u.lug=l;u.sen=0}else if(!vaiFogo(u,0))setU(u,'idle')}}
 // roda duas vezes por segundo
 function vive(dt){
  const bravas=S.e.filter(e=>!e.zz&&!e.tr);
@@ -34,9 +36,9 @@ function vive(dt){
   if(!trabalhador(u))continue;
   // cansou: entrega o que carrega, descansa na fogueira e volta sozinho para o mesmo lugar
   if(u.en<20&&u.st==='gather'&&!u.hv&&u.carry<1)vaiFogo(u,u.tg);
-  if(u.st==='idle'&&!(u.hold>0)&&!sel.includes(u)){u.oc=(u.oc||0)+dt;if(u.oc>5){u.oc=0;vaiFogo(u,0,700)}}else u.oc=0}
+  if(u.st==='idle'&&!(u.hold>0)&&!u.fica&&!sel.includes(u)&&!alt(u.x,u.y)){u.oc=(u.oc||0)+dt;if(u.oc>5){u.oc=0;vaiFogo(u,0,700)}}else u.oc=0}
  // obra parada: quem estiver livre por perto termina
- for(const b of S.b)if(!b.done&&!B[b.t].foe){if(S.u.some(u=>u.st==='build'&&u.tg===b.id)){b.so=0;continue}b.so=(b.so||0)+dt;if(b.so>3){const u=perto(b,S.u,u=>U[u.t].build&&!sel.includes(u)&&!(u.hold>0)&&(u.st==='idle'||(u.st==='fogo'&&!u.dep)));if(u)setU(u,'build',b.id)}}
+ for(const b of S.b)if(!b.done&&!B[b.t].foe&&!(S.fin&&b.t==='fogueira')){if(S.u.some(u=>u.st==='build'&&u.tg===b.id)){b.so=0;continue}b.so=(b.so||0)+dt;if(b.so>3){const u=perto(b,S.u,u=>U[u.t].build&&!sel.includes(u)&&!u.fica&&!(u.hold>0)&&(u.st==='idle'||(u.st==='fogo'&&!u.dep)));if(u)setU(u,'build',b.id)}}
  // cantoria: três ou mais em volta do fogo
  for(const f of S.b)if(f.t==='fogueira'&&f.done){const r=noFogo(f).filter(u=>u.sen);f.canta=r.length>2;if(f.canta&&Math.random()<.45){const u=um(r);fx.push({k:'t',x:u.x+rnd(-8,8),y:u.y-52,s:'\u266a',c:um(['#e4452c','#3b8fd9','#2f9e4f','#9a63d6']),l:1.5,m:1.5});if(vis2(f))nota(um([392,440,523,587,659]),.4,'sine',.02)}}
  if(guiando()||(tPapo-=dt)>0)return;tPapo=rnd(3.2,6.5);
