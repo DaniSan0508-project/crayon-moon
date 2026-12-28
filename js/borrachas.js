@@ -7,7 +7,7 @@ const NIVEL=['','Bolinha de papel','Estojo','Fábrica'],
 // até onde elas podem chegar em cada momento: nível, soldados, sugadoras e quanto rende cada viagem.
 // A dificuldade sobe com as fases da Lua e com as fogueiras acesas do Gelo Azul.
 const RITMO={1:{1:[1,1,2,.6],2:[1,2,2,.8],3:[2,3,3,1],4:[2,4,3,1.1]},2:{0:[1,2,2,.8],1:[2,3,3,1],2:[3,4,4,1.1],3:[3,5,4,1.2]}};
-const ritmo=()=>S.cap?RITMO[S.cap][S.cap===1?clamp(S.fase||1,1,4):Math.min(3,S.fg||0)]:null,sobe=n=>S.cap?[0,170,420][n]:SOBE[n];
+const ritmo=()=>S.cap?(longa()?RITMO_LUA:RITMO[S.cap])[S.cap===1?clamp(S.fase||1,1,4):Math.min(3,S.fg||0)]:null,sobe=n=>S.cap?[0,170,420][n]:SOBE[n];
 const baseF=()=>S.ia&&by[S.ia.b],nivelF=()=>S.ia?.nv||1;
 const metaF=()=>S.cap?ritmo()[1]:Math.min(20,2+Math.round(S.wave*1.5)+(S.dif>1?2:0)-(S.dif<1&&S.wave?1:0));
 // quando acaba tudo por perto, elas vão cada vez mais longe

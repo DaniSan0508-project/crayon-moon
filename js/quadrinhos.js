@@ -10,13 +10,13 @@ const TX_HQ=[
  'Só que as Borrachas, que sugam toda riqueza que encontram, foram atrás.',
  'E, no meio do escuro, uma Lua que também parecia desenhada.'],
 TX_HQ2=[
- 'A nave nova viajou por muitas estrelas, até um planeta todo azul.',
- 'Fazia tanto frio que até as risadas congelavam.',
+ 'A nave saiu da Lua quentinha. Mas, no meio do caminho, uma tempestade de gelo congelou o motor.',
+ 'O jeito foi pousar às pressas num planeta todo azul, onde até as risadas congelavam.',
  'Um desenho antigo contava: três fogueiras gigantes aqueciam tudo. Um dia, elas se apagaram.',
- 'E alguém bem pequenininho espiava atrás da neve...'],
+ 'Para voar de novo, só explorando. E eles não estavam sozinhos...'],
 TX_HQ3=[
- 'O gelo derreteu, e o céu se encheu de cores. Então ela apareceu: uma Borrachinha que nunca quis apagar nada.',
- 'Ela só queria desenhar. E o desenho dela mostrava o caminho para um vale cheio de cristais.'];
+ 'Com a blindagem nova, a nave venceu o frio. E o planeta, com as três fogueiras acesas, ganhou cor outra vez.',
+ 'A Borrachinha foi junto. No caderno, ela desenhou o próximo destino: um vale cheio de cristais.'];
 const HQ={};
 function artesHQ(){
  // fundo com sobra: de x -110 a 350 e de y -170 a 370
@@ -97,10 +97,10 @@ const CENAS=[
   [[150,126,.62,.5],[214,140,.8,.25],[176,176,1,0]].forEach(([x,y,k,d],i)=>{const q=suave(entre(t,d,d+1.5));cola(c,HQ.borracha,q<1?(t*8|0):b,x+120*(1-q),y+Math.sin(t*6+i)*1.4,k,0,-1)});
   if(t>1.5)flutua(c,14,t*1.5,['#ffe45c','#ff9fcb','#8fdcff'],(i,q)=>[30+(134-30)*q,120+(i%4)*8+(168-128)*q-Math.sin(q*Math.PI)*22,1-q*.4])},
  // capítulo 2
- (c,t,b)=>{fundo(c,'espaco',1,.85);const q=suave(entre(t,0,5)),k=.6+q*.6;cola(c,HQ.azul,0,176,100,k);const x=-24+q*136,y=150-q*42;c.save();c.translate(x-14,y+3);c.rotate(1.3);c.scale(.6,.6);fogo(c,1,Math.sin(t*31));c.restore();cola(c,HQ.nave,b,x,y,.5,1.3);flutua(c,10,t,['#fff','#ffe9a8'],(i,p)=>[x-20-p*60,y+(i%5-2)*4+p*8,(1-p)*.7])},
+ (c,t,b)=>{fundo(c,'espaco',1,.85);const q=suave(entre(t,0,5)),k=.6+q*.6;cola(c,HQ.azul,0,176,100,k);const T=suave(entre(t,2.2,3.2)),x=-24+q*136+T*Math.sin(t*41)*2.4,y=150-q*42+T*Math.cos(t*37)*2;c.save();c.translate(x-14,y+3);c.rotate(1.3);c.scale(.6,.6);fogo(c,1,Math.sin(t*31));c.restore();cola(c,HQ.nave,b,x,y,.5,1.3);flutua(c,10,t,['#fff','#ffe9a8'],(i,p)=>[x-20-p*60,y+(i%5-2)*4+p*8,(1-p)*.7*(1-T)]);if(T>0){c.fillStyle='#bfe6ff';c.globalAlpha=T*.28;c.fillRect(-120,-120,520,520);c.strokeStyle='#fff';c.lineCap='round';for(let i=0;i<46;i++){const X=360-((i*53+t*(230+i%4*60))%480),Y=(i*37+t*46)%320-60;c.globalAlpha=T*(.4+i%3*.2);c.lineWidth=1+i%3*.6;c.beginPath();c.moveTo(X,Y);c.lineTo(X+15+i%4*5,Y-4);c.stroke()}c.globalAlpha=1}},
  (c,t,b)=>{fundo(c,'neve',1,.6);fundo(c,'neve2');cola(c,SP.nave3,b,182,134,.8);[['explorador',46],['batedorT',84],['explorador',128]].forEach(([u,x],i)=>{const q=suave(entre(t,.3+i*.4,1.7+i*.4)),X=176+(x-176)*q,tr=q>=1?Math.sin(t*46+i)*1.3:0;cola(c,u==='batedorT'?SP.treno:SP[u],q<1?2+((t*9|0)%4):b%2,X+tr,164+i%2*9,.82,0,-1);if(q>=1)cola(c,SP['ro_'+(u==='batedorT'?'batedor':u)+'frio'],0,X+tr+(u==='batedorT'?28:0),164+i%2*9-(u==='batedorT'?38:27.5),u==='batedorT'?.66:.82)});neveHQ(c,t,40);onoma(c,'BRRR!',72,72,t-2.4,'#3b8fd9',.95)},
  (c,t,b)=>{fundo(c,'gruta');const L2=[[58,112],[122,96],[184,114]];L2.forEach(([x,y],i)=>{const a=suave(entre(t,.4+i*.7,1.2+i*.7)),f=1-suave(entre(t,4.2+i*.5,4.8+i*.5));c.globalAlpha=a;c.strokeStyle='#a8542a';c.lineWidth=3.6;c.lineCap='round';c.beginPath();c.moveTo(x-18,y+12);c.lineTo(x+18,y-2);c.moveTo(x+18,y+12);c.lineTo(x-18,y-2);c.stroke();c.globalAlpha=a*f;c.fillStyle='#ff8a24';c.beginPath();c.moveTo(x-15,y);c.quadraticCurveTo(x-20,y-24,x+Math.sin(t*9+i)*3,y-46);c.quadraticCurveTo(x+20,y-24,x+15,y);c.fill();c.fillStyle='#ffe45c';c.beginPath();c.moveTo(x-7,y);c.quadraticCurveTo(x-9,y-12,x,y-25);c.quadraticCurveTo(x+9,y-12,x+7,y);c.fill();c.globalAlpha=1;if(f<1&&f>0)flutua(c,6,t*2,'#8d96aa',(k,p)=>[x+Math.sin(k*2)*12,y-20-p*30,(1-p)*.8])});[['explorador',70],['explorador',160]].forEach(([u,x],i)=>cola(c,SP[u],6+((t*2+i|0)%2),x,176,.8,0,i?-1:1))},
- (c,t,b)=>{fundo(c,'neve',1,.6);fundo(c,'neve2');for(let i=0;i<9;i++){const a=entre(t,.2+i*.22,.5+i*.22);c.globalAlpha=a;c.fillStyle='#6f9fc0';for(const s of[-3.5,3.5]){c.beginPath();c.ellipse(24+i*15+s,172-i*4.4+(s>0?3:-2),3.2,2.2,0,0,TAU);c.fill()}}c.globalAlpha=1;const s=suave(entre(t,2.4,3.2)),e=t>5.4?suave(entre(t,5.4,5.8)):0;cola(c,SP.borrachinha,b%2,184,152-(s-e)*24+14,1.15,0,-1);c.fillStyle='#f4fbff';c.beginPath();c.ellipse(190,300,190,118,0,0,TAU);c.fill();cola(c,HQ.monte,0,122,124,.92);if(t>2.6)onoma(c,'?',206,82,t-3,'#ff7f9c',.9);neveHQ(c,t,26)},
+ (c,t,b)=>{fundo(c,'neve',1,.6);fundo(c,'neve2');for(let i=0;i<9;i++){const a=entre(t,.2+i*.22,.5+i*.22);c.globalAlpha=a;c.fillStyle='#6f9fc0';for(const s of[-3.5,3.5]){c.beginPath();c.ellipse(24+i*15+s,172-i*4.4+(s>0?3:-2),3.2,2.2,0,0,TAU);c.fill()}}c.globalAlpha=1;const s=suave(entre(t,2.4,3.2)),e=t>5.4?suave(entre(t,5.4,5.8)):0;cola(c,SP.lanudo,0,184,152-(s-e)*24+14,1.15,0,-1);c.fillStyle='#f4fbff';c.beginPath();c.ellipse(190,300,190,118,0,0,TAU);c.fill();cola(c,HQ.monte,0,122,124,.92);if(t>2.6)onoma(c,'?',206,82,t-3,'#ff7f9c',.9);neveHQ(c,t,26)},
  // final do capítulo 2
  (c,t,b)=>{fundo(c,'aurora');auroraHQ(c,t);cola(c,SP.gigante,4+b%2,70,152,.72);for(const[x,y,k,i]of[[-14,-9,.95,0],[15,-7,.9,1],[0,-14,1.5,2]])cola(c,SP.fogo,(t*9+i|0)%3,70+x,152+y,k);cola(c,SP.explorador,b%2,128,170+pula(t,0)*.6,.8);cola(c,SP.foguista,b%2,28,176+pula(t,1)*.6,.8);const q=suave(entre(t,1.2,3.4));cola(c,SP.borrachinha,q<1?2+(t*8|0)%2:b%2,250-q*62,168+(q<1?0:pula(t,2)*.7),1.25,0,-1);if(t>3.6)onoma(c,'♥',190,96,t-3.6,'#ff5f8f',.9)},
  (c,t,b)=>{fundo(c,'papel');const q=suave(entre(t,.4,3.4));c.save();c.beginPath();c.rect(0,0,58+q*210,200);c.clip();c.strokeStyle='#3b8fd9';c.lineWidth=3;c.lineCap='round';c.setLineDash([9,8]);c.beginPath();c.moveTo(62,150);c.bezierCurveTo(96,96,120,150,150,108);c.stroke();c.setLineDash([]);for(const[x,y,k]of[[170,116,1.1],[206,128,.85],[186,84,.8],[222,92,.65]])cola(c,SP.cristal,b%2,x,y,k);c.restore();if(q<1)cola(c,HQ.lapis,0,62+q*170,118+Math.sin(t*15)*24,.6);else for(let i=0;i<5;i++)giz2(c,196+Math.cos(i*1.26)*56,98+Math.sin(i*1.26)*44,4+Math.sin(t*5+i)*2);cola(c,SP.borrachinha,b%2,40,172+pula(t,0)*.5,1.35)}

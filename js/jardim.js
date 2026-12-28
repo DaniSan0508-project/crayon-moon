@@ -1,12 +1,12 @@
 /* ---------- cor da Lua: jardins, feridas, bichinhos ---------- */
 // Cada quadradinho do mapa tem um valor de cor (0 a 100). Jardins e plantações pintam em volta;
 // minério esgotado deixa uma ferida sem cor; Borrachas apagam por onde passam.
-const pinta=b=>S.cap!==2?PINTA[b.t]:b.t==='gigante'?b.aceso?Math.min(S.venceu?2600:610,150+(S.t-(S.venceu||b.aceso))*(S.venceu?190:60)+(S.venceu?460:0)):0:{fogueira:185,capsula:215,estufa:210,jardim:200,plantacao:130,casinha:90}[b.t];
+const pinta=b=>S.cap!==2?PINTA[b.t]:b.t==='gigante'?b.aceso?Math.min(S.venceu?R*2.1:S.grande?900:610,150+(S.t-(S.venceu||b.aceso))*(S.venceu?.152*R:60)+(S.venceu?.37*R:0)):0:{fogueira:185,capsula:215,estufa:210,jardim:200,plantacao:130,casinha:90}[b.t];
 const PINTA={jardim:200,plantacao:130,casinha:85,estufa:150},vida=new Float32Array(N*N),meta=new Float32Array(N*N);
 let vidaKey='',corSuja=1,corPct=0,cx=[0,0,N-1,N-1]; // cx: caixa das células que mudaram, para repintar só ela
 const suja=k=>{const i=k%N,j=k/N|0;if(!corSuja){corSuja=1;cx=[i,j,i,j];return}if(i<cx[0])cx[0]=i;if(j<cx[1])cx[1]=j;if(i>cx[2])cx[2]=i;if(j>cx[3])cx[3]=j};
 const vidaEm=(x,y)=>vida[((y-H0)/CELL|0)*N+((x-H0)/CELL|0)]||0;
-const vidaC=mk(N,N),vidaG=vidaC.getContext('2d'),corC=mk(1584,1584),corG=corC.getContext('2d');
+const vidaC=mk(N,N),vidaG=vidaC.getContext('2d'),CT=N*20,corC=mk(CT,CT),corG=corC.getContext('2d');
 const prado=(()=>{_s=41;const n=640,c=mk(n,n),q=c.getContext('2d');q.fillStyle='rgba(150,216,160,.82)';q.fillRect(0,0,n,n);q.lineCap='round';
  for(let i=0;i<1500;i++){const x=sr()*n,y=sr()*n,l=16+sr()*34,k=i%23;q.strokeStyle=k===0?'#f9bcd6':k===1?'#ffe99e':k===2?'#a9e2f2':['#8fd6a0','#abe2a2','#79c98f','#c6eaa8'][i%4];q.globalAlpha=k<3?.75:.6;q.lineWidth=2.4+sr()*2.6;for(const ox of[-n,0,n])for(const oy of[-n,0,n]){if(x+ox<-60||x+ox>n+60||y+oy<-60||y+oy>n+60)continue;q.beginPath();q.moveTo(x+ox,y+oy);q.lineTo(x+ox+l*.7,y+oy-l);q.stroke()}}return c})();
 const zeraCor=()=>{vida.fill(0);vidaKey='';corSuja=1;cx=[0,0,N-1,N-1];corPct=0;bichos.length=0;atualizaMeta();vida.set(meta)};
@@ -15,6 +15,7 @@ function atualizaMeta(){const F=S.b.filter(b=>b.done&&pinta(b)).map(b=>[b.x,b.y,
 // marcos: conforme a Lua ganha cor, a vida volta
 const MARCOS=[[2.5,'As borboletas voltaram para a Lua!'],[5,'Coelhinhos da Lua apareceram! Toque neles para fazer carinho'],[10,'De noite, os vaga-lumes dançam. A Lua está feliz!']];
 const MARCOS2=[[7,'O gelo está derretendo. As borboletas acordaram!'],[20,'Pinguinzinhos vieram brincar! Toque neles para fazer carinho'],[42,'Os vaga-lumes voltaram. Que saudade do calor!']];
+const MARCOS3=[4,13,28].map((v,i)=>[v,MARCOS2[i][1]]); // no Gelo Azul grande, cada fogueira cobre um pedaço menor do planeta
 function cuida(dt){
  for(const b of S.b)if(b.t==='jardim'&&b.done&&b.nasc===undefined){b.nasc=S.t;const c=S.f.filter(f=>dist(f,b)<105);if(c.length){S.f=S.f.filter(f=>!c.includes(f));S.curas=(S.curas||0)+c.length;aviso('A ferida do chão sarou! A cor está voltando.','jardim')}[523,659,784,988,1175].forEach((f,i)=>nota(f,.5,'sine',.035,i*.11))}
  atualizaMeta();let soma=0;
@@ -23,13 +24,14 @@ function cuida(dt){
  corPct=soma/naLua.length*100;S.cor=corPct;
  // minério perto de jardim rende até 40% a mais, mas também acaba
  for(const n of S.n){n.reg??=n.m*.4;if(n.reg>0&&n.a<n.m*.7&&comJardim(n)){const q=Math.min(n.reg,1.2*dt);n.a+=q;n.reg-=q}}
- S.marco??=0;const m=(S.cap===2?MARCOS2:MARCOS)[S.marco];if(m&&corPct>=m[0]){S.marco++;sfx('done');aviso(m[1],['jardim',S.cap===2?'pinguim':'coelho','jardim'][S.marco-1])}
+ S.marco??=0;const m=(S.grande?MARCOS3:S.cap===2?MARCOS2:MARCOS)[S.marco];if(m&&corPct>=m[0]){S.marco++;sfx('done');aviso(m[1],['jardim',S.cap===2?'pinguim':'coelho','jardim'][S.marco-1])}
  if(S.marco>1&&bichos.length<Math.min(9,2+corPct/2)){const J=S.b.filter(b=>(b.t==='jardim'&&b.done)||(b.t==='gigante'&&b.aceso));if(J.length){const j=J[Math.random()*J.length|0];bichos.push({x:j.x+rnd(-50,50),y:j.y+(j.t==='gigante'?rnd(50,95):rnd(20,60)),v:Math.random()*2|0,esp:rnd(0,2),face:1,h:0})}}}
 const fere=(n,delas)=>{S.f.push({x:n.x,y:n.y});if(!S.avF&&!delas){S.avF=1;aviso('Esse minério acabou e o chão ficou ferido. Plante um Jardim ali para sarar.','jardim',()=>foco(n))}};
 function pintaCor(){if(!corSuja)return;corSuja=0;const I=vidaG.createImageData(N,N);for(let i=0;i<N*N;i++){I.data[i*4]=150;I.data[i*4+1]=216;I.data[i*4+2]=160;I.data[i*4+3]=vida[i]*2.55}vidaG.putImageData(I,0,0);
- const q=1584/N,x=Math.max(0,cx[0]-1)*q,y=Math.max(0,cx[1]-1)*q,w=Math.min(N,cx[2]+2)*q-x,h=Math.min(N,cx[3]+2)*q-y;corG.save();corG.beginPath();corG.rect(x,y,w,h);corG.clip();corG.globalCompositeOperation='source-over';corG.clearRect(x,y,w,h);corG.imageSmoothingEnabled=true;corG.drawImage(vidaC,0,0,1584,1584);corG.globalCompositeOperation='source-in';const p=corG.createPattern(prado,'repeat');p.setTransform(new DOMMatrix().scale(.62));corG.fillStyle=p;corG.fillRect(x,y,w,h);corG.restore()}
+ const q=CT/N,x=Math.max(0,cx[0]-1)*q,y=Math.max(0,cx[1]-1)*q,w=Math.min(N,cx[2]+2)*q-x,h=Math.min(N,cx[3]+2)*q-y;corG.save();corG.beginPath();corG.rect(x,y,w,h);corG.clip();corG.globalCompositeOperation='source-over';corG.clearRect(x,y,w,h);corG.imageSmoothingEnabled=true;corG.drawImage(vidaC,0,0,CT,CT);corG.globalCompositeOperation='source-in';const p=corG.createPattern(prado,'repeat');p.setTransform(new DOMMatrix().scale(.62));corG.fillStyle=p;corG.fillRect(x,y,w,h);corG.restore()}
 // matinho que brota onde há cor
-_s=313;const mato=[];for(let i=0;i<2600;i++){const a=sr()*TAU,q=60+Math.sqrt(sr())*1130;mato.push([Math.cos(a)*q,Math.sin(a)*q,sr()<.5?0:1+(sr()*6|0),25+sr()*55,.75+sr()*.5])}mato.sort((a,b)=>a[1]-b[1]);
+const fazMato=r=>{_s=313;const m=[];for(let i=0;i<2600*(r/1250)**2;i++){const a=sr()*TAU,q=60+Math.sqrt(sr())*(r-120);m.push([Math.cos(a)*q,Math.sin(a)*q,sr()<.5?0:1+(sr()*6|0),25+sr()*55,.75+sr()*.5])}return m.sort((a,b)=>a[1]-b[1])};
+let mato=fazMato(R);
 function artesJardim(){
  SP.mato=spr(40,40,20,33,14,(p,f)=>{const k=f>>1,s=f%2?1.3:-1.3,caule=(x,h)=>p.line([[x,1],[x+s*.4,-h*.5],[x+s,-h]],'#3f9a58',2),flor=(x,y,c,n=5,r=3.4)=>{for(let i=0;i<n;i++)p.shape(p.oval(x+Math.cos(i*TAU/n)*r,y+Math.sin(i*TAU/n)*r,r*.82),c,1.1);p.dot(x,y,r*.62,'#ffe45c')};
   if(k===0)for(const[x,h]of[[-7,9],[-3,14],[2,12],[6,8]])p.line([[x*.6,1],[x*.8,-h*.5],[x+s,-h]],'#4fae66',2);
@@ -45,7 +47,7 @@ function artesJardim(){
  SP.borboleta=spr(26,24,13,12,6,(p,f)=>{const c=['#ff8fcb','#ffb347','#a98af5'][f>>1],w=f%2?.45:1;for(const s of[-1,1]){p.shape(p.oval(s*5.5*w,-3,5.4*w,5),c,1.3);p.shape(p.oval(s*4.4*w,4,3.8*w,3.6),mix(c,.35),1.2)}p.line(L(0,-5,0,6),INK,2)});
  IM.coelho=recorte(SP.coelho.f[0]);IM.flor=recorte(SP.mato.f[12])}
 const bichos=[];
-const chaoCor=(vis,boil)=>{pintaCor();{const k=1584/(N*CELL),hw=W/2/cam.z+4,hh=H/2/cam.z+4,x0=Math.max(H0,cam.x-hw),y0=Math.max(H0,cam.y-hh),x1=Math.min(-H0,cam.x+hw),y1=Math.min(-H0,cam.y+hh);if(corPct>0&&x1>x0&&y1>y0)g.drawImage(corC,(x0-H0)*k,(y0-H0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)}for(const f of S.f)if(vis(f.x,f.y))img(SP.ferida,0,f.x,f.y)};
+const chaoCor=(vis,boil)=>{pintaCor();{const k=CT/(N*CELL),hw=W/2/cam.z+4,hh=H/2/cam.z+4,x0=Math.max(H0,cam.x-hw),y0=Math.max(H0,cam.y-hh),x1=Math.min(-H0,cam.x+hw),y1=Math.min(-H0,cam.y+hh);if(corPct>0&&x1>x0&&y1>y0)g.drawImage(corC,(x0-H0)*k,(y0-H0)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)}for(const f of S.f)if(vis(f.x,f.y))img(SP.ferida,0,f.x,f.y)};
 function brota(vis,boil){const y0=cam.y-H/2/cam.z-20,y1=cam.y+H/2/cam.z+30;for(let i=0;i<mato.length;i++){const m=mato[i];if(m[1]<y0)continue;if(m[1]>y1)break;const v=vidaEm(m[0],m[1])-m[3];if(v<=0||!vis(m[0],m[1])||!ex[((m[1]-H0)/CELL|0)*N+((m[0]-H0)/CELL|0)])continue;img(SP.mato,m[2]*2+((boil>>1)+i)%2,m[0],m[1],m[4]*Math.min(1,v/12))}}
 function pintaJardim(o,boil){const v=o.id%3,f=((boil>>1)+o.id)%2,s=o.nasc===undefined?0:S.t-o.nasc;g.fillStyle='#2a2f4a33';g.beginPath();g.ellipse(o.x+8,o.y+3,s>30?34:18,s>30?11:6,0,0,TAU);g.fill();
  if(!o.done){g.globalAlpha=.3+o.p*.6;img(SP.jardim1,f,o.x,o.y,.5+o.p*.5);g.globalAlpha=1;return vida0(o)}

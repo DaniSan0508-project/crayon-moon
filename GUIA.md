@@ -12,7 +12,10 @@ Regras que toda mudança no jogo segue.
 1. Ensina-se jogando: uma fala, uma ação, um resultado.
 2. Cada fala da Nina tem no máximo duas frases.
 3. Só aparece na tela o que já foi apresentado.
-4. O capítulo 1 guia; os outros só explicam o que é novo.
+4. O começo do capítulo 1 guia, até a primeira fogueira. Depois a Nina para de ajudar: ficam só os objetivos na tela e os avisos de perigo.
+5. Toda novidade explica o porquê antes do como, com o jogo pausado.
+6. Cada passo pede um toque só: escolher, abrir, marcar, confirmar.
+7. A primeira construção de cada tipo conta para que serve quando fica pronta.
 
 **Tela**
 1. O mapa é o protagonista. Painéis ficam nos cantos.

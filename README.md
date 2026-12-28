@@ -40,6 +40,7 @@ English and Portuguese. The game starts in the browser's language, and you can s
 | `js/vida.js` | Names, moods, speech balloons and the campfire |
 | `js/interface.js` | Resource bar, missions and bottom panel |
 | `js/toque.js` | Touch, zoom and selection |
+| `js/globo.js` | Minimap and the whole-planet view |
 | `js/historia.js` | Chapters, notebook and pages |
 | `js/guia.js` | Guided first phase with Nina, phase intros and the pointing hand |
 | `js/objetivo.js` | Goal of each place, lessons of chapter 1 and the invasion alarm |
@@ -61,3 +62,13 @@ Jogo de estratégia para celular, visto de cima e com visual de desenho de crian
 **Idiomas:** inglês e português. O jogo começa no idioma do navegador, e dá para trocar na tela inicial ou na pausa. Os textos ficam em português no código e são traduzidos pelo dicionário `EN`, então todo texto novo precisa de uma entrada lá.
 
 **Feito com:** HTML, CSS e JavaScript puro, com Canvas 2D, Web Audio e localStorage. A tabela acima mostra o que há em cada arquivo.
+
+## Demo
+
+`sh demo.sh ../demo` monta a demo na pasta dada: o mesmo jogo, só com a história da Lua, menu simples e um aviso no final.
+
+## A Lua grande
+
+O Gelo Azul novo fica em `js/neve.js` (regras) e `js/neve_arte.js` (desenhos): pouso forçado, bichos que dão lã, ovos e peixe (não há plantações no frio), Ateliê, montanhas que só se sobe com casaco de pele, um único urso escondido, nevasca, avalanche, a blindagem da nave e a Borrachinha, que só aparece congelada no fim. Não há Borrachas inimigas nesse mundo, e as tarefas dizem o que fazer, nunca onde. Partidas antigas do capítulo 2 continuam com as regras antigas (`js/gelo.js`).
+
+O capítulo 1 usa um planeta maior (`LONGE`, em `js/estado.js`), e o Gelo Azul, o maior de todos (`VASTO`). As regras dele ficam em `js/aventura.js`: calor das fogueiras, passos lentos fora da área quente ou colorida, chuva de meteoros, invasões e objetivos. Partidas antigas continuam no mapa pequeno.

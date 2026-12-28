@@ -1,8 +1,10 @@
 /* ---------- Gelo Azul: desenhos do capítulo 2 ---------- */
 const chaoG=(()=>{_s=17;const c=mk(768,768),q=c.getContext('2d');q.fillStyle='#d3ecf8';q.fillRect(0,0,768,768);q.lineCap='round';for(let i=0;i<1500;i++){const x=sr()*768,y=sr()*768,l=30+sr()*54;q.strokeStyle=['#e9f7fd','#bfe0f1','#ddf1fa','#b2d7ec'][i%4];q.globalAlpha=.55;q.lineWidth=2+sr()*3;for(const ox of[-768,0,768])for(const oy of[-768,0,768]){if(x+ox<-90||x+ox>858||y+oy<-90||y+oy>858)continue;q.beginPath();q.moveTo(x+ox,y+oy);q.lineTo(x+ox+l,y+oy-l*.8);q.stroke()}}q.globalAlpha=.08;q.fillStyle=q.createPattern(grain,'repeat');q.fillRect(0,0,768,768);return c})();
-_s=207;const decoG=[],florG=[];
-for(let i=0;i<150;i++){const a=sr()*TAU,r=110+Math.sqrt(sr())*1060,k=i<44?'duna':i<92?'racha':'floco';decoG.push([k,Math.cos(a)*r,Math.sin(a)*r,i%3,.7+sr()*.7])}
-for(let i=0;i<34;i++){const a=i*2.4+.4,q=250+i*26;decoG.push(['rab'+i%8,Math.cos(a)*q,Math.sin(a)*q,0,.8+sr()*.7])}
+// enfeites da neve, para cada tamanho de planeta
+const GELOS={};
+function decoGelo(){if(GELOS[R])return GELOS[R];const d=GELOS[R]=[],m=(R/1250)**2,k=R/1250;_s=207;
+ for(let i=0;i<150*m;i++){const a=sr()*TAU,r=110+Math.sqrt(sr())*(R-190),t=i<44*m?'duna':i<92*m?'racha':'floco';d.push([t,Math.cos(a)*r,Math.sin(a)*r,i%3,.7+sr()*.7])}
+ for(let i=0;i<34*m;i++){const a=i*2.4+.4,q=250+i*26*k/m;d.push(['rab'+i%8,Math.cos(a)*q,Math.sin(a)*q,0,.8+sr()*.7])}return d}
 const tremeG=(x,y,r,k,n=64)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=r+Math.sin(a*5+k)*r*.03+Math.sin(a*8+k*2)*r*.018;return[x+Math.cos(a)*q,y+Math.sin(a)*q]});
 const pinheiro=(p,f)=>{const v=f>1,s=f%2?1.3:-1.3,c=v?'#3f9f63':'#5aa9bd',n=v?'#6cc47c':'#ffffff';p.shape(p.poly([-5,3],[-4,-16],[4,-16],[6,3]),'#8a5230',2.2);
  for(const[y,w,h,q]of[[-10,30,30,.2],[-30,24,28,.5],[-50,17,27,1]]){p.shape([[-w+s*q,y],[-w*.5+s*q,y-h*.55],[s*q*1.4,y-h],[w*.5+s*q,y-h*.55],[w+s*q,y],[w*.35,y+4],[-w*.35,y+4]],c,2.4);p.line([[-w*.62+s*q,y-h*.36],[-w*.3+s*q,y-h*.62],[s*q*1.3,y-h+3]],n,v?2.4:5);if(!v)p.line([[w*.2+s*q,y-h*.5],[w*.5+s*q,y-h*.4]],n,4)}
@@ -76,6 +78,6 @@ function artesGelo(){
 const patG=g.createPattern(chaoG,'repeat');patG.setTransform(new DOMMatrix().scale(.6));
 const luzGelo=(vis,now)=>{const q=calm?1:1+Math.sin(now/140)*.04+Math.sin(now/61)*.03;for(const b of gigs())if(b.aceso&&vis(b.x,b.y,380)){g.globalAlpha=.9;g.drawImage(LUZ.quente,b.x-370*q,b.y-250*q,740*q,480*q);g.globalAlpha=1}for(const u of S.u)if(u.t==='foguista'&&vis(u.x,u.y,120)){g.globalAlpha=.95;g.drawImage(LUZ.quente,u.x-135*q,u.y-88*q,270*q,170*q);g.globalAlpha=1}};
 // as três fogueiras aparecem sempre no minimapa
-const miniGelo=()=>{for(const b of gigs()){const c=b.aceso;mg.fillStyle='#fff';mg.beginPath();mg.arc(b.x,b.y,108,0,TAU);mg.fill();mg.fillStyle=c?'#ff8a24':'#6d86a3';mg.beginPath();mg.moveTo(b.x,b.y-104);mg.quadraticCurveTo(b.x+92,b.y-10,b.x+52,b.y+62);mg.quadraticCurveTo(b.x,b.y+98,b.x-52,b.y+62);mg.quadraticCurveTo(b.x-92,b.y-10,b.x,b.y-104);mg.fill();if(c){mg.fillStyle='#ffe45c';mg.beginPath();mg.arc(b.x,b.y+34,32,0,TAU);mg.fill()}}};
+const miniGelo=()=>{for(const b of gigs()){if(neve2()&&!visto(b.x,b.y))continue;const c=b.aceso;mg.fillStyle='#fff';mg.beginPath();mg.arc(b.x,b.y,108,0,TAU);mg.fill();mg.fillStyle=c?'#ff8a24':'#6d86a3';mg.beginPath();mg.moveTo(b.x,b.y-104);mg.quadraticCurveTo(b.x+92,b.y-10,b.x+52,b.y+62);mg.quadraticCurveTo(b.x,b.y+98,b.x-52,b.y+62);mg.quadraticCurveTo(b.x-92,b.y-10,b.x,b.y-104);mg.fill();if(c){mg.fillStyle='#ffe45c';mg.beginPath();mg.arc(b.x,b.y+34,32,0,TAU);mg.fill()}}};
 const artesGelo2=()=>{IM.pinguim=recorte(SP.pinguim.f[0]);IM.pegada=recorte(SP.pegada.f[0]);IM.amigo=recorte(SP.bloco.f[0]);
  IM.q4=spr(240,118,0,0,1,p=>{ceu(p);p.fill([[-10,84],[60,72],[150,82],[250,70],[250,130],[-10,130]],'#d3ecf8');p.line([[-6,84],[60,73],[150,82],[246,71]],'#fff',4);for(const[x,k]of[[18,.42],[226,.46],[84,.3],[158,.32]])dentro(p,x,80,k,()=>pinheiro(p,0));for(const[x,y,k]of[[52,100,.5],[122,102,.62],[192,100,.5]]){dentro(p,x,y,k,()=>arteGig(p,4));dentro(p,x,y-8*k,k,()=>{for(const[a,b,q]of[[-20,-4,.9],[21,-2,.85],[0,-10,1.3]]){p.shape([[a-17*q,b],[a-19*q,b-16*q],[a-9*q,b-30*q],[a+1,b-50*q],[a+10*q,b-32*q],[a+19*q,b-15*q],[a+16*q,b]],'#ff8a24',2.4);p.fill([[a-9*q,b],[a-9*q,b-10*q],[a,b-30*q],[a+9*q,b-10*q],[a+8*q,b]],'#ffe45c')}})}}).f[0].toDataURL()};
