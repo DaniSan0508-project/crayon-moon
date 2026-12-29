@@ -39,6 +39,7 @@ function toque0(w){
  const us=sel.filter(x=>x.k==='u');
  const wo=S.w&&!noM&&near(S.w,34,16);
  if(us.length){
+  if(S.fin){const cg=near(S.u.filter(x=>x.gel),30,20);if(cg&&!us.includes(cg)){if(mandaSalva(us,cg)){sel=[];dock()}return}}
   if(wo&&visto(wo.x,wo.y))return mandaTosa(us,wo);
  // sugadora na frente do minério: quem só coleta quer o minério
   if((e&&!(n&&e.tr&&us.every(x=>!U[x.t].war)))||(b&&B[b.t].foe)){const o=e||b,vao=o.t==='urso'?vaoUrso(us):us;if(!vao.length)return;vao.forEach(x=>{ordena(x);setU(x,'attack',o.id)});po(o.x,o.y,'#e4452c',6);return sfx('ok')}

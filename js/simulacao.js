@@ -44,7 +44,7 @@ function passoU(u,dt){if(u.gel)return;const d=U[u.t],sp=d.sp*(S.tech.botas?1.25:
   const r=o.k==='b'?26:30;if(dist(u,o)>r+16||!u.w){if(anda(u,o.x+((u.id*37)%30-15)*(o.k==='b'?1.6:.4),o.y+((u.id*53)%20-8),o.k==='b'?6:26,dt,sp,o.id))u.w=1;break}
   u.wk=.2;if(o.x!==u.x)u.face=o.x>u.x?1:-1;u.carry+=(d.rate[u.cr]||0)*(u.fr?(longa()?.3:.75):1)*(S.tech.broca?1.4:1)*dt;if(Math.random()<dt*1.6){sfx('pick');po(u.x+u.face*14,u.y-8,COR[u.cr],3)}
   const c=Math.round(d.cap*(S.tech.mochila?1.6:1));if(u.carry>=c||(o.k==='n'&&u.carry>=o.a)){u.n=o.k==='n'?Math.max(1,Math.floor(Math.min(c,o.a))):c;if(o.k==='n'){o.a-=u.n;if(o.a<1){rem('n',o);if(o.t!=='fruta'&&o.t!=='lenha')fere(o);po(o.x,o.y,'#fff',8)}}else cansaTerra(o,u.n);u.carry=0;u.st='ret';u.hv=1}break}
- case'tosa':tosar(u,o,dt,sp);break;case'cuida':cuidaF(u,o,dt,sp);break;
+ case'tosa':tosar(u,o,dt,sp);break;case'cuida':cuidaF(u,o,dt,sp);break;case'salva':salvaA(u,o,dt,sp);break;
  case'fogo':descansa(u,o,dt,sp);break;case'abast':abastece(u,o,dt,sp);break;
  case'ret':{const h=perto(u,S.b,b=>recebe(b,u.cr));if(!h){u.st='idle';break}if(anda(u,h.x,h.y,B[h.t].r+12,dt,sp,h.id)){entregar(u,h);u.hv=0;u.w=0;if(u.bic)setU(u,'tosa',0);else u.st='gather'}break}
  case'build':{if(S.fin&&o?.t==='fogueira'){setU(u,'idle');break}if(!o||(o.done&&o.hp>=B[o.t].hp)){if(o&&B[o.t].farm&&!o.seca&&d.rate?.comida&&naFazenda(o)<2)colher(u,o);else{const n=perto(u,S.b,b=>!b.done&&!B[b.t].foe,d.build>1?1e9:500);n?setU(u,'build',n.id):setU(u,'idle')}break}
