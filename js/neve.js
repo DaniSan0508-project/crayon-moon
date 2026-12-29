@@ -32,11 +32,11 @@ function mundoNeve(){const a=rnd(0,TAU),em=(q,r)=>[Math.cos(q)*r,Math.sin(q)*r];
  const T1=[lx+(T0[0]-lx)*1.1,ly+(T0[1]-ly)*1.1],A=[pe(...P1,0),pe(...T1,1)];S.bo={x:0,y:0,i:0,v:0,A,some:1};
  for(const[p,q]of[[A[0],A[1]],...S.lago.tr.slice(1).map((q,i)=>[S.lago.tr[i],q])]){const n=Math.hypot(q[0]-p[0],q[1]-p[1])/17|0;for(let i=0;i<n;i++){const t=i/n;S.ras.push([Math.round(p[0]+(q[0]-p[0])*t+Math.sin(i*.35)*6),Math.round(p[1]+(q[1]-p[1])*t+Math.cos(i*.3)*5),i])}}
  const preso=(t,c,r0,r1,ex2={})=>{for(let k=0;k<80;k++){const q=rnd(0,TAU),r=rnd(r0,r1),x=c.x+Math.cos(q)*r,y=c.y+Math.sin(q)*r;if(livre(x,y,30,22))return add('p',{k:'p',t,x,y,gelo:1,...ex2})}},G=gigs(),C0={x:0,y:0};
- preso('amigo',G[0],120,165,{q:'foguista'});for(let i=0;i<2;i++)preso('bau',G[0],150,260);preso('mirante',G[0],150,240);preso('amigo',G[1],lr+30,lr+70,{q:'minerador'});for(let i=0;i<3;i++)preso('bau',G[1],lr+25,lr+130);
- // no alto das montanhas menores, uma página e um amigo com a melhor vista do planeta
- const topo=(m,t,dx,dy,o={})=>add('p',{k:'p',t,x:m.x+dx,y:m.y+dy,...o}),[M0,M1,M2]=S.mt;topo(M1,'pagina',0,0);topo(M1,'mirante',-34,10);topo(M2,'perdido',0,6,{q:'construtor'});topo(M2,'mirante',36,-8);topo(M2,'bau',-36,8);
+ for(let i=0;i<2;i++)preso('bau',G[0],150,260);preso('mirante',G[0],150,240);for(let i=0;i<3;i++)preso('bau',G[1],lr+25,lr+130);
+ // no alto das montanhas menores, uma página e um baú com a melhor vista do planeta
+ const topo=(m,t,dx,dy,o={})=>add('p',{k:'p',t,x:m.x+dx,y:m.y+dy,...o}),[M0,M1,M2]=S.mt;topo(M1,'pagina',0,0);topo(M1,'mirante',-34,10);topo(M2,'mirante',36,-8);topo(M2,'bau',-36,8);
  preso('pagina',C0,1450,1850);for(let i=0;i<3;i++)preso('bau',C0,800+i*300,1000+i*330);
- preso('pagina',C0,900,1150);for(const[q,r0,r1]of[['escudeiro',800,1100],['guarda',1450,1900]])preso('amigo',C0,r0,r1,{q});for(let i=0;i<6;i++)preso('bau',C0,650+i*130,900+i*170);
+ preso('pagina',C0,900,1150);for(let i=0;i<6;i++)preso('bau',C0,650+i*130,900+i*170);
  poeUrso();poeRochas();
  // rebanhos de lanudos, lobinhos e focas
  for(const[q,r,n]of[[a+.75,430,4],[a+5.6,700,4],[a+2.9,1450,5],[a+1.2,1550,5],[a+4.9,1750,4]]){let[x,y]=em(q,r);for(let k=0;k<50&&!livre(x,y,60,10);k++)[x,y]=em(q+rnd(-.4,.4),r+rnd(-120,120));for(let i=0;i<n;i++)add('w',{k:'w',x:x+rnd(-60,60),y:y+rnd(-45,45),hx:x,hy:y,b:'lanudo',la:1,can:3,face:i%2?1:-1,an:rnd(0,9)})}
@@ -63,7 +63,7 @@ function vaoUrso(us){const q=us.filter(vestido);if(!q.length){sfx('no');fala(us[
 function ursoForte(){if(S.avUrso)return;S.avUrso=S.avMorte=1;depois(1,()=>{if(S.urso)return;dialogo([{t:'Esse urso é forte demais para nós! Precisamos de mais exploradores e de soldados do Quartel.',img:'urso',cara:'ninaT'}])})}
 // partidas começadas na primeira versão da neve
 const completaNeve=()=>{poeRochas();const b=gigs()[2];if(b&&!b.aceso&&b.pr>110){b.pr=110;b.le=Math.min(b.le,109)}};
-function mudaNeve(){S.neve=2;S.n=S.n.filter(n=>n.t!=='fruta'||(delete by[n.id],0));for(const p of S.p.slice())if(p.muro){delete p.muro;p.gelo=1;if(p.t==='perdido'){p.t='amigo';p.q='guarda'}}else if(p.t==='pegada'&&p.i>1)rem('p',p);if(S.bo)S.bo.some=1;for(const w of S.w)w.b??='lanudo';for(const u of S.u){if(u.t==='fazendeiro')u.t='explorador';if(alt(u.x,u.y)&&u.t!=='borrachinha')u.roupa=2}
+function mudaNeve(){S.neve=2;S.n=S.n.filter(n=>n.t!=='fruta'||(delete by[n.id],0));for(const p of S.p.slice())if(p.muro){delete p.muro;p.gelo=1}else if(p.t==='pegada'&&p.i>1)rem('p',p);if(S.bo)S.bo.some=1;for(const w of S.w)w.b??='lanudo';for(const u of S.u){if(u.t==='fazendeiro')u.t='explorador';if(alt(u.x,u.y)&&u.t!=='borrachinha')u.roupa=2}
  poeUrso();poeComida(Math.atan2(gigs()[0].y,gigs()[0].x));if(S.venceu&&!S.adot)chegaBo();let i=0;while(MISSOES_N[i]&&MISSOES_N[i][1]()>=MISSOES_N[i][2])i++;S.mis=S.voou?MISSOES_N.length:i}
 
 /* lanudos: fogem de quem chega sozinho; com dois por perto, ficam cercados. Tosar não machuca, e a lã cresce de novo */
@@ -119,7 +119,7 @@ function mandaSalva(us,a){const q=us.filter(u=>aguenta(u)&&!u.gel&&!/batedor|bor
 const chamaSalva=a=>{const L=S.u.filter(u=>aguenta(u)&&!/batedor|borrachinha/.test(u.t)&&!u.gel&&u.st!=='salva'),u=perto(a,L.filter(u=>u.st!=='cuida'),()=>1)||perto(a,L,()=>1);mandaSalva(u?[u]:[],a)};
 function salvaA(u,o,dt,sp){if(!o||!o.gel){const f=by[u.fogo];u.fogo=0;if(f&&turno()){setU(u,'cuida',f.id);u.sen=0}else{setU(u,'idle');u.fica=1}return}
  if(dist(u,o)>30){anda(u,o.x,o.y,26,dt,sp,0);return}u.wk=.2;u.face=o.x>u.x?1:-1;if(Math.random()<dt*8)po(o.x+rnd(-14,14),o.y-rnd(4,34),'#bfeaff',3);if((u.der=(u.der||0)+dt)<3)return;
- u.der=0;o.gel=0;o.exp=0;o.calor=S.t+75;po(o.x,o.y-16,'#bfeaff',14);sfx('done');fala(o,um(['Obrigado! Vou para o abrigo!','Ufa, descongelei!']),2.8);if(!S.fin)return;const c=perto(o,S.b,b=>b.done&&(b.t==='capsula'||b.t==='casinha'));if(c){setU(o,'move',0,8);o.fica=1;const a=o.id*2.4,r=c.t==='capsula'?88:50;o.tx=c.x+Math.cos(a)*r;o.ty=c.y+Math.abs(Math.sin(a))*r*.7+12}}
+ u.der=0;o.gel=0;S.amg=(S.amg||0)+1;o.exp=0;o.calor=S.t+75;po(o.x,o.y-16,'#bfeaff',14);sfx('done');fala(o,um(['Obrigado! Vou para o abrigo!','Ufa, descongelei!']),2.8);if(!S.fin)return;const c=perto(o,S.b,b=>b.done&&(b.t==='capsula'||b.t==='casinha'));if(c){setU(o,'move',0,8);o.fica=1;const a=o.id*2.4,r=c.t==='capsula'?88:50;o.tx=c.x+Math.cos(a)*r;o.ty=c.y+Math.abs(Math.sin(a))*r*.7+12}}
 function abriga(){const q=S.u.filter(u=>!escala(u)&&!u.gel&&!/batedor|borrachinha/.test(u.t));q.forEach((u,i)=>{ordena(u);setU(u,'move',0,8);const a=i*.62,r=72+i%3*24;u.tx=Math.cos(a)*r;u.ty=Math.sin(a)*r*.8+24});sel=[];sfx('ok');aviso(tx('Indo se abrigar na nave: {0}',q.length),'capsula')}
 /* avalanche e nevasca */
 function escorrega(dt){const v=S.av;if(v){v.t+=dt;if(v.t>0){const k=clamp(v.t/1.9,0,1),d=v.m.p+(v.m.r-v.m.p)*k,sx=Math.cos(v.a),sy=Math.sin(v.a);for(const u of S.u){const X=u.x-v.m.x,Y=u.y-v.m.y,f=X*sx+Y*sy,l=Math.abs(-X*sy+Y*sx);if(f>0&&l<58&&Math.abs(f-d)<46&&!(u.avT>S.t)){u.avT=S.t+6;u.x=v.m.x+sx*(v.m.r+34)+rnd(-20,20);u.y=v.m.y+sy*(v.m.r+34)+rnd(-14,14);u.rota=null;u.hp=Math.max(5,u.hp-14);u.hit=.2;po(u.x,u.y-10,'#fff',12);fala(u,'Uaaaau!',2)}}if(tick%30===0&&naTela(v.m))sfx('boom');if(v.t>2.3)S.av=null}return}

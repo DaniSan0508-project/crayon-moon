@@ -45,7 +45,7 @@ function quadro(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
  if(alvoCam){cam.x+=(alvoCam.x-cam.x)*.16;cam.y+=(alvoCam.y-cam.y)*.16;if(dist(cam,alvoCam)<2)alvoCam=null}
  if(hq)passaHQ(dt,now);else{passaGlobo(dt);cena(now)}mostraMao(now);if(on&&(hu+=dt)>.12){hu=0;hud()}requestAnimationFrame(quadro)}
 $('lang').onclick=e=>{const b=e.target.closest('button');if(b){idioma(b.dataset.l,1);pintaTitulo()}};
-function boot(d){desenhar();artesHQ();artesJardim();artesVida();artesGuia();artesObj();artesGelo();artesGelo2();artesNeve();artesDiario();artesLogo();$('corB').firstChild.src=IM.flor;idioma(idiomaInicial());if(d&&d.S&&d.on){carregar(d);joga()}else capa();requestAnimationFrame(quadro)}
+function boot(d){desenhar();artesHQ();artesJardim();artesVida();artesObra();artesGuia();artesObj();artesGelo();artesGelo2();artesNeve();artesDiario();artesLogo();$('corB').firstChild.src=IM.flor;idioma(idiomaInicial());if(d&&d.S&&d.on){carregar(d);joga()}else capa();requestAnimationFrame(quadro)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...pacote(),on:on&&!S.over}));
 window.jogo={tx,EN,get S(){return S},passo,cam:()=>cam,sel:()=>sel,toque,novo,joga,newU,newB,newN,B,U,revela,hud,ataca,ler,get ex(){return ex},get PR(){return PR}};
 hot?.ready?hot.ready(boot):boot(hot?.data);

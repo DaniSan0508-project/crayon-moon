@@ -28,7 +28,7 @@ const CAPS={1:{n:'O primeiro risco',pg:3,res:['comida','ferro','cristal'],b:['na
 function mundoCap(spot){if(S.longa)return mundoLua(spot);const a=rnd(0,TAU);poi('pagina',1090,1150,0,a);poi('pagina',1090,1150,0,a+2.2); // nas beiradas da Lua, uma longe da outra
 
  spot('cristal',330,420,1,200,a+.8);spot('cristal',430,700,4,220);spot('cristal',700,1100,4,240);spot('ferro',380,1100,12,250);spot('fruta',340,1050,7,170);
- for(let i=0;i<8;i++)poi('bau',320+i*45,480+i*80);poi('mirante',430,560,0,a+3.1);poi('mirante',700,900,0,a+1);poi('mirante',700,900,0,a+5.2);poi('perdido',520,640,0,a+5.1);fundaBase(a+4.24,840,940);prende(add('p',{k:'p',t:'pagina',x:0,y:0}));{const b=baseF();if(b)jazidas(Math.atan2(b.y,b.x),470,580,['ferro','cristal'])}cam={x:0,y:-10,z:zIni()};ver();zeraCor()}
+ for(let i=0;i<8;i++)poi('bau',320+i*45,480+i*80);poi('mirante',430,560,0,a+3.1);poi('mirante',700,900,0,a+1);poi('mirante',700,900,0,a+5.2);poi('bau',520,640,0,a+5.1);fundaBase(a+4.24,840,940);prende(add('p',{k:'p',t:'pagina',x:0,y:0}));{const b=baseF();if(b)jazidas(Math.atan2(b.y,b.x),470,580,['ferro','cristal'])}cam={x:0,y:-10,z:zIni()};ver();zeraCor()}
 /* a última página fica presa numa jaulinha, na casa das Borrachas, com dois seguranças na porta */
 function prende(p){const b=baseF()||{x:p.x||600,y:p.y||0},c=Math.atan2(-b.y,-b.x),d=baseF()?205:0;for(let k=0;k<60;k++){const a=c+(k%2?1:-1)*k*.05,x=b.x+Math.cos(a)*(d+k),y=b.y+Math.sin(a)*(d+k);p.x=x;p.y=y;const S0=S.p;S.p=S0.filter(q=>q!==p);const ok=livre(x,y,46,12);S.p=S0;if(ok)break}
  p.jaula=1;for(const i of[-1,1]){const e=nasceE('seguranca',p);e.x=e.hx=p.x+i*70;e.y=e.hy=p.y+9;e.seg=p.id;e.face=i}return p}

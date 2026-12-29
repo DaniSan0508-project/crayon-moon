@@ -3,13 +3,14 @@
 // momentos: a Nina comenta o que aconteceu, uma vez só, e nunca diz o que fazer
 const MOMENTOS={
  pag:[{t:'Que letrinha tremida... Quem escreveu isso também sentiu frio aqui.',img:'pagina'}],
- amigo:[{t:'Você ficou sozinho esse tempo todo? Vem, tem lugar para você na fogueira!',img:'fogueira'}],
+ presa:[{t:'Olha! Tem uma página do caderno trancada naquela jaulinha, com dois seguranças na porta.',img:'jaula'},{t:'Pode ter alguma coisa escrita ali que nos ajude...',img:'pagina',cara:'ninaT'}],
+ presag:[{t:'Tem uma página presa dentro daquele gelo! Pode ter alguma coisa ali que nos ajude...',img:'pagina',cara:'ninaT'}],
  jaula:[{t:'A frase para bem no meio. Tomara que essa pessoa esteja bem...',img:'pagina',cara:'ninaT'}],
  nave:[{t:'Ficou linda! Vou sentir falta desta Lua cinza, que já nem é tão cinza assim.',img:'nave3'}],
  gelo1:[{t:'É a mesma letra do caderno da Lua! Quem escreveu passou por aqui antes de nós.',img:'pn0'}],
  beto:[{t:'Krrr... turma? Consertei uma nave velha e estou seguindo o mesmo caderno!',img:'n4',cara:'beto',nome:'Beto'},{t:'Beto! A gente está no Gelo Azul. Espera por nós no Vale dos Cristais!',img:'fogueira'}]};
 const momento=k=>{S.gd??={};if(S.gd['m_'+k]||(S.cap===1&&!longa()))return;S.gd['m_'+k]=1;(S.mom??=[]).push(k);S.tm=S.t+1.2};
-function passaMomento(){if(!S.mom?.length||S.t<(S.tm||0)||dlg||hq||!$('pop').hidden||S.voo||guiando()||S.fin||S.chu>0||ondas().length)return;const k=S.mom.shift(),T=MOMENTOS[k];if(!T)return;if(k==='beto')sopra(.8,.05,2400,1700,'bandpass',0,2);dialogo(T)}
+function passaMomento(){if(longa()||neve2())for(const p of S.p)if(p.t==='pagina'&&(p.jaula||p.gelo)&&visto(p.x,p.y))momento(p.jaula?'presa':'presag');if(!S.mom?.length||S.t<(S.tm||0)||dlg||hq||!$('pop').hidden||S.voo||guiando()||S.fin||S.chu>0||ondas().length)return;const k=S.mom.shift(),T=MOMENTOS[k];if(!T)return;if(k==='presa'||k==='presag'){const p=S.p.find(k==='presa'?p=>p.jaula:p=>p.t==='pagina'&&p.gelo&&visto(p.x,p.y));if(!p)return;p.dica=p.sig=1;sel=[];sheet=0;foco(p)}if(k==='beto')sopra(.8,.05,2400,1700,'bandpass',0,2);dialogo(T)}
 
 /* pedras desenhadas: uma perto de cada fogueira gigante, com um pedaço do que aconteceu aqui */
 const TX_RO=['Muita gente em volta do fogo. Cada um trazia um pedaço de lenha, e ninguém sentia frio.','Cortaram todas as árvores de perto e não plantaram nenhuma. A lenha acabou, e o fogo foi ficando pequeno.','Todos foram embora procurar outro lugar. No canto do desenho, alguém bem pequeno ficou para trás.'];
@@ -25,7 +26,7 @@ function cadernoGelo(){const pn=Math.max(PR.pn||0,S?.neve?S.pn||0:0),R0=PR.ro||[
  return`<b class="tit">${tx('Gelo Azul')}</b>${folhas(3,i=>i<pn,folhaN)}<b class="tit">${tx('Desenhos nas pedras')} ${R0.filter(Boolean).length}/3</b>${folhas(3,i=>R0[i],pedraro)}<b class="tit">${tx('Bichos')} ${Object.keys(BICHOS).filter(b=>PR.v['b_'+b]).length}/5</b><div class="bichos">${Object.entries(BICHOS).map(([b,[n,d]])=>PR.v['b_'+b]?`<div><img src="${IM[b]}" alt=""><p><b>${tx(n)}</b>${tx(d)}</p></div>`:`<div class="nao"><img src="${IM[b]}" alt=""><p><b>?</b></p></div>`).join('')}</div>`}
 
 /* cartão da promessa: no fim de cada mundo, o que a turma cuidou */
-function cuidado(){const n=S.mortes||0,L=neve2()?[['gigante','Fogueiras gigantes acesas',acesas()],['explorador','Amigos salvos do gelo',S.amg||0],['lanudo','Vezes que os bichos ajudaram',S.bic||0],['rocha','Desenhos nas pedras',(S.ro||[]).filter(Boolean).length+'/3'],['borrachinha','Borrachinhas adotadas',S.adot?1:0]]:[['g_jardim','Cor que voltou para a Lua',(Math.round((S.cor||0)*10)/10+'%').replace('.',lang==='en'?'.':',')],['jardim','Jardins plantados',have('jardim')],['explorador','Amigos perdidos que voltaram',S.amg||0],['fogueira','Fogueiras acesas',have('fogueira')]];
+function cuidado(){const n=S.mortes||0,L=neve2()?[['gigante','Fogueiras gigantes acesas',acesas()],['explorador','Amigos salvos do gelo',S.amg||0],['lanudo','Vezes que os bichos ajudaram',S.bic||0],['rocha','Desenhos nas pedras',(S.ro||[]).filter(Boolean).length+'/3'],['borrachinha','Borrachinhas adotadas',S.adot?1:0]]:[['g_jardim','Cor que voltou para a Lua',(Math.round((S.cor||0)*10)/10+'%').replace('.',lang==='en'?'.':',')],['jardim','Jardins plantados',have('jardim')],['explorador','Amigos vivendo na Lua',S.u.length],['fogueira','Fogueiras acesas',have('fogueira')]];
  pop1(`<h2>${tx('A promessa: desta vez, vamos cuidar')}</h2><div class="cuida paper">${L.map(([i,t,v])=>`<div>${im(i)}<span>${tx(t)}</span><b>${v}</b></div>`).join('')}</div><p class="prox">${tx(n?n>1?'{0} amigos ficaram pelo caminho. A turma leva todos no coração.':'Um amigo ficou pelo caminho. A turma leva ele no coração.':'Ninguém ficou para trás. Promessa cumprida!',n)}</p><button class="go paper" data-m="mapa1">${tx('Continuar')}</button>`)}
 
 /* nuvem gelada: atravessa o mapa devagar e congela quem está sem roupa de frio. O calor do fogo protege */

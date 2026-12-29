@@ -18,7 +18,7 @@ function novo(dif,cap=0){
  if(cap)return mundoCap(spot);
  const fa=rnd(0,TAU);iaNova(newB('fabrica',Math.cos(fa)*1000,Math.sin(fa)*1000));jazidas(fa,470,600,['cristal','ferro','helio']);spot('fruta',380,1100,8,190);
  spot('ferro',400,1150,11,320);spot('gelo',380,1150,9,280);spot('cristal',480,1150,9,260);spot('helio',560,1150,8,240);spot('helio',520,600,1,220);
- for(let i=0;i<9;i++)poi('bau',380,1130,i>3?1:0);for(let i=0;i<3;i++)poi('mirante',450,1000);for(let i=0;i<2;i++)poi('perdido',550,1000);
+ for(let i=0;i<9;i++)poi('bau',380,1130,i>3?1:0);for(let i=0;i<3;i++)poi('mirante',450,1000);for(let i=0;i<2;i++)poi('bau',550,1000);
  cam={x:0,y:-10,z:zIni()};ver();zeraCor()}
 const carregar=o=>{S=o.S;tamanho(raioP());precos();const era=S.mv===3,antiga=S.mv<6;aplica(S.cap||0);retoma();S.p??=[];S.cap??=0;S.pg??=0;S.desc??=0;S.voo=null;S.f??=[];for(const u of S.emb||[])S.u.push(u);S.emb=[];by={};S.res.la??=0;S.tot.la??=0;S.res.pele??=0;S.tot.pele??=0;for(const k of['u','b','n','e','p','w'])for(const x of S[k]||[])by[x.id]=x;ex=mapaDe(o.ex);cam=o.cam;sel=[];place=null;fogDirty=1;zeraCor();falas=[];for(const u of S.u){u.nome??=nomeLivre();u.en??=90;if(u.st==='gather'&&!u.cr){const o=by[u.tg];if(o)colher(u,o)}}
  if(!S.mv){S.mv=1;for(let i=0,k=0;i<5&&k<200;k++){const a=rnd(0,TAU),r=rnd(300,1000),x=Math.cos(a)*r,y=Math.sin(a)*r;if(livre(x,y,26,30)){newN('fruta',x,y,170);i++}}} // salvamentos de antes da fogueira e das frutinhas
@@ -27,6 +27,7 @@ const carregar=o=>{S=o.S;tamanho(raioP());precos();const era=S.mv===3,antiga=S.m
  if(S.mv<4)mudaPaginas(era);if(S.mv<6&&S.mv>4)S.mv=5;if(S.mv<5){S.mv=5;if(S.guia>=14)S.guia=99;else if(S.guia>0)S.guia=passoI(S.guia<5?'escolhe':S.guia<9?'capsula':S.guia<12?'planta':'casinha')}for(const w of S.w||[])if(w.b==='galinha')w.b='lobinho';for(const u of S.u)for(const q of[u,u.job])if(q?.bic==='galinha')q.bic='lobinho'; // antes eram galinhas
  if(S.neve===1)mudaNeve();if(S.neve)completaNeve();if(S.neve){const e=S.e.find(e=>e.t==='urso'),m=E.urso.hp*[.75,1,1.25][S.dif];if(e&&e.mh>m){e.hp*=m/e.mh;e.mh=m}} // urso de antes de ficar mais fraco
  if(antiga){S.mv=6;if(longa()&&S.guia>=99){const id=['ferro','batedor','jardim','casinha','fogueira','mina','pag1','fogos','amigo','pag2','quartel','guerreiros','chuva','cor','amigos','jaula','fogos5','chuvas3','casco','motor','asas','decola'][S.mis],i=MISSOES.findIndex(m=>m[6]===({fogos:'pag2',amigo:'pag2',chuva:'cor',fogos5:'fogos'}[id]||id));S.mis=S.voou||i<0?MISSOES.length:i;S.fase=Math.max(S.fase||1,MISSOES[S.mis]?.[5]||4)}} // as tarefas repetidas da Lua viraram uma só
+ for(const p of S.p)if(p.t==='perdido'||p.t==='amigo'){p.t='bau';delete p.q}if(longa())S.mxP=Math.max(S.mxP||0,S.u.length,S.amg>2?15:0); // ninguém fica mais perdido no mapa: só vem quem a gente cria ou quem chega de foguete
  S.exp??=Object.fromEntries(S.b.filter(b=>b.done).map(b=>[b.t,1]))}; // salvamentos de antes da base viva
 // mapas guardados quando a grade era menor: entram no meio da nova
 const mapaDe=s=>{if(s.length===N*N)return Uint8Array.from(s,Number);const a=new Uint8Array(N*N),v=Math.sqrt(s.length)|0,d=(N-v)/2;for(let i=0;i<v*v;i++)if(s[i]==='1')a[((i/v|0)+d)*N+i%v+d]=1;return a};

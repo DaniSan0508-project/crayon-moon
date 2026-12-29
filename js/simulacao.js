@@ -64,15 +64,15 @@ function passoU(u,dt){if(u.gel)return;const d=U[u.t],sp=d.sp*(S.tech.botas?1.25:
   else if(u.t==='cientista'){const b=perto(u,S.b,b=>b.done&&B[b.t].lab);if(b)setU(u,'lab',b.id)}
  }}
 // batedor sozinho: procura o canto escuro mais perto, longe de robôs já vistos
-function explora(u){const v=perto(u,S.p,p=>!p.gelo&&!p.jaula&&(!S.mt||escala(u)||!alt(p.x,p.y))&&p.t!=='amigo'&&p.t!=='pegada'&&visto(p.x,p.y)&&!S.e.some(e=>dist(e,p)<150),270);if(v){u.st='move';u.tx=v.x;u.ty=v.y;return} // viu uma coisa boa: vai buscar
+function explora(u){const v=perto(u,S.p,p=>!p.gelo&&!p.jaula&&(!S.mt||escala(u)||!alt(p.x,p.y))&&p.t!=='pegada'&&visto(p.x,p.y)&&!S.e.some(e=>dist(e,p)<150),270);if(v){u.st='move';u.tx=v.x;u.ty=v.y;return} // viu uma coisa boa: vai buscar
  let b=null,m=1e9;for(let k=0;k<70;k++){const c=naLua[Math.random()*naLua.length|0];if(ex[c[0]]||noLago(c[1],c[2])||(S.mt&&alt(c[1],c[2])))continue;const d=Math.hypot(c[1]-u.x,c[2]-u.y)+Math.hypot(c[1],c[2])*.35;if(d<m&&!S.e.some(e=>Math.hypot(e.x-c[1],e.y-c[2])<210&&visto(e.x,e.y))){m=d;b=c}}
  if(!b){const q=S.cap===1&&S.desc>88&&S.p.find(p=>p.t==='pagina'&&!p.jaula);if(q){q.dica=q.sig=1;u.st='move';u.tx=q.x;u.ty=q.y;return} // sobrou só um cantinho: é lá
   if(S.desc>94){u.auto=0;aviso('O batedor já viu quase tudo!','batedor')}return}u.st='move';u.tx=b[1];u.ty=b[2]}
 const PREMIO=[{ferro:60},{comida:60},{cristal:25},{ferro:40,comida:30}];
-function achar(p,u){if(p.gelo||p.t==='amigo'||(p.jaula&&S.e.some(e=>e.seg===p.id)))return;if(p.t==='pegada'&&dlg)return;po(p.x,p.y-20,'#ffe45c',16);rem('p',p);
+function achar(p,u){if(p.gelo||(p.jaula&&S.e.some(e=>e.seg===p.id)))return;if(p.t==='pegada'&&dlg)return;po(p.x,p.y-20,'#ffe45c',16);rem('p',p);
  if(p.t==='bau'){const q=S.cap===2?[{lenha:50},{comida:60},{ferro:40},{lenha:30,comida:30}][p.id%4]:PREMIO[p.id%PREMIO.length];paga(q,1);for(const k in q)S.tot[k]+=q[k];sfx('done');aviso(tx('Baú encontrado! {0}',Object.keys(q).map(k=>`+${q[k]} ${RES[k].toLowerCase()}`).join(', ')),'bau')}
  if(p.t==='mirante'){revela(p.x,p.y,560);sfx('done');aviso(S.cap===2?'O mirante mostrou um pedaço do planeta!':'O mirante mostrou um pedaço da Lua!','mirante',()=>foco(p))}
- if(p.t==='rocha')return leRocha(p);if(p.t==='perdido'){S.amg=(S.amg||0)+1;if(!neve2())momento('amigo');const t=['escudeiro','lancador','guarda'][p.id%3];if(neve2()){const n=newU(p.q||'explorador',p.x,p.y+10);n.roupa=alt(p.x,p.y)?2:1;sfx('done');return aviso(tx('Você achou um amigo perdido: {0}',U[n.t].n),n.t,()=>foco(n))}newU(t,p.x,p.y+10);sfx('done');aviso(tx('Você achou um amigo perdido: {0}',U[t].n),t,()=>foco(p))}
+ if(p.t==='rocha')return leRocha(p);
  if(p.t==='pegada')return achaPe(p);
  if(p.jaula){S.solta=1;sfx('racha');for(let i=0;i<4;i++)po(p.x+rnd(-20,20),p.y-20-i*8,['#ffe45c','#8d96aa'][i%2],8);for(const v of exer())if(dist(v,p)<260)fala(v,um(['Está livre!','Vencemos!','Tchau, seguranças!']),2.6)}
  if(p.t==='pagina'&&neve2()){S.pn=(S.pn||0)+1;return paginaN(S.pn)}

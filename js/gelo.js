@@ -39,12 +39,12 @@ function mundoGelo(){if(S.neve)return mundoNeve();const a=rnd(0,TAU),em=(q,r)=>[
  ['borracha','borracha','serra','borracha','tanque'].forEach((t,i)=>{const q=i/5*TAU+.5,e=nasceE(t,g3);e.x=e.hx=x3+Math.cos(q)*112;e.y=e.hy=y3+Math.sin(q)*84;e.zz=1;e.gd=g3.id});
  // presos no gelo: soltam quando o calor chega
  const preso=(t,c,r0,r1,ex2={})=>{for(let k=0;k<60;k++){const q=rnd(0,TAU),r=rnd(r0,r1),x=c.x+Math.cos(q)*r,y=c.y+Math.sin(q)*r;if(livre(x,y,30,22))return add('p',{k:'p',t,x,y,gelo:1,...ex2})}},G=gigs();
- preso('amigo',G[0],120,165,{q:'foguista'});for(let i=0;i<2;i++)preso('bau',G[0],150,260);preso('mirante',G[0],150,240);
- preso('amigo',G[1],lr+30,lr+70,{q:'medica'});for(let i=0;i<4;i++)preso('bau',G[1],lr+25,lr+130);preso('amigo',G[2],130,190,{q:'guarda'});for(let i=0;i<2;i++)preso('bau',G[2],150,280);
+ for(let i=0;i<2;i++)preso('bau',G[0],150,260);preso('mirante',G[0],150,240);
+ for(let i=0;i<4;i++)preso('bau',G[1],lr+25,lr+130);for(let i=0;i<2;i++)preso('bau',G[2],150,280);
  spot('lenha',330,1000,18,110);spot('lenha',1000,1960,24,120);spot('gelo',360,1950,18,200);spot('ferro',360,1000,8,200);spot('ferro',1000,1950,12,230);spot('fruta',330,1000,8,160);spot('fruta',1000,1950,10,180);
  for(let i=0;i<8;i++)poi('bau',330+i*140,560+i*170);poi('mirante',700,950,0,a+1);poi('mirante',1150,1450,0,a+3.2);poi('mirante',1300,1600,0,a+5.3);
- // longe de tudo: quem levar uma fogueira até lá solta amigos e baús do gelo
- const C0={x:0,y:0};for(const[q,r0,r1]of[['escudeiro',700,950],['explorador',1000,1350],['lancador',1350,1750],['guarda',1500,1900]])preso('amigo',C0,r0,r1,{q});for(let i=0;i<7;i++)preso('bau',C0,650+i*120,900+i*160);
+ // longe de tudo: quem levar uma fogueira até lá solta baús do gelo
+ const C0={x:0,y:0};for(let i=0;i<7;i++)preso('bau',C0,650+i*120,900+i*160);
  for(let k=0;k<60;k++){const[x,y]=em(aM+(k%2?1:-1)*rnd(.42,.6),rnd(1650,1840));if(livre(x,y,64,30)){iaNova(newB('fabrica',x,y));break}}
  cam={x:0,y:-10,z:zIni()};ver();revela(x1,y1,130);zeraCor()}
 
@@ -67,7 +67,7 @@ function racha(){const l=S.lago;if(l.st>1)return;const G=S.u.filter(u=>noLago(u.
 
 /* fogueiras gigantes */
 function poeLenha(b,n){const q=Math.min(n,falta3(b));b.le+=q;txt(b.x,b.y-96,`${Math.floor(b.le)}/${b.pr}`,'#c25a1c');po(b.x,b.y-30,'#a86a3c',5);if(!b.aceso&&!falta3(b))acende(b)}
-function acende(b){b.aceso=S.t;b.hp=B.gigante.hp;sfx('fogo');shake=.4;for(let i=0;i<5;i++)po(b.x+rnd(-30,30),b.y-40-i*14,['#ffe45c','#ff8a24','#fff'][i%3],9);foco({x:b.x,y:b.y-20});const n=acesas(),k=S.g3.indexOf(b.id),nova=n>S.fg;if(nova){S.fg=n;aplica(2);if(neve2()&&n===2)momento('beto')}
+function acende(b){b.aceso=S.t;b.hp=B.gigante.hp;sfx('fogo');shake=.4;for(let i=0;i<5;i++)po(b.x+rnd(-30,30),b.y-40-i*14,['#ffe45c','#ff8a24','#fff'][i%3],9);foco({x:b.x,y:b.y-20});const n=acesas(),k=S.g3.indexOf(b.id),nova=n>S.fg;if(nova){S.fg=n;aplica(2);if(neve2()&&n===2)momento('beto');if(n===1)depois(9,()=>aviso('A nave já pode formar Foguistas: a lanterna deles aquece quem anda perto.','foguista',()=>{sheet=0;sel=[S.b[0]];foco(S.b[0]);dock()}))}
  for(const u of S.u)if(dist(u,b)<260)fala(u,um(['Uhuuu!','Que quentinho!','Conseguimos!']),2.6);
  if(k===1)derrete();if(nova)faixaT(tx('{0} de 3',n),tx('Fogueira gigante acesa!'));
  if(n>2&&!S.raid&&!S.neve)depois(5,()=>atacaFogo(b.id),'final',b.id)}
@@ -90,8 +90,8 @@ function achaPe(p){if(neve2())return achaPeN(p);S.pe[p.i]=1;sfx('done');if(p.i==
 function andaBo(dt){const b=S.bo;if(!b||S.venceu||b.some)return;if(neve2()&&b.i>=b.A.length-1&&!(b.v>0))return;if(b.v>0){b.v-=dt;const d=Math.hypot(b.dx,b.dy)||1;b.x+=b.dx/d*150*dt;b.y+=b.dy/d*150*dt;b.face=b.dx>0?1:-1;if(tick%5===0)po(b.x,b.y,'#fff',1);if(b.v<=0){po(b.x,b.y-14,'#fff',12);b.i++;const q=b.A[b.i];if(q){b.x=q[0]+28;b.y=q[1]+16}else b.some=1}return}
  if(perto(b,S.u,()=>1,135)){const q=b.A[b.i+1]||[b.x+Math.sign(b.x)*300,b.y];b.dx=q[0]-b.x;b.dy=q[1]-b.y;b.v=1.7;nota(990,.09,'sine',.04);nota(1320,.12,'sine',.04,.09)}}
 // o calor soltou alguém ou alguma coisa
-function solta2(p){p.gelo=0;po(p.x,p.y-20,'#bfeaff',16);sfx('racha');if(p.t==='amigo'){if(neve2())S.amg=(S.amg||0)+1;rem('p',p);const u=newU(p.q,p.x,p.y+8);fala(u,'Obrigado! Que frio que estava!',3.4);if(p.q==='foguista')return depois(2.5,()=>{foco(u);dialogo([{t:tx('Olha quem estava no gelo: {0}, um Foguista! Quem anda perto da lanterna dele não sente frio, e ninguém pega lenha mais rápido.',u.nome),img:'foguista'}])});aviso(tx('O gelo soltou um amigo: {0}',U[p.q].n),p.q,()=>foco(u))}
- else if(!(S.avG>S.t)){S.avG=S.t+8;aviso('O gelo derreteu e soltou uma surpresa!',p.t,()=>foco(p))}}
+function solta2(p){p.gelo=0;po(p.x,p.y-20,'#bfeaff',16);sfx('racha');
+ if(!(S.avG>S.t)){S.avG=S.t+8;aviso('O gelo derreteu e soltou uma surpresa!',p.t,()=>foco(p))}}
 
 /* coisas marcadas para daqui a pouco, que também sobrevivem ao salvar */
 let agenda=[];const depois=(t,fn,nome,v)=>{agenda.push({t:S.t+t,fn,s:S,nome});if(nome)S.ag={n:nome,t:S.t+t,v}};

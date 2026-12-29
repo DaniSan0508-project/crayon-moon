@@ -6,7 +6,7 @@ const fogos=()=>S.b.filter(b=>b.done&&CALOR[b.t]),quente=(x,y)=>fogos().some(b=>
 const RITMO_LUA={1:[1,1,2,.6],2:[1,2,2,.9],3:[2,4,3,1.1],4:[3,5,4,1.2]};
 
 // objetivos: a lista fica no botão abaixo do minimapa, e a ordem é livre
-const METAS=()=>[['Acender 5 fogueiras pela Lua',Math.min(5,S.mxF||0),5],['Achar as 2 páginas soltas',Math.min(2,livresPg()),2],['Encontrar 3 amigos perdidos',Math.min(3,S.amg||0),3],['Trazer de volta 8% da cor',Math.min(8,Math.floor(S.mxC||0)),8],['Aguentar 3 chuvas de meteoros',Math.min(3,S.chuvas||0),3],['Libertar a página da jaulinha',S.solta?1:0,1],['Montar a nave blindada: 3 partes',etapa(),3],['Decolar com a tripulação',S.voou?1:0,1]];
+const METAS=()=>[['Acender 5 fogueiras pela Lua',Math.min(5,S.mxF||0),5],['Achar as 2 páginas soltas',Math.min(2,livresPg()),2],['Juntar 15 amigos na colônia',Math.min(15,S.mxP||0),15],['Trazer de volta 8% da cor',Math.min(8,Math.floor(S.mxC||0)),8],['Aguentar 3 chuvas de meteoros',Math.min(3,S.chuvas||0),3],['Libertar a página da jaulinha',S.solta?1:0,1],['Montar a nave blindada: 3 partes',etapa(),3],['Decolar com a tripulação',S.voou?1:0,1]];
 const falta1=()=>METAS().slice(0,-1).filter(q=>q[1]<q[2]);
 function podePartir(){if(!longa())return true;const f=falta1();if(!f.length)return true;sfx('no');aviso(tx('Antes de partir, falta: {0}',tx(f[0][0]).toLowerCase()),'nave3',()=>objetivo(),1);return false}
 // cartão no alto: mostra um objetivo de cada vez, sem dizer onde tocar
@@ -18,7 +18,7 @@ const MISSOES=(()=>{const m=CAPS[1].m,q=id=>m.find(x=>x[6]===id);return[q('ferro
  ['Construa um Quartel',()=>have('quartel'),1,0,{comida:40,cristal:10},3,'quartel'],
  ['Forme 3 guerreiros',()=>exer().length,3,0,{comida:40},3,'guerreiros'],
  ['Traga de volta 8% da cor da Lua',()=>S.mxC||0,8,0,{comida:40,ferro:20},3,'cor'],
- ['Encontre os 3 amigos perdidos',()=>S.amg||0,3,0,{cristal:20},3,'amigos'],
+ ['Junte 15 amigos na colônia',()=>S.mxP||0,15,0,{cristal:20},3,'amigos'],
  ['Vença os seguranças e abra a jaulinha',()=>S.solta?1:0,1,0,{cristal:40,comida:30},3,'jaula'],
  ['Leve o calor mais longe: acenda 5 fogueiras',()=>S.mxF||0,5,0,{comida:30,ferro:30},4,'fogos'],
  ['Aguente 3 chuvas de meteoros',()=>S.chuvas||0,3,0,{cristal:20},4,'chuvas3'],
@@ -32,13 +32,13 @@ function precos(){const g=longa();B.nave.cost={ferro:g?180:80};Object.assign(CUS
 function mundoLua(spot){const a=rnd(0,TAU);S.met=[];poi('pagina',1540,1630,0,a);poi('pagina',1540,1630,0,a+2.2);
  spot('cristal',360,460,1,220,a+.8);spot('cristal',520,900,6,260);spot('cristal',900,1550,11,300);spot('ferro',400,900,7,190);spot('ferro',900,1600,12,260);spot('fruta',340,900,7,170);spot('fruta',900,1550,8,200);
  for(let i=0;i<12;i++)poi('bau',340+i*60,520+i*88);poi('mirante',480,640,0,a+3.1);poi('mirante',950,1200,0,a+1);poi('mirante',950,1250,0,a+5.2);poi('mirante',1100,1350,0,a+2.7);
- poi('perdido',620,760,0,a+5.1);poi('perdido',950,1150,0,a+1.6);poi('perdido',1150,1350,0,a+3.4);
+ poi('bau',620,760,0,a+5.1);poi('bau',950,1150,0,a+1.6);poi('bau',1150,1350,0,a+3.4);
  fundaBase(a+4.24,1180,1300);prende(add('p',{k:'p',t:'pagina',x:0,y:0}));{const b=baseF();if(b)jazidas(Math.atan2(b.y,b.x),640,800,['ferro','cristal'])}cam={x:0,y:-10,z:zIni()};ver();zeraCor()}
 
 // cada fase nova traz um perigo, sem conversa: só a faixa com o nome e um aviso
-function faseNova(f){if(f===3){const p=presaJ();if(p){revela(p.x,p.y,170);p.dica=p.sig=1;aviso('As Borrachas prenderam a última página numa jaulinha!','jaula',()=>foco(p),1)}}}
+function faseNova(f){if(f===3){const p=presaJ();if(p){revela(p.x,p.y,170);p.dica=p.sig=1}}}
 let tRonda=0;
-function aventura(dt){S.met??=[];caem(dt);if(tick%6)return;const Q=fogos(),aula=guiando();S.mxF=Math.max(S.mxF||0,have('fogueira'));S.mxC=Math.max(S.mxC||0,S.cor||0);
+function aventura(dt){S.met??=[];caem(dt);if(tick%6)return;const Q=fogos(),aula=guiando();S.mxF=Math.max(S.mxF||0,have('fogueira'));S.mxC=Math.max(S.mxC||0,S.cor||0);S.mxP=Math.max(S.mxP||0,S.u.length);
  let n=0,um1=null;for(const u of S.u){const q=Q.some(b=>Math.hypot(b.x-u.x,b.y-u.y)<CALOR[b.t]);u.lon=!q&&vidaEm(u.x,u.y)<25?1:0;if(u.t==='batedor'||U[u.t].fly){u.fr=0;continue}
   const lim=U[u.t].war?35:7;u.fg=aula?0:clamp((u.fg||0)+(q?-4:1)*.2,0,lim);u.fr=u.fr?(u.fg>0?1:0):u.fg>=lim?1:0;
   if(u.fr){if(!U[u.t].war){n++;um1=u}if(naTela(u)&&Math.random()<.02&&(calado.get(u.id)||0)<S.t)fala(u,um(DIZ.frio),2.4)}}
