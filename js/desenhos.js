@@ -1,6 +1,6 @@
 /* ---------- giz de cera ---------- */
 let _s=7;const sr=()=>(_s=_s*16807%2147483647)/2147483647;
-const mix=(h,k)=>{const n=parseInt(h.slice(1),16),t=k>0?255:0,a=Math.abs(k);return'#'+[16,8,0].map(s=>Math.round((n>>s&255)*(1-a)+t*a).toString(16).padStart(2,'0')).join('')};
+const mix=(h,k)=>{if(h.length===4)h='#'+h[1]+h[1]+h[2]+h[2]+h[3]+h[3];const n=parseInt(h.slice(1),16),t=k>0?255:0,a=Math.abs(k);return'#'+[16,8,0].map(s=>Math.round((n>>s&255)*(1-a)+t*a).toString(16).padStart(2,'0')).join('')};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const grain=mk(160,160);{const g=grain.getContext('2d');for(let i=0;i<2300;i++){g.fillStyle=`rgba(0,0,0,${.15+sr()*.5})`;g.fillRect(sr()*160,sr()*160,1+sr()*1.6,1+sr()*1.2)}}
 class Pen{

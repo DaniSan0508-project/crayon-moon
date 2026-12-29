@@ -156,3 +156,4 @@ body.cinema #hud,body.cinema #mao{visibility:hidden}
 
 #title h1{position:relative}#demoT{position:absolute;right:-6px;bottom:-4px;padding:5px 14px 7px;background:#e4452c;color:#fff;font:26px/1 "Gochi Hand",cursive;transform:rotate(-5deg)}#demoT[hidden],.tres[hidden]{display:none}
 #dica{position:fixed;z-index:60;padding:7px 12px;font-size:17px;line-height:1.15;max-width:240px;text-align:center;pointer-events:none}#dica[hidden]{display:none}[data-dica]{cursor:help;padding:6px;margin:-6px}
+#leg.diz{font-size:clamp(24px,2.3vw + 13px,38px)}#leg.diz b{display:block;font-size:.78em;margin-bottom:2px}

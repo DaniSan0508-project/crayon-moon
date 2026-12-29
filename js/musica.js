@@ -63,7 +63,7 @@ const TRILHAS={
  b3:{b:70,c:4,n:1,h:['g2 d3 b3','b2 f#3 d4','e2 b2 g3'],v:[mel('flauta',.03,'g4 b4 d5/2 | f#5/2 d5 b4 | e4/4'),arp('marimba',.024,[0,1,2,1],1,2),man(.02)]},
  b4:{b:112,c:4,n:1,h:['d3 a3 f#4','a2 e3 c#4','d3 a3 f#4','a2 e3 c#4'],v:[mel('caixinha',.05,'a5/.5 f#5/.5 d5 -/2 | e5/.5 c#5/.5 a4 -/2 | d5/.5 e5/.5 f#5/.5 g5/.5 a5 - | a5/4'),bx(.036,[0,2]),man(.012)]},
  fim2:{b:84,c:3,n:1,h:['d3 a3 f#4','c#3 a3 e4','g2 d4 b3','d3 a3 f#4','g2 d4 b3','d3 a3 f#4','a2 e3 c#4','d3 a3 f#4'],v:[mel('caixinha',.05,'f#5 a5 d6 | c#6/2 a5 | b5 d6 b5 | a5/3 | g5 b5 a5 | f#5/2 a5 | e5 c#5 e5 | d5/3'),mel('flauta',.024,'d5/3 | e5/3 | d5/3 | f#5/3 | d5/3 | d5/3 | c#5/3 | a4/3'),arp('marimba',.024,[0,1,2],1,2),bx(.036,[0]),man(.018)]}};
-const MUS_CENA=['a1','a2','a3','a4','a5','a6','a7',,,'b1','b2','b3','b4','fim2','fim2'];
+const MUS_CENA=['a1','a2','a3','a4','a5','a6','a7'],MUS_FILME={2:['b1','b1','a6','a6','a6','b2','b2','b4'],3:['fim2','voo','fim2','fim2'],4:['a5','a5','voo','voo','voo']};
 // o que toca em cada momento, em rodízio: um tema e depois a música calma, para não cansar
 const RODA={1:['lua','passos'],2:['explorar','lua'],3:['coragem','lua'],4:['nave','lua'],gelo:['gelo','geloCalmo'],livre:['lua','explorar','passos','nave']};
 const roda=()=>S.cap===2?'gelo':!S.cap||S.voou?'livre':clamp(S.fase||1,1,4);
@@ -80,7 +80,7 @@ function partitura(T,n){const L=[],c=T.c,H=T.h.map(acorde);for(const z of T.v){i
 /* maestro */
 let toca=null,rodada='',iRoda=0,calmaria=0;
 function abreTrilha(nome,ent=1.6){if(canal)somem(canal,Math.min(ent,2.2));canal=novoCanal(ent*.6);const T=TRILHAS[nome];toca={nome,T,n:0,i:0,L:T.livre?null:partitura(T,0),t0:AC.currentTime+.08,seg:0,k:0};if(T.livre){tAc=0;tMel=2;compasso=0}}
-function escolhe(dt){if(hq)return hq.so?'invasao':MUS_CENA[hq.F.i0+Math.max(0,hq.n)]||'titulo';if(!on)return'titulo';if(cheg)return toca?.nome;if(S.voo)return'voo';
+function escolhe(dt){if(hq)return hq.so?'invasao':hq.F.cine?MUS_FILME[hq.h][Math.max(0,hq.n)]:MUS_CENA[hq.F.i0+Math.max(0,hq.n)]||'titulo';if(!on)return'titulo';if(cheg)return toca?.nome;if(S.voo)return'voo';
  calmaria=ondas().length?5:Math.max(0,calmaria-dt);if(calmaria>0)return'invasao';
  const r=roda(),R=RODA[r];if(r!==rodada){rodada=r;iRoda=0}else if(toca?.acabou&&R[iRoda]===toca.nome)iRoda=(iRoda+1)%R.length;return R[iRoda]}
 let alto=1;
