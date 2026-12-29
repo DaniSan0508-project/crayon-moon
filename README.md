@@ -72,3 +72,10 @@ Jogo de estratégia para celular, visto de cima e com visual de desenho de crian
 O Gelo Azul novo fica em `js/neve.js` (regras) e `js/neve_arte.js` (desenhos): pouso forçado, bichos que dão lã, cenouras e peixe (não há plantações no frio), Ateliê, montanhas que só se sobe com casaco de pele, um único urso escondido, nevasca, avalanche, a blindagem da nave, a grande nevasca (cada fogueira gigante precisa de alguém de casaco de pele) e a Borrachinha, que só aparece congelada no fim. Não há Borrachas inimigas nesse mundo, e as tarefas dizem o que fazer, nunca onde. Partidas antigas do capítulo 2 continuam com as regras antigas (`js/gelo.js`).
 
 O capítulo 1 usa um planeta maior (`LONGE`, em `js/estado.js`), e o Gelo Azul, o maior de todos (`VASTO`). As regras dele ficam em `js/aventura.js`: calor das fogueiras, passos lentos fora da área quente ou colorida, chuva de meteoros, invasões e objetivos. Partidas antigas continuam no mapa pequeno.
+
+## Filmes e história
+
+- `js/quadrinhos.js`: a abertura e o motor dos filmes. `js/filmes.js`: os filmes entre os planetas, com bonecos articulados, roteiro (`ROTEIRO`), planos (`PLANO`) e vozinhas feitas por código (`VOZES`).
+- `js/diario.js`: o fio da história. Falas da Nina nos grandes momentos, pedras desenhadas, rádio do Beto, caderno por mundo, cartão da promessa, nuvem gelada e a visita do urso.
+
+Fio da história: o Beto é um aventureiro que explorou os mundos antes da turma, para descobrir quem os desenhou. As páginas do caderno são dele, e ele deixa algumas em cada mundo. A turma segue esse rastro e fala com ele pelo rádio.

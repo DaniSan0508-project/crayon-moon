@@ -30,9 +30,11 @@ const cansaTerra=(b,q)=>{b.a=(b.a??TERRA)-q;if(b.a<=0){b.a=0;b.seca=1;aviso('A t
 // acabou o que estava pegando: acha outro do mesmo tipo que não esteja cercado de Borrachas
 function procura(u){const c=u.cr,f=c==='comida'&&perto(u,S.b,b=>b.done&&B[b.t].farm&&!b.seca&&naFazenda(b)<2,700),n=perto(u,S.n,n=>rec(n)===c&&visto(n.x,n.y)&&!S.e.some(e=>!e.zz&&!e.tr&&dist(e,n)<170),650),o=f&&(!n||dist(u,f)<dist(u,n)+120)?f:n;if(o)return colher(u,o);setU(u,'idle');
  if(c&&!S.n.some(n=>rec(n)===c&&visto(n.x,n.y))&&!((S.avR??={})[c]>S.t)){S.avR[c]=S.t+90;aviso(tx('Acabou o que a gente conhecia de {0}. Mande um batedor explorar!',RES[c].toLowerCase()),'batedor')}}
-const setU=(u,st,tg,hold=0)=>{u.dep=0;u.st=st;u.tg=tg;u.w=0;u.hold=hold;if(!/idle|move|attack|heal/.test(st))u.fica=0};
+const setU=(u,st,tg,hold=0)=>{u.dep=0;u.st=st;u.tg=tg;u.w=0;u.hold=hold;if(!/idle|move|attack|heal/.test(st))u.fica=0;if(st!=='idle')u.nasc=0};
 // ordem da pessoa (andar ou atacar): a turma fica onde foi mandada até receber outra ordem, e lembra do trabalho que tinha
-const ordena=u=>{if(guiando())return;if(!u.fica)u.job=/gather|ret|tosa/.test(u.st)?{t:u.bic?'tosa':'gather',tg:u.tg,cr:u.cr,bic:u.bic}:u.st==='fogo'&&u.dep?{t:'gather',tg:u.dep,cr:u.cr}:null;u.fica=1};
+// explorador novo espera na base, em fila, até receber a primeira ordem
+function espera1(u,b,r){const us=new Set(S.u.filter(v=>v!==u&&v.nasc&&v.st==='idle').map(v=>v.nasc));let i=1;while(us.has(i))i++;u.nasc=i;u.fica=1;const k=(i-1)%5;u.x=b.x+[0,-1,1,-2,2][k]*30;u.y=b.y+r+16+((i-1)/5|0)*20}
+const ordena=u=>{u.nasc=0;if(guiando())return;if(!u.fica)u.job=/gather|ret|tosa/.test(u.st)?{t:u.bic?'tosa':'gather',tg:u.tg,cr:u.cr,bic:u.bic}:u.st==='fogo'&&u.dep?{t:'gather',tg:u.dep,cr:u.cr}:null;u.fica=1};
 function volta1(u){const j=u.job;u.fica=0;u.job=null;if(j?.t==='tosa'){setU(u,'tosa',j.tg);u.bic=j.bic;u.cr=j.cr;u.carry=0;return}if(j){const o=by[j.tg];if(o&&!o.seca)return colher(u,o);u.bic='';u.cr=j.cr;return procura(u)}if(!vaiFogo(u,0))setU(u,'idle')}
 function colher(u,o){u.bic='';const t=o.k==='b'?'comida':rec(o);if(u.cr!==t){u.carry=0;u.cr=t}setU(u,'gather',o.id)}
 function entregar(u,h){if(h?.t==='gigante'&&!h.aceso){S.tot[u.cr]+=u.n;return poeLenha(h,u.n)}S.res[u.cr]+=u.n;S.tot[u.cr]+=u.n;txt(u.x,u.y-50,'+'+u.n,INK);sfx('drop');bump=u.cr}
@@ -44,7 +46,7 @@ function passoU(u,dt){if(u.gel)return;const d=U[u.t],sp=d.sp*(S.tech.botas?1.25:
   const r=o.k==='b'?26:30;if(dist(u,o)>r+16||!u.w){if(anda(u,o.x+((u.id*37)%30-15)*(o.k==='b'?1.6:.4),o.y+((u.id*53)%20-8),o.k==='b'?6:26,dt,sp,o.id))u.w=1;break}
   u.wk=.2;if(o.x!==u.x)u.face=o.x>u.x?1:-1;u.carry+=(d.rate[u.cr]||0)*(u.fr?(longa()?.3:.75):1)*(S.tech.broca?1.4:1)*dt;if(Math.random()<dt*1.6){sfx('pick');po(u.x+u.face*14,u.y-8,COR[u.cr],3)}
   const c=Math.round(d.cap*(S.tech.mochila?1.6:1));if(u.carry>=c||(o.k==='n'&&u.carry>=o.a)){u.n=o.k==='n'?Math.max(1,Math.floor(Math.min(c,o.a))):c;if(o.k==='n'){o.a-=u.n;if(o.a<1){rem('n',o);if(o.t!=='fruta'&&o.t!=='lenha')fere(o);po(o.x,o.y,'#fff',8)}}else cansaTerra(o,u.n);u.carry=0;u.st='ret';u.hv=1}break}
- case'tosa':tosar(u,o,dt,sp);break;case'cuida':cuidaF(u,o,dt,sp);break;
+ case'tosa':tosar(u,o,dt,sp);break;case'cuida':cuidaF(u,o,dt,sp);break;case'salva':salvaA(u,o,dt,sp);break;
  case'fogo':descansa(u,o,dt,sp);break;case'abast':abastece(u,o,dt,sp);break;
  case'ret':{const h=perto(u,S.b,b=>recebe(b,u.cr));if(!h){u.st='idle';break}if(anda(u,h.x,h.y,B[h.t].r+12,dt,sp,h.id)){entregar(u,h);u.hv=0;u.w=0;if(u.bic)setU(u,'tosa',0);else u.st='gather'}break}
  case'build':{if(S.fin&&o?.t==='fogueira'){setU(u,'idle');break}if(!o||(o.done&&o.hp>=B[o.t].hp)){if(o&&B[o.t].farm&&!o.seca&&d.rate?.comida&&naFazenda(o)<2)colher(u,o);else{const n=perto(u,S.b,b=>!b.done&&!B[b.t].foe,d.build>1?1e9:500);n?setU(u,'build',n.id):setU(u,'idle')}break}
@@ -64,15 +66,15 @@ function passoU(u,dt){if(u.gel)return;const d=U[u.t],sp=d.sp*(S.tech.botas?1.25:
   else if(u.t==='cientista'){const b=perto(u,S.b,b=>b.done&&B[b.t].lab);if(b)setU(u,'lab',b.id)}
  }}
 // batedor sozinho: procura o canto escuro mais perto, longe de robôs já vistos
-function explora(u){const v=perto(u,S.p,p=>!p.gelo&&!p.jaula&&(!S.mt||escala(u)||!alt(p.x,p.y))&&p.t!=='amigo'&&p.t!=='pegada'&&visto(p.x,p.y)&&!S.e.some(e=>dist(e,p)<150),270);if(v){u.st='move';u.tx=v.x;u.ty=v.y;return} // viu uma coisa boa: vai buscar
+function explora(u){const v=perto(u,S.p,p=>!p.gelo&&!p.jaula&&!p.v&&(!S.mt||escala(u)||!alt(p.x,p.y))&&p.t!=='pegada'&&visto(p.x,p.y)&&!S.e.some(e=>dist(e,p)<150),270);if(v){u.st='move';u.tx=v.x;u.ty=v.y;return} // viu uma coisa boa: vai buscar
  let b=null,m=1e9;for(let k=0;k<70;k++){const c=naLua[Math.random()*naLua.length|0];if(ex[c[0]]||noLago(c[1],c[2])||(S.mt&&alt(c[1],c[2])))continue;const d=Math.hypot(c[1]-u.x,c[2]-u.y)+Math.hypot(c[1],c[2])*.35;if(d<m&&!S.e.some(e=>Math.hypot(e.x-c[1],e.y-c[2])<210&&visto(e.x,e.y))){m=d;b=c}}
  if(!b){const q=S.cap===1&&S.desc>88&&S.p.find(p=>p.t==='pagina'&&!p.jaula);if(q){q.dica=q.sig=1;u.st='move';u.tx=q.x;u.ty=q.y;return} // sobrou só um cantinho: é lá
   if(S.desc>94){u.auto=0;aviso('O batedor já viu quase tudo!','batedor')}return}u.st='move';u.tx=b[1];u.ty=b[2]}
 const PREMIO=[{ferro:60},{comida:60},{cristal:25},{ferro:40,comida:30}];
-function achar(p,u){if(p.gelo||p.t==='amigo'||(p.jaula&&S.e.some(e=>e.seg===p.id)))return;if(p.t==='pegada'&&dlg)return;po(p.x,p.y-20,'#ffe45c',16);rem('p',p);
+function achar(p,u){if(p.t==='rastro')return leRastro(p,u);if(p.gelo||(p.jaula&&S.e.some(e=>e.seg===p.id)))return;if(p.t==='pegada'&&dlg)return;po(p.x,p.y-20,'#ffe45c',16);rem('p',p);
  if(p.t==='bau'){const q=S.cap===2?[{lenha:50},{comida:60},{ferro:40},{lenha:30,comida:30}][p.id%4]:PREMIO[p.id%PREMIO.length];paga(q,1);for(const k in q)S.tot[k]+=q[k];sfx('done');aviso(tx('Baú encontrado! {0}',Object.keys(q).map(k=>`+${q[k]} ${RES[k].toLowerCase()}`).join(', ')),'bau')}
  if(p.t==='mirante'){revela(p.x,p.y,560);sfx('done');aviso(S.cap===2?'O mirante mostrou um pedaço do planeta!':'O mirante mostrou um pedaço da Lua!','mirante',()=>foco(p))}
- if(p.t==='perdido'){S.amg=(S.amg||0)+1;const t=['escudeiro','lancador','guarda'][p.id%3];if(neve2()){const n=newU(p.q||'explorador',p.x,p.y+10);n.roupa=alt(p.x,p.y)?2:1;sfx('done');return aviso(tx('Você achou um amigo perdido: {0}',U[n.t].n),n.t,()=>foco(n))}newU(t,p.x,p.y+10);sfx('done');aviso(tx('Você achou um amigo perdido: {0}',U[t].n),t,()=>foco(p))}
+ if(p.t==='rocha')return leRocha(p);
  if(p.t==='pegada')return achaPe(p);
  if(p.jaula){S.solta=1;sfx('racha');for(let i=0;i<4;i++)po(p.x+rnd(-20,20),p.y-20-i*8,['#ffe45c','#8d96aa'][i%2],8);for(const v of exer())if(dist(v,p)<260)fala(v,um(['Está livre!','Vencemos!','Tchau, seguranças!']),2.6)}
  if(p.t==='pagina'&&neve2()){S.pn=(S.pn||0)+1;return paginaN(S.pn)}
@@ -100,7 +102,7 @@ function passoE(e,dt){const d=E[e.t];e.cd-=dt;e.mv=(e.mv||0)-dt;e.hit=(e.hit||0)
  }else if(!o||(tick+e.id)%20===0||e.cac>5){if(e.cac>5){e.cansou=S.t+12;e.cac=0}o=(S.t<(e.cansou||0)?null:perto(e,S.u,()=>1,170))||perto(e,S.b,b=>!B[b.t].foe&&(b.t!=='gigante'||b.aceso),240)||(by[e.alvo]?.aceso&&by[e.alvo])||S.b.find(b=>b.t==='capsula');e.tg=o?.id}
  if(!o)return;const chegou=anda(e,o.x,o.y,d.range+raioB(o)-4,dt,d.sp,o.id);e.cac=o.k==='u'&&!chegou?(e.cac||0)+dt*(e.rota?.4:1):0;if(chegou&&e.cd<=0){e.cd=d.cd;e.face=o.x>e.x?1:-1;if(d.range>60){raio(e,o,'#ff6a00',28,20);sfx('laser')}else sfx('hit');po(o.x,o.y-16,'#ffffff',3);dano(o,d.dmg*[.7,1,1.2][S.dif],e);if(e.t==='borracha'&&o.k==='b')suga(e,o);if(o.t==='capsula'&&!(S.alr>S.t)){S.alr=S.t+20;aviso(S.cap===2?'Estão atacando a Nave!':'Estão atacando a Cápsula!','capsula',()=>foco(o),1);sfx('alarm')}}}
 function passoB(b,dt){const d=B[b.t];b.hit-=dt;if(!b.done)return;if(b.t==='atelie')return costura(b,dt);
- if(b.q.length){b.qt+=dt/U[b.q[0]].t;if(b.qt>=1){b.qt=0;const t=b.q.shift(),u=newU(t,b.x+rnd(-18,18),b.y+d.r+14);S.made++;fala(u,tx('Oi! Eu sou {0}!',u.nome));po(u.x,u.y-20,U[t].cor,8);sfx('ok')}}
+ if(b.q.length){b.qt+=dt/U[b.q[0]].t;if(b.qt>=1){b.qt=0;const t=b.q.shift(),u=newU(t,b.x+rnd(-18,18),b.y+d.r+14);S.made++;if(t==='batedor'&&S.cap&&!S.tita){S.tita=1;if(!S.u.some(v=>v.nome==='Tita'))u.nome='Tita'}if(t==='explorador')espera1(u,b,d.r);fala(u,tx('Oi! Eu sou {0}!',u.nome));po(u.x,u.y-20,U[t].cor,8);sfx('ok')}}
  if(b.rq){const s=S.u.filter(u=>u.st==='lab'&&u.tg===b.id&&u.wk>0).length;b.rt+=dt*Math.min(3,s)/T[b.rq].t;if(b.rt>=1){const old=S.u.map(u=>u.hp/maxhp(u));S.tech[b.rq]=1;S.u.forEach((u,i)=>u.hp=old[i]*maxhp(u));aviso(tx('Pesquisa pronta: {0}',T[b.rq].n),'laboratorio');b.rq='';sfx('done')}}
  if(d.dmg){b.cd-=dt;if(b.cd<=0){const o=d.foe?perto(b,S.u,()=>1,d.range):perto(b,S.e,()=>1,d.range);if(o){b.cd=d.cd;raio(b,o,d.foe?'#ff6a00':'#ff2f8e',b.t==='torre'?64:b.t==='fabrica'?31:64);sfx('laser');dano(o,d.dmg*(b.t==='torre'&&S.tech.laser?1.4:1)*(b.t==='fabrica'?.4+nivelF()*.2:1),0)}else b.cd=.2}}
  if(b.t==='capsula')for(const u of S.u)if(u.hp<maxhp(u)&&dist(u,b)<190)u.hp=Math.min(maxhp(u),u.hp+2.5*dt); // em casa, todo mundo se recupera
@@ -125,4 +127,6 @@ function passo(dt){S.t+=dt;tick++;if(S.voo)voa(dt);
    if(longa())S.met.push({x,y,t,l:2.2,m:2.2});else fx.push({k:'m',x,y,t,l:1.3,m:1.3});break}}}
  for(const t of lista())if(!S.seen[t]&&abre(t)&&!(S.t<S.avN)){S.seen[t]=1;S.avN=S.t+3;if(guiando())continue;sfx('done');aviso(t==='nave'?'Projeto completo! Já dá para construir a nave.':tx('Nova base liberada: {0}',B[t].n),t,()=>{sheet=1;sel=[]})}
  const m=missoes()[S.mis];if(m&&m[1]()>=m[2]){S.mis++;paga(m[4],1);sfx('done');const g=Object.keys(m[4]).map(k=>`+${m[4][k]} ${RES[k].toLowerCase()}`).join(', ');if(!guiando())aviso(tx('Missão feita! {0}',g),'explorador');if(S.cap&&S.mis>=missoes().length)fimCap()}
- if(!S.u.some(u=>U[u.t].rate?.comida)&&S.res.comida<20&&tick%90===0&&!S.b.some(b=>b.q.length)){const c=S.b.find(b=>b.t==='capsula');newU('explorador',c.x,c.y+60);aviso(S.cap===2?'A Lua mandou um explorador de resgate!':'A Terra mandou um explorador de resgate!','explorador')}}
+ // sem ninguém para trabalhar, um amigo vem de foguete
+ if(!S.resg&&tick%90===0&&!S.voo&&!S.u.some(u=>U[u.t].rate?.comida)&&(S.res.comida<20||pop()>=cap())&&!S.b.some(b=>b.q.length)){const c=S.b.find(b=>b.t==='capsula');S.resg={t:0,x:c.x+118,y:c.y+64};sfx('ok');aviso('Um amigo viu o nosso sinal e está vindo de foguete ajudar!','explorador',()=>S.resg&&foco(S.resg))}
+ if(S.resg){const r=S.resg,a=r.t;r.t+=dt;if(a<3&&r.t>=3){sfx('boom');for(let i=0;i<6;i++)po(r.x+rnd(-24,24),r.y+6,'#e9e2d0',5);const u=newU('explorador',r.x-34,r.y+10);u.fica=u.nasc=1;fala(u,tx('Oi! Eu sou {0}!',u.nome))}if(r.t>7.5)S.resg=null}}

@@ -24,6 +24,7 @@ const U={
 const B={
  capsula:{n:'Cápsula',hp:700,r:44,makes:['explorador','batedor'],pop:6,drop:Object.keys(RES),dmg:7,range:150,cd:1.1,d:'O coração da colônia. Se ela cair, acabou.'},
  plantacao:{n:'Plantação',hp:120,r:38,farm:1,flat:1,cost:{ferro:20},t:8,un:['ferro',30],d:'Cabem 2 trabalhadores. A terra cansa com o uso e precisa ser replantada.'},
+ deposito:{n:'Barraca de lenha',hp:150,r:24,cost:{lenha:25},t:6,un:['fg',1],drop:['lenha','comida','la','pele','ferro'],d:'Guarda lenha, comida e lã. Faça perto de onde a nave fica longe.'},
  jardim:{n:'Jardim',hp:70,r:15,cost:{comida:20},t:5,un:['comida',5],d:'Traz a cor de volta, cura o chão ferido, protege a terra das plantações e faz os minérios por perto renderem mais.'},
  fogueira:{n:'Fogueira',hp:90,r:15,cost:{ferro:15,comida:10},t:5,un:['ferro',15],d:'Esquenta quem trabalha por perto. Quem está cansado vem descansar aqui e volta sozinho.'},
  casinha:{n:'Casinha',hp:200,r:28,pop:5,cost:{ferro:25},t:9,un:['ferro',15],d:'Cabem mais 5 bonecos na colônia.'},

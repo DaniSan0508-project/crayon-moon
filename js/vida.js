@@ -1,5 +1,5 @@
 /* ---------- vida dos bonecos: nome, humor, conversa e fogueira ---------- */
-const NOMES='Nino Bia Tuca Lila Zeca Mimi Duda Pipo Nana Teco Juca Lulu Cacau Kiko Flora Beto Tita Gil Maya Dodo Rafa Luz Tom Nina Olga Pingo Sol Caju Milo Iris Bento Lola Guto Mel Ravi Cora Tito Zoe Davi Pipa Noa Jade Lino Amora Ivo Kika Theo Dora Rui Suri Gael Mina Otto Vivi Nico Lia Xande Bela Joca Rosa'.split(' ');
+const NOMES='Nino Bia Tuca Lila Zeca Mimi Duda Pipo Nana Teco Juca Lulu Cacau Kiko Flora Gil Maya Dodo Rafa Luz Tom Olga Pingo Sol Caju Milo Iris Bento Lola Guto Mel Ravi Cora Tito Zoe Davi Pipa Noa Jade Lino Amora Ivo Kika Theo Dora Rui Suri Gael Mina Vivi Nico Lia Xande Bela Joca Rosa'.split(' ');
 const nomeLivre=()=>{const u=new Set(S.u.map(u=>u.nome)),l=NOMES.filter(n=>!u.has(n));return l.length?l[Math.random()*l.length|0]:NOMES[Math.random()*NOMES.length|0]+' '+(2+(Math.random()*8|0))};
 const rec=n=>n.t==='fruta'?'comida':n.t; // o que cada coisa do mapa rende
 const LUG=8;
@@ -16,7 +16,7 @@ const DIZ={
  ferida:['Coitadinho do chão.','Vamos plantar aqui?'],
  frio:['Brrr!','Que friiio!','Meus dedinhos!','Cadê o fogo?'],
  fogo:['Que quentinho!','Conta uma história?','Lembra do nosso planeta?','Mais uma música!']};
-const PAPO=[['Viu aquela estrela?','Vi! Parecia de giz.'],['Desta vez, vamos cuidar.','Prometido!'],['Quem será que desenhou a Lua?','Alguém com um giz enorme!'],['Você ronca, sabia?','Eu não ronco!'],['Quer ser meu amigo?','Já sou!']];
+const PAPO=[['Será que o Beto passou por aqui?','Aposto que sim!'],['Viu aquela estrela?','Vi! Parecia de giz.'],['Desta vez, vamos cuidar.','Prometido!'],['Quem será que desenhou a Lua?','Alguém com um giz enorme!'],['Você ronca, sabia?','Eu não ronco!'],['Quer ser meu amigo?','Já sou!']];
 let falas=[],calado=new Map(),tPapo=4;
 const fala=(u,s,d=2.8)=>{falas=falas.filter(f=>f.u!==u);falas.push({u,s:tx(s),l:d,m:d});if(falas.length>3)falas.shift();calado.set(u.id,S.t+14)};
 const naTela=u=>Math.abs(u.x-cam.x)<W/2/cam.z-30&&Math.abs(u.y-cam.y)<H/2/cam.z-90,um=a=>a[Math.random()*a.length|0];
@@ -38,7 +38,7 @@ function vive(dt){
   if(u.en<20&&u.st==='gather'&&!u.hv&&u.carry<1)vaiFogo(u,u.tg);
   if(u.st==='idle'&&!(u.hold>0)&&!u.fica&&!sel.includes(u)&&!alt(u.x,u.y)){u.oc=(u.oc||0)+dt;if(u.oc>5){u.oc=0;vaiFogo(u,0,700)}}else u.oc=0}
  // obra parada: quem estiver livre por perto termina
- for(const b of S.b)if(!b.done&&!B[b.t].foe&&!(S.fin&&b.t==='fogueira')){if(S.u.some(u=>u.st==='build'&&u.tg===b.id)){b.so=0;continue}b.so=(b.so||0)+dt;if(b.so>3){const u=perto(b,S.u,u=>U[u.t].build&&!sel.includes(u)&&!u.fica&&!(u.hold>0)&&(u.st==='idle'||(u.st==='fogo'&&!u.dep)));if(u)setU(u,'build',b.id)}}
+ for(const b of S.b)if(!b.done&&!B[b.t].foe&&!(S.fin&&b.t==='fogueira')){if(S.u.some(u=>!u.gel&&u.st==='build'&&u.tg===b.id)){b.so=0;continue}b.so=(b.so||0)+dt;if(b.so>3){const u=perto(b,S.u,u=>!u.gel&&U[u.t].build&&!sel.includes(u)&&!u.fica&&!(u.hold>0)&&(u.st==='idle'||(u.st==='fogo'&&!u.dep)));if(u)setU(u,'build',b.id)}}
  // cantoria: três ou mais em volta do fogo
  for(const f of S.b)if(f.t==='fogueira'&&f.done){const r=noFogo(f).filter(u=>u.sen);f.canta=r.length>2;if(f.canta&&Math.random()<.45){const u=um(r);fx.push({k:'t',x:u.x+rnd(-8,8),y:u.y-52,s:'\u266a',c:um(['#e4452c','#3b8fd9','#2f9e4f','#9a63d6']),l:1.5,m:1.5});if(vis2(f))nota(um([392,440,523,587,659]),.4,'sine',.02)}}
  if(guiando()||(tPapo-=dt)>0)return;tPapo=rnd(3.2,6.5);
@@ -66,3 +66,23 @@ function balao(f,sobe){const u=f.u,q=clamp(1/cam.z,.75,1.9),a=Math.min(1,(f.m-f.
  const ls=[''];for(const w of f.s.split(' ')){const t=(ls.at(-1)+' '+w).trim();if(g.measureText(t).width>122&&ls.at(-1))ls.push(w);else ls[ls.length-1]=t}
  const w=Math.max(...ls.map(l=>g.measureText(l).width))+20,h=ls.length*17+11,x=-w/2,y=-h-9;g.beginPath();g.moveTo(x+9,y);g.quadraticCurveTo(0,y-2.5,x+w-9,y);g.quadraticCurveTo(x+w+2,y+1,x+w,y+h/2);g.quadraticCurveTo(x+w+1,y+h,x+w-10,y+h);g.lineTo(7,y+h);g.lineTo(0,0);g.lineTo(-5,y+h);g.lineTo(x+9,y+h);g.quadraticCurveTo(x-2,y+h,x,y+h/2);g.quadraticCurveTo(x-1,y,x+9,y);g.closePath();g.fillStyle='#fffdf6';g.fill();g.strokeStyle=INK;g.lineWidth=2.4;g.lineJoin='round';g.stroke();g.fillStyle=INK;g.textAlign='center';ls.forEach((l,i)=>g.fillText(l,0,y+18+i*17));g.restore()}
 const nomes=()=>{if(sel.length>6)return;for(const u of sel)if(u.k==='u'){g.font='17px "Gochi Hand",cursive';g.textAlign='center';g.lineWidth=4.5;g.lineJoin='round';g.strokeStyle='#fffaf0';g.strokeText(u.nome,u.x,u.y+21);g.fillStyle=INK;g.fillText(u.nome,u.x,u.y+21);g.textAlign='left'}};
+
+/* ---------- onde cada um está trabalhando: plaquinha com a ferramenta no lugar, e uma trilha para quem está escolhido ---------- */
+const FERR={gather:u=>({lenha:'machado',comida:'cesta'})[u.cr]||'picareta',build:()=>'martelo',tosa:()=>'cesta',abast:()=>'machado',cuida:()=>'fogo',salva:()=>'fogo'};
+const obraDe=u=>{if(!trabalhador(u)||u.gel)return null;const st=u.st==='ret'?'gather':u.st,o=FERR[st]&&by[u.st==='ret'&&u.bic?0:u.tg];return o?{o,f:FERR[st](u)}:null};
+const altoObra=o=>o.k==='n'?34+18*Math.sqrt(o.a/o.m)*(o.rico?1.6:1):o.k==='b'?Math.min(96,(SP[o.t]?.ay||50)*.62+10):56;
+function placaObra(x,y,f,n,q,forte){g.save();g.translate(x,y);g.scale(q,q);g.beginPath();g.arc(0,0,17,0,TAU);g.moveTo(-6,15);g.lineTo(0,25);g.lineTo(6,15);g.fillStyle=forte?'#ffe45c':'#fffaf0';g.strokeStyle=INK;g.lineWidth=2.6;g.lineJoin='round';g.stroke();g.fill();img(SP['fr_'+f],0,0,0);
+ if(n>1){g.beginPath();g.arc(15,-12,9.5,0,TAU);g.fillStyle='#3b8fd9';g.fill();g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='15px "Gochi Hand",cursive';g.textAlign='center';g.fillText(n,15,-7);g.textAlign='left'}g.restore()}
+function pintaObras(now){const L=new Map(),q=clamp(1/cam.z,.8,2);for(const u of S.u){const w=obraDe(u);if(!w)continue;const e=L.get(w.o.id);if(e)e.n++;else L.set(w.o.id,{...w,n:1});if(sel.includes(u))L.get(w.o.id).s=1}
+ // trilha de quem está escolhido até o serviço
+ if(sel.length<13)for(const u of sel){const w=u.k==='u'&&obraDe(u);if(!w)continue;const d=dist(u,w.o);if(d>70){g.save();g.setLineDash([9*q,9*q]);g.lineDashOffset=calm?0:-now/40;g.lineCap='round';for(const[c,l]of[[INK,6],['#ffe45c',3.4]]){g.strokeStyle=c;g.lineWidth=l*q;g.beginPath();g.moveTo(u.x,u.y-6);g.lineTo(w.o.x,w.o.y);g.stroke()}g.restore()}}
+ for(const{o,f,n,s}of L.values()){if(s)anel(o.x,o.y+3,(o.k==='b'?B[o.t].r+12:30),'#ffe45c',calm?0:now/260|0);placaObra(o.x,o.y-altoObra(o)-14*q+(calm?0:Math.sin(now/320+o.id)*2.5),f,n,q*(s?1.18:.92),s)}}
+// serviço fora da tela: a plaquinha fica na borda, apontando para lá
+function obraLonge(){const u=sel[0],w=sel.length&&u.k==='u'&&obraDe(u);if(!w)return;const z=cam.z,x=(w.o.x-cam.x)*z+W/2,y=(w.o.y-cam.y)*z+H/2,b=W>=900?H-130:topoDock()-34,t=W>=900?110:225;if(x>20&&x<W-20&&y>t-40&&y<b+30)return;const px=clamp(x,38,W-38),py=clamp(y,t,b),a=Math.atan2(y-py,x-px);g.save();g.translate(px,py);g.rotate(a);g.beginPath();g.moveTo(33,0);g.lineTo(17,-11);g.lineTo(17,11);g.closePath();g.fillStyle='#ffe45c';g.strokeStyle=INK;g.lineWidth=2.6;g.stroke();g.fill();g.restore();g.save();g.translate(px,py);g.beginPath();g.arc(0,0,19,0,TAU);g.fillStyle='#ffe45c';g.fill();g.strokeStyle=INK;g.lineWidth=2.6;g.stroke();img(SP['fr_'+w.f],0,0,0);g.restore()}
+const miniObra=()=>{for(const u of sel){const w=u.k==='u'&&obraDe(u);if(!w)continue;mg.strokeStyle='#1d2350';mg.lineWidth=44;mg.beginPath();mg.arc(w.o.x,w.o.y,92,0,TAU);mg.stroke();mg.strokeStyle='#ffe45c';mg.lineWidth=24;mg.stroke()}};
+function artesObra(){const c=(p,P,k,w=3.4)=>{p.line(P,INK,w+2.6,1);p.line(P,k,w,1)},F={
+ picareta:p=>{c(p,L(-8,10,3,-5),'#c98f52',2.6);p.shape([[-10,-7],[-2,-11],[6,-8],[10,-1],[11,7],[6,1],[1,-4],[-4,-6]],'#8d96aa',2)},
+ machado:p=>{c(p,L(-7,10,4,-7),'#c98f52');p.shape([[0,-9],[8,-10],[11,-1],[4,0]],'#8d96aa',2)},
+ martelo:p=>{c(p,L(-6,10,2,-4),'#c98f52');p.shape([[-5,-9],[0,-12],[10,-3],[6,2]],'#e4452c',2)},
+ cesta:p=>{p.line([[-7,-1],[-5,-9],[5,-9],[7,-1]],INK,2.2);p.dot(-3,-2,3.4,'#ff8a24');p.dot(4,-2,3.4,'#ff8a24');p.shape([[-10,0],[10,0],[7,10],[-7,10]],'#d9a873',2.2)},
+ fogo:p=>{p.shape([[-7,9],[-8,0],[-3,-3],[0,-12],[5,-3],[8,1],[6,9]],'#ff8a24',2.2);p.shape([[-3,8],[0,0],[3,8]],'#ffe45c',1)}};for(const k in F)SP['fr_'+k]=spr(30,30,15,15,1,F[k])}
