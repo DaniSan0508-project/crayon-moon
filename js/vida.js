@@ -1,5 +1,5 @@
 /* ---------- vida dos bonecos: nome, humor, conversa e fogueira ---------- */
-const NOMES='Nino Bia Tuca Lila Zeca Mimi Duda Pipo Nana Teco Juca Lulu Cacau Kiko Flora Tita Gil Maya Dodo Rafa Luz Tom Nina Olga Pingo Sol Caju Milo Iris Bento Lola Guto Mel Ravi Cora Tito Zoe Davi Pipa Noa Jade Lino Amora Ivo Kika Theo Dora Rui Suri Gael Mina Otto Vivi Nico Lia Xande Bela Joca Rosa'.split(' ');
+const NOMES='Nino Bia Tuca Lila Zeca Mimi Duda Pipo Nana Teco Juca Lulu Cacau Kiko Flora Gil Maya Dodo Rafa Luz Tom Olga Pingo Sol Caju Milo Iris Bento Lola Guto Mel Ravi Cora Tito Zoe Davi Pipa Noa Jade Lino Amora Ivo Kika Theo Dora Rui Suri Gael Mina Vivi Nico Lia Xande Bela Joca Rosa'.split(' ');
 const nomeLivre=()=>{const u=new Set(S.u.map(u=>u.nome)),l=NOMES.filter(n=>!u.has(n));return l.length?l[Math.random()*l.length|0]:NOMES[Math.random()*NOMES.length|0]+' '+(2+(Math.random()*8|0))};
 const rec=n=>n.t==='fruta'?'comida':n.t; // o que cada coisa do mapa rende
 const LUG=8;
@@ -38,7 +38,7 @@ function vive(dt){
   if(u.en<20&&u.st==='gather'&&!u.hv&&u.carry<1)vaiFogo(u,u.tg);
   if(u.st==='idle'&&!(u.hold>0)&&!u.fica&&!sel.includes(u)&&!alt(u.x,u.y)){u.oc=(u.oc||0)+dt;if(u.oc>5){u.oc=0;vaiFogo(u,0,700)}}else u.oc=0}
  // obra parada: quem estiver livre por perto termina
- for(const b of S.b)if(!b.done&&!B[b.t].foe&&!(S.fin&&b.t==='fogueira')){if(S.u.some(u=>u.st==='build'&&u.tg===b.id)){b.so=0;continue}b.so=(b.so||0)+dt;if(b.so>3){const u=perto(b,S.u,u=>U[u.t].build&&!sel.includes(u)&&!u.fica&&!(u.hold>0)&&(u.st==='idle'||(u.st==='fogo'&&!u.dep)));if(u)setU(u,'build',b.id)}}
+ for(const b of S.b)if(!b.done&&!B[b.t].foe&&!(S.fin&&b.t==='fogueira')){if(S.u.some(u=>!u.gel&&u.st==='build'&&u.tg===b.id)){b.so=0;continue}b.so=(b.so||0)+dt;if(b.so>3){const u=perto(b,S.u,u=>!u.gel&&U[u.t].build&&!sel.includes(u)&&!u.fica&&!(u.hold>0)&&(u.st==='idle'||(u.st==='fogo'&&!u.dep)));if(u)setU(u,'build',b.id)}}
  // cantoria: três ou mais em volta do fogo
  for(const f of S.b)if(f.t==='fogueira'&&f.done){const r=noFogo(f).filter(u=>u.sen);f.canta=r.length>2;if(f.canta&&Math.random()<.45){const u=um(r);fx.push({k:'t',x:u.x+rnd(-8,8),y:u.y-52,s:'\u266a',c:um(['#e4452c','#3b8fd9','#2f9e4f','#9a63d6']),l:1.5,m:1.5});if(vis2(f))nota(um([392,440,523,587,659]),.4,'sine',.02)}}
  if(guiando()||(tPapo-=dt)>0)return;tPapo=rnd(3.2,6.5);

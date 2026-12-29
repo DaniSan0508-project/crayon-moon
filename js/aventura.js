@@ -30,13 +30,15 @@ const MISSOES=(()=>{const m=CAPS[1].m,q=id=>m.find(x=>x[6]===id);return[q('ferro
 // na Lua grande, a nave custa mais: dá motivo para explorar longe
 function precos(){const g=longa();B.nave.cost={ferro:g?180:80};Object.assign(CUSTO_ET,g?{1:{ferro:160,cristal:120},2:{cristal:140,comida:220}}:{1:{ferro:60,cristal:40},2:{cristal:60,comida:80}})}
 function mundoLua(spot){const a=rnd(0,TAU);S.met=[];poi('pagina',1540,1630,0,a);poi('pagina',1540,1630,0,a+2.2);
- spot('cristal',360,460,1,220,a+.8);spot('cristal',520,900,6,260);spot('cristal',900,1550,11,300);spot('ferro',400,900,7,190);spot('ferro',900,1600,12,260);spot('fruta',340,900,7,170);spot('fruta',900,1550,8,200);
+ rastros([[0,2],[1,2]]);spot('cristal',360,460,1,220,a+.8);spot('cristal',520,900,6,260);spot('cristal',900,1550,11,300);spot('ferro',400,900,7,190);spot('ferro',900,1600,12,260);spot('fruta',340,900,7,170);spot('fruta',900,1550,8,200);
  for(let i=0;i<12;i++)poi('bau',340+i*60,520+i*88);poi('mirante',480,640,0,a+3.1);poi('mirante',950,1200,0,a+1);poi('mirante',950,1250,0,a+5.2);poi('mirante',1100,1350,0,a+2.7);
  poi('bau',620,760,0,a+5.1);poi('bau',950,1150,0,a+1.6);poi('bau',1150,1350,0,a+3.4);
  fundaBase(a+4.24,1180,1300);prende(add('p',{k:'p',t:'pagina',x:0,y:0}));{const b=baseF();if(b)jazidas(Math.atan2(b.y,b.x),640,800,['ferro','cristal'])}cam={x:0,y:-10,z:zIni()};ver();zeraCor()}
 
 // cada fase nova traz um perigo, sem conversa: só a faixa com o nome e um aviso
-function faseNova(f){if(f===3){const p=presaJ();if(p){revela(p.x,p.y,170);p.dica=p.sig=1}}}
+function faseNova(){}
+// a jaulinha só aparece para quem chega perto. Se ninguém achar por muito tempo, ela dá um sinal
+function achaJaula(dt){const p=presaJ();if(!p||p.dica||S.fase<3||visto(p.x,p.y)||!/jaula/.test(MISSOES[S.mis]?.[6]))return;if((S.tJ=(S.tJ||0)+dt)>150){revela(p.x,p.y,170);p.dica=p.sig=1}}
 let tRonda=0;
 function aventura(dt){S.met??=[];caem(dt);if(tick%6)return;const Q=fogos(),aula=guiando();S.mxF=Math.max(S.mxF||0,have('fogueira'));S.mxC=Math.max(S.mxC||0,S.cor||0);S.mxP=Math.max(S.mxP||0,S.u.length);
  let n=0,um1=null;for(const u of S.u){const q=Q.some(b=>Math.hypot(b.x-u.x,b.y-u.y)<CALOR[b.t]);u.lon=!q&&vidaEm(u.x,u.y)<25?1:0;if(u.t==='batedor'||U[u.t].fly){u.fr=0;continue}
@@ -44,13 +46,14 @@ function aventura(dt){S.met??=[];caem(dt);if(tick%6)return;const Q=fogos(),aula=
   if(u.fr){if(!U[u.t].war){n++;um1=u}if(naTela(u)&&Math.random()<.02&&(calado.get(u.id)||0)<S.t)fala(u,um(DIZ.frio),2.4)}}
  if(aula)return;passaMomento();if(etapa()>2&&nave()?.done)momento('nave');
  S.tf=n?(S.tf||0)+.2:0;if(n&&(n>1||S.tf>8)&&!(S.avFr>S.t)){S.avFr=S.t+80;sfx('alerta');aviso(tx(n>1?'{0} amigos estão com frio e cansados! Precisam de uma fogueira por perto.':'{1} está com frio e cansado! Precisa de uma fogueira por perto.',n,um1.nome),'fogueira',()=>foco(um1),1)}
- chove(.2);ronda(.2)}
+ chove(.2);ronda(.2);achaJaula(.2)}
 
 /* chuva de meteoros: a sombra cresce no chão, dá tempo de tirar a turma, e o que cai vira minério */
 const RM=64,CHUVAS=2; // só duas em toda a Lua, bem separadas
 function chove(dt){if(S.voo||S.voou||(S.chuvas>=CHUVAS&&!(S.chu>0)))return;S.prox??=180;
  if(S.chu>0){S.chu-=dt;if((S.pinga=(S.pinga||0)-dt)<=0){S.pinga=rnd(.9,1.7)/(1+(S.fase||1)*.12);const alvo1=Math.random()<.6&&S.u.length?um(S.u):null;for(let k=0;k<20;k++){const a=rnd(0,TAU),r=alvo1?rnd(10,150):rnd(120,700),x=(alvo1?alvo1.x:0)+Math.cos(a)*r,y=(alvo1?alvo1.y:0)+Math.sin(a)*r;if(Math.hypot(x,y)<R-60&&visto(x,y)&&Math.hypot(x,y)>95){S.met.push({x,y,t:Math.random()<(S.n.some(n=>n.t==='cristal'&&visto(n.x,n.y))?.6:.15)?'ferro':'cristal',l:3.8,m:3.8,d:1});break}}}
-  if(S.chu<=0){S.chuvas=(S.chuvas||0)+1;S.prox=rnd(280,340);sfx('done');aviso('A chuva passou! Cada meteoro deixou minério.','ferro')}return}
+  if(S.chu<=0){S.chuvas=(S.chuvas||0)+1;S.fimC=S.t;S.prox=rnd(280,340);sfx('done');aviso('A chuva passou! Cada meteoro deixou minério.','ferro')}return}
+ if(S.prox>20&&S.t-(S.fimC??-99)>90){const f=falta1();if(f.length===1&&f[0][0]==='Aguentar 2 chuvas de meteoros')S.prox=20} // só falta ela: não faz ninguém esperar à toa
  if((S.prox-=dt)<=0&&!ondas().length){S.chu=15;S.pinga=1.5;sfx('sirene');aviso('Chuva de meteoros! Tire a turma de cima das sombras.','cristal',null,1)}}
 function caem(dt){if(!S.met.length)return;for(const m of S.met.slice()){if((m.l-=dt)>0)continue;S.met.splice(S.met.indexOf(m),1);po(m.x,m.y,'#ff8a24',16);if(naTela(m))shake=Math.max(shake,.3);sfx('boom');
   if(m.d){for(const u of S.u.slice()){const d=dist(u,m);if(d<RM&&!U[u.t].fly){const g=24*(1-d/110);u.hit=.2;fala(u,'Ai!',1.6);if(u.hp-g>0)u.hp-=g;else dano(u,g)}}for(const e of S.e.slice())if(dist(e,m)<RM)dano(e,30);for(const b of S.b.slice())if(!B[b.t].foe&&dist(b,m)<RM*.6+B[b.t].r){b.hit=.12;const g=Math.min(40,B[b.t].hp*.4);if(b.hp-g>0)b.hp-=g;else dano(b,g)}}

@@ -21,7 +21,7 @@ function vesteCards(raiz){raiz.querySelectorAll('.cards').forEach(c=>{const r=do
  setas(c);requestAnimationFrame(()=>setas(c))})}
 document.body.classList.toggle('pc',PC);
 const zIni=()=>clamp(Math.min(W/390,H/520)*.95,.95,1.9),zMax=()=>Math.max(1.9,zIni()*1.5);
-const trab=()=>sel.filter(u=>u.k==='u'&&U[u.t].build),parados=()=>S.u.filter(u=>(u.st==='idle'||(u.st==='fogo'&&!u.dep))&&!U[u.t].war&&u.t!=='batedor'&&u.t!=='medica'&&u.t!=='construtor'),exer=()=>S.u.filter(u=>U[u.t].war);
+const trab=()=>sel.filter(u=>u.k==='u'&&!u.gel&&U[u.t].build),parados=()=>S.u.filter(u=>(u.st==='idle'||(u.st==='fogo'&&!u.dep))&&!U[u.t].war&&u.t!=='batedor'&&u.t!=='medica'&&u.t!=='construtor'),exer=()=>S.u.filter(u=>U[u.t].war);
 const FAZ={idle:'parado',move:'andando',gather:'coletando',ret:'levando para a base',build:'construindo',attack:'lutando',heal:'curando',lab:'no laboratório',fogo:'descansando na fogueira',abast:'levando lenha',tosa:'cuidando dos bichos',cuida:'cuidando do fogo',salva:'descongelando um amigo'};
 // ficha de quem está do outro lado: nome e uma dica curta
 const FICHA={sugadora:['Sugadora','Suga as riquezas do chão e leva para a base delas.'],
@@ -70,10 +70,10 @@ function hud(){const f=v=>v>=10000?(v/1000|0)+'k':Math.floor(v),k=resv().map(r=>
 function pega(t){if(!pode(B[t].cost)){sfx('no');aviso(tx('Faltam recursos para {0}',B[t].n),t,null,1);return}
  const longe=S.cap&&baseF()&&dist(baseF(),cam)<600,c=longe?{x:S.b[0].x,y:S.b[0].y+120}:{x:cam.x,y:cam.y+20};if(longe)foco(c);place={t,x:c.x,y:c.y};for(let i=0;i<260;i++){const a=i*.6,r=i*2.2,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;if(cabe(t,x,y)&&(t!=='jardim'||i>200||vidaEm(x,y)<30)){place.x=x;place.y=y;break}}place.ok=cabe(t,place.x,place.y);sheet=0;sfx('tap')}
 const cabe=(t,x,y)=>Math.hypot(x,y)<R-70&&!(S.cap&&baseF()&&dist(baseF(),{x,y})<350)&&visto(x,y)&&livre(x,y,B[t].r,20);
-function chamaGente(b){let w=trab();if(!w.length){const c=S.u.filter(u=>U[u.t].build).sort((a,c)=>(a.st==='idle'&&(!a.fica||a.nasc)?0:400)+dist(a,b)-(c.st==='idle'&&(!c.fica||c.nasc)?0:400)-dist(c,b));w=c.slice(0,1)}w.forEach(u=>setU(u,'build',b.id));if(!w.length)aviso('Precisa de um explorador ou construtor',b.t,null,1)}
+function chamaGente(b){let w=trab();if(!w.length){const c=S.u.filter(u=>!u.gel&&U[u.t].build).sort((a,c)=>(a.st==='idle'&&(!a.fica||a.nasc)?0:400)+dist(a,b)-(c.st==='idle'&&(!c.fica||c.nasc)?0:400)-dist(c,b));w=c.slice(0,1)}w.forEach(u=>setU(u,'build',b.id));if(!w.length)aviso('Precisa de um explorador ou construtor',b.t,null,1)}
 $('dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,s=sel[0];
  if(b.dataset.b)return pega(b.dataset.b);
- if(b.dataset.t){const t=b.dataset.t,c=U[t].cost;if(pop()>=cap()){sfx('no');aviso(cap()>=70?'A colônia está lotada!':'Sem espaço: construa uma Casinha','casinha',()=>{sel=[];sheet=1},1)}else if(!pode(c)){sfx('no');aviso(tx('Faltam recursos para {0}',U[t].n),t,null,1)}else if(s.q.length>=5)sfx('no');else{paga(c);s.q.push(t);sfx('ok')}return dock()}
+ if(b.dataset.t){const t=b.dataset.t,c=U[t].cost;if(pop()>=cap()&&!(guiando()&&t==='batedor')){sfx('no');aviso(cap()>=70?'A colônia está lotada!':'Sem espaço: construa uma Casinha','casinha',()=>{sel=[];sheet=1},1)}else if(!pode(c)){sfx('no');aviso(tx('Faltam recursos para {0}',U[t].n),t,null,1)}else if(s.q.length>=5)sfx('no');else{paga(c);s.q.push(t);sfx('ok')}return dock()}
  if(b.dataset.r){const t=b.dataset.r;if(!pode(T[t].cost)){sfx('no');aviso(tx('Faltam recursos para {0}',T[t].n),'laboratorio',null,1)}else{paga(T[t].cost);s.rq=t;s.rt=0;sfx('ok');if(!cnt('cientista'))aviso('Crie um cientista para a pesquisa andar','cientista')}return dock()}
  sfx('tap');
  if(a==='build')sheet=1;if(a==='close'){sheet=0;sel=[]}if(a==='cancel')place=null;

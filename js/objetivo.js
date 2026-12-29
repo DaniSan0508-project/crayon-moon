@@ -97,8 +97,9 @@ function reforco(m){if(S.voou||S.treino!==2||m[5]<3)return null;const mao=S.u.fi
  if(mao<2)return{t:'Falta gente para trabalhar! Crie outro explorador na Cápsula.',v:()=>mao,m:2,mira:()=>miraTreina('capsula','explorador'),custo:()=>U.explorador.cost,mis:1,cara:'ninaT'};
  if(exer().length<q)return{t:have('quartel')?'Ficamos sem soldados! Vamos formar outros no Quartel.':'Ficamos sem soldados! Vamos construir outro Quartel.',v:()=>exer().length,m:q,mira:()=>soldados()<q?miraSoldado():null,mis:1,cara:'ninaT'};return null}
 // sem ninguém para enfrentar, elas pegam o que querem e vão embora: perder não vira castigo sem fim
+// com soldados, elas só desistem depois de muito tempo sem ninguém ir enfrentar
 let semEx=0;
-function cansam(dt){if(S.cap!==1||!ondas().length||exer().length){semEx=0;return}if((semEx+=dt)<25)return;semEx=0;const b=baseF();for(const e of ondas())if(b){const a=Math.random()*TAU;e.hx=b.x+Math.cos(a)*130;e.hy=b.y+Math.sin(a)*130;e.casa=1;e.vai=1;e.tg=0}else rem('e',e);aviso('As Borrachas se cansaram e foram embora.','borracha')}
+function cansam(dt){const w=ondas(),ex=exer().length;if(S.cap!==1||!w.length||(ex&&!longa())||S.u.some(u=>u.st==='attack'&&w.includes(by[u.tg]))){semEx=0;return}if((semEx+=dt)<(ex?100:25))return;semEx=0;const b=baseF();for(const e of ondas())if(b){const a=Math.random()*TAU;e.hx=b.x+Math.cos(a)*130;e.hy=b.y+Math.sin(a)*130;e.casa=1;e.vai=1;e.tg=0}else rem('e',e);aviso('As Borrachas se cansaram e foram embora.','borracha')}
 // o passo que está valendo agora, com texto e mira
 function passoVale(){if(guiando()){const p=PASSOS[S.guia];return typeof p.t==='function'?{...p,t:p.t()}:p}if(longa())return null; // daqui em diante, o jogador vai sozinho
  const m=missaoG();if(!m)return null;const inv=ondas().length&&exer().length,g=inv?GUIAS.treino:guiaM(); // invasão passa na frente de tudo

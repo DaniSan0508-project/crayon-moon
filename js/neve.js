@@ -22,7 +22,7 @@ function mundoNeve(){const a=rnd(0,TAU),em=(q,r)=>[Math.cos(q)*r,Math.sin(q)*r];
  S.lago={x:lx,y:ly,r:lr,ri:li,st:0,tr:[]};{const a0=Math.atan2(-ly,-lx)+1.25,n=10;for(let i=0;i<=n;i++){const t=i/n,r=lr+26-(lr+62-li)*t,q=a0+Math.sin(t*Math.PI)*.42;S.lago.tr.push([lx+Math.cos(q)*r,ly+Math.sin(q)*r])}}
  const gig=(x,y,pr)=>{const b=newB('gigante',x,y);b.le=0;b.pr=pr;b.aceso=0;S.g3.push(b.id);return b};gig(x1,y1,80);gig(lx,ly,120);gig(x3,y3,110);
  // quem embarcou desce com o mesmo nome e a mesma profissão; exploradores completam a turma
- const T=(PR.trip||[]).map((t,i)=>[t,PR.nom?.[i]]).filter(([t])=>U[t]&&!/piloto|fazendeiro|cientista/.test(t)).slice(0,4);if(!T.some(q=>q[0]==='batedor'))T.push(['batedor']);while(T.filter(q=>q[0]==='explorador').length<(T.length>4?2:3))T.push(['explorador']);
+ const T=(PR.trip||[]).map((t,i)=>[t,PR.nom?.[i]]).filter(([t])=>U[t]&&!/piloto|fazendeiro|cientista|borrachinha/.test(t)).slice(0,4);if(!T.some(q=>q[0]==='batedor'))T.push(['batedor',T.some(q=>q[1]==='Tita')?undefined:'Tita']);while(T.filter(q=>q[0]==='explorador').length<(T.length>4?2:3))T.push(['explorador']);
  const NI=T.find(q=>q[1]==='Nina'&&q[0]==='explorador')||T.find(q=>q[0]==='explorador'&&!q[1])||T.find(q=>q[0]==='explorador');T.forEach((q,i)=>{const w=.5+i*.45,u=newU(q[0],Math.cos(w)*78,Math.sin(w)*72+14);if(q[1])u.nome=q[1];if(q===NI){u.nome='Nina';S.nina=u.id}});
  const spot=(t,r0,r1,n,amt,cx2=0,cy2=0,a0)=>{for(let i=0;i<n;i++)for(let k=0;k<60;k++){const an=a0!==undefined&&i===0?a0:rnd(0,TAU),r=rnd(r0,r1),x=cx2+Math.cos(an)*r,y=cy2+Math.sin(an)*r;if(livre(x,y,26,24)){newN(t,x,y,Math.round(amt*rnd(.8,1.2)));break}}};
  spot('lenha',150,185,1,90,0,0,a+.5);spot('lenha',165,270,5,90);spot('ferro',230,330,2,130);
@@ -36,7 +36,7 @@ function mundoNeve(){const a=rnd(0,TAU),em=(q,r)=>[Math.cos(q)*r,Math.sin(q)*r];
  // no alto das montanhas menores, uma página e um baú com a melhor vista do planeta
  const topo=(m,t,dx,dy,o={})=>add('p',{k:'p',t,x:m.x+dx,y:m.y+dy,...o}),[M0,M1,M2]=S.mt;topo(M1,'pagina',0,0);topo(M1,'mirante',-34,10);topo(M2,'mirante',36,-8);topo(M2,'bau',-36,8);
  preso('pagina',C0,1450,1850);for(let i=0;i<3;i++)preso('bau',C0,800+i*300,1000+i*330);
- preso('pagina',C0,900,1150);for(let i=0;i<6;i++)preso('bau',C0,650+i*130,900+i*170);
+ preso('pagina',C0,900,1150);rastros([[0],[2,1]]);for(let i=0;i<6;i++)preso('bau',C0,650+i*130,900+i*170);
  poeUrso();poeRochas();
  // rebanhos de lanudos, lobinhos e focas
  for(const[q,r,n]of[[a+.75,430,4],[a+5.6,700,4],[a+2.9,1450,5],[a+1.2,1550,5],[a+4.9,1750,4]]){let[x,y]=em(q,r);for(let k=0;k<50&&!livre(x,y,60,10);k++)[x,y]=em(q+rnd(-.4,.4),r+rnd(-120,120));for(let i=0;i<n;i++)add('w',{k:'w',x:x+rnd(-60,60),y:y+rnd(-45,45),hx:x,hy:y,b:'lanudo',la:1,can:3,face:i%2?1:-1,an:rnd(0,9)})}

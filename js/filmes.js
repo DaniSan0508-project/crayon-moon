@@ -74,7 +74,7 @@ const espia=(c,x,y,b)=>{for(const s of[-1,1]){bola(c,x+s*6,y,4.4,(hq.t%2.3)<.14?
 /* os planos: cada um recebe c (tela), t (segundos) e b (troca de traço) */
 const PLANO={
  // --- despedida da Lua
- adeus(c,t,b){estrelas(c,0,0);cola(c,SP.terra,0,34,-34,.16);fundo(c,'luacor',1,0);cola(c,SP.casinha,0,-34,150,.62);cola(c,SP.jardim||SP.flor,0,20,150,.7);for(const[x,y,k]of[[60,132,.5],[252,140,.62],[-70,146,.6]])cola(c,HQ.arvore,b,x,y,k);
+ adeus(c,t,b){estrelas(c,0,0);cola(c,HQ.morto,0,34,-34,.16);fundo(c,'luacor',1,0);cola(c,SP.casinha,0,-34,150,.62);cola(c,SP.jardim||SP.flor,0,20,150,.7);for(const[x,y,k]of[[60,132,.5],[252,140,.62],[-70,146,.6]])cola(c,HQ.arvore,b,x,y,k);
   cola(c,HQ.nave,0,196,160,.92);sombra9(c,92,172,15);sombra9(c,140,172,15);const v=Math.sin(t*9)*5;
   ator(c,'otto',{x:92,y:172,k:1.05,cara:t<2.2?'bem':'feliz',olha:[.7,-.1],bE:[-13,5],bD:t>2.2?[17,-15+v]:[12,6]});ator(c,'nina',{x:142,y:172,k:1.05,vira:-1,cara:'choro',olha:[.7,-.1],bE:[-12,5],bD:[14,1]});flutua(c,8,t*.5,['#ffe45c','#fff8c8'],(i,q)=>[30+i*24+Math.sin(t+i)*8,150-q*50,Math.sin(q*Math.PI)*.8])},
  conta(c,t,b){const q=entre(t,0,3.2);c.save();cabineFora(c,t,'luacor');c.restore();cabine(c,b,{treme:entre(t,1.6,3.2)*1.5});ator(c,'tita',{x:70,y:206,k:1.9,sent:1,cara:'ri',olha:[.6,-.2],bE:[-13,2],bD:[15,-2]});ator(c,'nina',{x:158,y:208,k:2.05,sent:1,vira:-1,cara:'bem',olha:[.2,-.4],bE:[-15,-4-q*4],bD:[13,-2]});tinge(c,'#ff8a24',entre(t,2.2,3.2)*.12)},
