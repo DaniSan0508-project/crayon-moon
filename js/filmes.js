@@ -1,7 +1,7 @@
 /* ---------- filmes entre os planetas: bonecos articulados, cortes de câmera e vozinhas ---------- */
 
 /* vozinhas: sílabas inventadas. Cada personagem tem altura e jeito próprios */
-const VOZES={nina:{f:345,s:.105,v:.085},otto:{f:235,s:.115,v:.085},tita:{f:292,s:.095,v:.08},bo:{f:560,s:.09,v:.06},beto:{f:172,s:.12,v:.1,radio:1},todos:{f:300,s:.11,v:.06}},
+const VOZES={nina:{f:345,s:.105,v:.13},otto:{f:235,s:.115,v:.13},tita:{f:292,s:.095,v:.125},bo:{f:560,s:.09,v:.11},beto:{f:172,s:.12,v:.42,radio:1},todos:{f:300,s:.11,v:.06}},
  FORM={a:[820,1250],e:[520,1900],i:[320,2350],o:[520,930],u:[360,760]};
 const silabas=s=>(s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[aeiou]+/g)||[]).map(x=>x[0]);
 const duraFala=(q,s)=>.12+silabas(s).length*VOZES[q].s;
