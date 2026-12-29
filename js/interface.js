@@ -59,7 +59,7 @@ function dock(){const s=sel[0];let k,h;
 }
 let rk='',mk2='';
 function hud(){const f=v=>v>=10000?(v/1000|0)+'k':Math.floor(v),k=resv().map(r=>f(S.res[r]))+'|'+pop()+'/'+cap();
- if(!$('res').children.length)$('res').innerHTML=resv().map(r=>`<span id="r_${r}" title="${RES[r]}">${im(r)}<i style="font-style:normal"></i></span>`).join('')+`<span id="r_pop" title="${tx('Bonecos')}">${im('pop')}<i style="font-style:normal"></i></span><button id="menuB" aria-label="Menu">${im('menu')}</button>`;
+ if(!$('res').children.length||resv().some(r=>!$('r_'+r))){rk='';$('res').innerHTML=resv().map(r=>`<span id="r_${r}" title="${RES[r]}">${im(r)}<i style="font-style:normal"></i></span>`).join('')+`<span id="r_pop" title="${tx('Bonecos')}">${im('pop')}<i style="font-style:normal"></i></span><button id="menuB" aria-label="Menu">${im('menu')}</button>`;}
  if(k!==rk){rk=k;for(const r of resv())$('r_'+r).lastChild.textContent=f(S.res[r]);$('r_pop').lastChild.textContent=pop()+'/'+cap();$('r_pop').style.color=pop()>=cap()?'#c42410':''}
  if(bump){const e=$('r_'+bump);if(e){e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}bump=''}
  const g=S.cap===1&&passoVale()||null,mi=missoes()[S.mis],m=g?g.t&&[g.t,g.v||(()=>0),g.m||1]:mi,v=m?Math.min(m[2],Math.floor(m[1]())):0,fa=g?.custo?Object.entries(g.custo()).filter(([k,c])=>S.res[k]<c).map(([k,c])=>[k,Math.ceil(c-S.res[k])]):[],q=(m?m[0]:'')+'|'+v+'|'+fa;$('hud').dataset.g=nivelG();
