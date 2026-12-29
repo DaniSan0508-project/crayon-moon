@@ -9,7 +9,7 @@ const REGRAS={2:{
   enfermaria:{cost:{lenha:30,gelo:40},un:['fg',1]},quartel:{cost:{lenha:50,ferro:30},un:['fg',1]}},
  U:{batedor:{d:'Desliza no trenó puxado pelo cavalinho. Não sente frio e enxerga longe, mas não luta nem coleta.'},
   lancador:{cost:{comida:35,gelo:10},d:'Atira bolas de neve de longe e acerta vários. Forte contra tanques.'}}}};
-REGRAS[3]={U:{...REGRAS[2].U,escudeiro:{d:'Aguenta muita pancada e luta de perto.'},guarda:{d:'Atira rápido com raio laser.'},lancador:{cost:{comida:35,ferro:15},d:'Atira bolas de neve de longe.'}},B:{...REGRAS[2].B}};delete REGRAS[3].B.enfermaria;REGRAS[3].B.estufa={cost:{lenha:40,ferro:10},un:['ferro',30],d:REGRAS[2].B.estufa.d};
+REGRAS[3]={U:{...REGRAS[2].U,escudeiro:{d:'Aguenta muita pancada e luta de perto.'},guarda:{d:'Atira rápido com raio laser.'},lancador:{cost:{comida:35,ferro:15},d:'Atira bolas de neve de longe.'}},B:{...REGRAS[2].B}};REGRAS[3].B.enfermaria={cost:{lenha:40,ferro:20},un:['fg',1]};REGRAS[3].U.medica={cost:{comida:35,lenha:10},d:'Corre até quem está machucado e cura. De casaco de pele, sobe a montanha com a turma.'};REGRAS[3].B.estufa={cost:{lenha:40,ferro:10},un:['ferro',30],d:REGRAS[2].B.estufa.d};
 const BASE_R={B:{},U:{}};for(const[k,G]of[['B',B],['U',U]])for(const t in G){const o=G[t];BASE_R[k][t]={n:o.n,d:o.d,cost:o.cost,un:o.un,makes:o.makes}}
 function aplica(cap){if(cap===2&&S.neve)cap=3;for(const[k,G]of[['B',B],['U',U]])for(const t in G){const r={...BASE_R[k][t],...REGRAS[cap]?.[k]?.[t]};Object.assign(G[t],r,{n0:r.n,d0:r.d,n:tx(r.n),d:tx(r.d)})}
  if(cap>1&&S.fg)B.capsula.makes=['explorador','batedor','foguista'];

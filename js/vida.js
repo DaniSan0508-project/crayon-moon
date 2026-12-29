@@ -73,7 +73,11 @@ const obraDe=u=>{if(!trabalhador(u)||u.gel)return null;const st=u.st==='ret'?'ga
 const altoObra=o=>o.k==='n'?34+18*Math.sqrt(o.a/o.m)*(o.rico?1.6:1):o.k==='b'?Math.min(96,(SP[o.t]?.ay||50)*.62+10):56;
 function placaObra(x,y,f,n,q,forte){g.save();g.translate(x,y);g.scale(q,q);g.beginPath();g.arc(0,0,17,0,TAU);g.moveTo(-6,15);g.lineTo(0,25);g.lineTo(6,15);g.fillStyle=forte?'#ffe45c':'#fffaf0';g.strokeStyle=INK;g.lineWidth=2.6;g.lineJoin='round';g.stroke();g.fill();img(SP['fr_'+f],0,0,0);
  if(n>1){g.beginPath();g.arc(15,-12,9.5,0,TAU);g.fillStyle='#3b8fd9';g.fill();g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='15px "Gochi Hand",cursive';g.textAlign='center';g.fillText(n,15,-7);g.textAlign='left'}g.restore()}
-function pintaObras(now){const L=new Map(),q=clamp(1/cam.z,.8,2);for(const u of S.u){const w=obraDe(u);if(!w)continue;const e=L.get(w.o.id);if(e)e.n++;else L.set(w.o.id,{...w,n:1});if(sel.includes(u))L.get(w.o.id).s=1}
+// a médica cantarola enquanto cura
+function cantaCura(u){fala(u,um(['Curolololó!','Saralalá, sarou!']),2.6);if(naTela(u))vozinha('cura','u o o o a')}
+// as roupas prontas ficam à vista, ao lado do ateliê
+function pintaVaral(){if(!neve2())return;const b=S.b.find(b=>b.t==='atelie'&&b.done)||S.b[0];let x=b.x+(b.t==='atelie'?46:58);for(const t of['roupa','casaco']){const n=guarda1(t);if(!n)continue;const s=t==='roupa'?SP.roupa0:SP.casaco;img(s,0,x,b.y+16,.72);g.font='19px "Gochi Hand",cursive';g.lineWidth=4.5;g.lineJoin='round';g.strokeStyle='#fffaf0';g.strokeText('x'+n,x+10,b.y+20);g.fillStyle=INK;g.fillText('x'+n,x+10,b.y+20);x+=38}}
+function pintaObras(now){pintaVaral();const L=new Map(),q=clamp(1/cam.z,.8,2);for(const u of S.u){const w=obraDe(u);if(!w)continue;const e=L.get(w.o.id);if(e)e.n++;else L.set(w.o.id,{...w,n:1});if(sel.includes(u))L.get(w.o.id).s=1}
  // trilha de quem está escolhido até o serviço
  if(sel.length<13)for(const u of sel){const w=u.k==='u'&&obraDe(u);if(!w)continue;const d=dist(u,w.o);if(d>70){g.save();g.setLineDash([9*q,9*q]);g.lineDashOffset=calm?0:-now/40;g.lineCap='round';for(const[c,l]of[[INK,6],['#ffe45c',3.4]]){g.strokeStyle=c;g.lineWidth=l*q;g.beginPath();g.moveTo(u.x,u.y-6);g.lineTo(w.o.x,w.o.y);g.stroke()}g.restore()}}
  for(const{o,f,n,s}of L.values()){if(s)anel(o.x,o.y+3,(o.k==='b'?B[o.t].r+12:30),'#ffe45c',calm?0:now/260|0);placaObra(o.x,o.y-altoObra(o)-14*q+(calm?0:Math.sin(now/320+o.id)*2.5),f,n,q*(s?1.18:.92),s)}}

@@ -44,11 +44,11 @@ const PASSOS=[
  {pula:()=>comeca('jardim')||place||sheet,t:'Com ele escolhido, toque em Construir.',mira:()=>miraObra('jardim'),ok:()=>sheet||place||comeca('jardim')},
  {pula:()=>!sheet,d:()=>[{t:'Aqui ficam todas as construções. Embaixo de cada uma tem o preço e para que ela serve.',img:'martelo'}]},
  {pula:()=>place||comeca('jardim'),get t(){return sheet?'Escolha o Jardim.':'Toque em Construir e escolha o Jardim.'},mira:()=>miraObra('jardim'),ok:()=>place?.t==='jardim'||comeca('jardim')},
- {pula:()=>!place,d:()=>[{t:'O círculo verde mostra que cabe ali. Se ficar vermelho, é só arrastar para outro lugar.',img:'jardim'}]},
- {get t(){return place?'Arraste, se quiser, e depois toque em Construir aqui.':'Toque em Construir e escolha o Jardim.'},mira:()=>comeca('jardim')?null:miraObra('jardim'),ok:()=>comeca('jardim')},
+ {pula:()=>!place,d:()=>[{t:'O círculo verde mostra que cabe ali. Se ficar vermelho, é só levar para outro lugar.',img:'jardim'}]},
+ {get t(){return place?(place.rato?'Leve o mouse até o lugar e clique.':'Arraste, se quiser, e depois toque em Construir aqui.'):'Toque em Construir e escolha o Jardim.'},mira:()=>comeca('jardim')?null:miraObra('jardim'),ok:()=>comeca('jardim')},
  {t:'Ele já está plantando. Espere a cor chegar!',ok:()=>have('jardim'),mira(){const b=S.b.find(b=>b.t==='jardim');return passoT>6&&b&&!S.u.some(u=>u.st==='build')?{x:b.x,y:b.y-10,w:1}:null},v:()=>(S.b.find(b=>b.t==='jardim')?.p||0)*10,m:10},
  {antes(){const b=S.b.find(b=>b.t==='jardim');b&&foco(b)},d:()=>[...conta('jardim'),{t:'Agora, uma casinha. Ela custa 25 de ferro, e do resto você já sabe!',img:'casinha'}]},
- {id:'casinha',get t(){return comeca('casinha')?'Estão construindo a casinha. Já já fica pronta!':S.res.ferro<25?'Junte 25 de ferro para a Casinha.':place?'Escolha o lugar e toque em Construir aqui.':sheet?'Agora escolha a Casinha.':temTrab()?'Agora toque em Construir.':'Já temos ferro! Escolha quem vai construir.'},v:()=>comeca('casinha')?(S.b.find(b=>b.t==='casinha').p||0)*25:Math.min(25,S.res.ferro),m:25,
+ {id:'casinha',get t(){return comeca('casinha')?'Estão construindo a casinha. Já já fica pronta!':S.res.ferro<25?'Junte 25 de ferro para a Casinha.':place?(place.rato?'Leve o mouse até o lugar e clique.':'Escolha o lugar e toque em Construir aqui.'):sheet?'Agora escolha a Casinha.':temTrab()?'Agora toque em Construir.':'Já temos ferro! Escolha quem vai construir.'},v:()=>comeca('casinha')?(S.b.find(b=>b.t==='casinha').p||0)*25:Math.min(25,S.res.ferro),m:25,
   mira:()=>comeca('casinha')?null:S.res.ferro>=25?(place||sheet||temTrab()?miraObra('casinha'):miraU(queroU())):passoT>8?miraColeta('ferro'):null,ok:()=>have('casinha')},
  {antes(){const b=S.b.find(b=>b.t==='casinha');b&&foco(b)},d:()=>[...conta('casinha'),...(S.longa?[]:[{t:'Você já sabe o principal: escolher, coletar, explorar e construir. A nossa casa está pronta!',img:'capsula'}])]},
  // a última lição: calor. Depois dela, a Nina para de ajudar
@@ -64,7 +64,7 @@ const SERVE={
  fogueira:['A fogueira está acesa! Quem cansa vem sozinho, se esquenta e depois volta ao trabalho.','Olha, já tem alguém indo descansar. Ninguém precisa mandar!'],
  plantacao:['A plantação está pronta! Ela dá comida, e cabem dois amigos trabalhando.','A terra cansa com o tempo. Com um jardim por perto, ela dura mais.'],
  mina:['A Base de Mineração está pronta! Aqui nascem os mineradores, que cavam bem mais rápido.','Ela também guarda minério. Perto das pedras, ninguém precisa andar até a Cápsula!'],
- atelie:['O Ateliê está pronto! Toque nele para ver o que dá para costurar.'],
+ atelie:['O Ateliê está pronto! Toque nele para ver o que dá para costurar.',{t:'As roupas prontas ficam guardadas aqui na base. Depois, escolha um amigo e toque em Vestir.',img:'roupa'}],
  quartel:['O Quartel está pronto! É aqui que os amigos treinam e viram guerreiros.','São três tipos, e cada um luta de um jeito. Misturados, eles ficam bem mais fortes!'],
  torre:['A torre está pronta! Ela atira sozinha em qualquer Borracha que chegar perto.'],
  estufa:['A estufa está pronta! Aqui nascem os fazendeiros, e ela também guarda comida.'],
@@ -73,7 +73,7 @@ const SERVE={
  laboratorio:['O laboratório está pronto! Com um cientista aqui dentro, a gente descobre melhorias.'],
  hangar:['O hangar está pronto! Aqui nascem os pilotos de disco voador.']};
 function conta(t){(S.exp??={})[t]=1;PR.exp={...PR.exp,[t]:1};guardaPR();return SERVE[t].map(q=>q.t?{img:t,...q}:{t:q,img:t})}
-function ficouPronta(o){if((longa()&&!guiando())||!S.cap||!SERVE[o.t]||S.exp?.[o.t]||(S.cap>1&&PR.exp?.[o.t])||(guiando()&&(o.t==='jardim'||o.t==='casinha')))return;S.fila=[...(S.fila||[]).filter(q=>q.t!==o.t),{t:o.t,id:o.id}]}
+function ficouPronta(o){if((longa()&&!guiando()&&o.t!=='quartel')||!S.cap||!SERVE[o.t]||S.exp?.[o.t]||(S.cap>1&&PR.exp?.[o.t])||(guiando()&&(o.t==='jardim'||o.t==='casinha')))return;S.fila=[...(S.fila||[]).filter(q=>q.t!==o.t),{t:o.t,id:o.id}]}
 function explicaObra(){if(!S.fila?.length||dlg||espera>0||guiando()||ondas().length||!$('pop').hidden||hq||S.voo)return;const q=S.fila.shift(),b=by[q.id];if(!b||S.exp?.[q.t])return;if(q.t==='fogueira'){const u=perto(b,S.u,u=>U[u.t].rate?.ferro&&!u.hv&&u.st!=='build');if(u){u.en=22;vaiFogo(u,u.st==='gather'?u.tg:0)}}foco(b);dialogo(conta(q.t))}
 // conversa que abre cada fase; a fase 1 é o próprio passeio
 const FASES={1:{n:'Primeiros passos'},
@@ -90,8 +90,10 @@ function avanca(){S.guia++;passoT=0;mk2='';dk='';if(S.guia>=PASSOS.length){S.gui
 // o que já foi apresentado aparece na tela; o resto espera a vez
 const nivelG=()=>!guiando()?9:S.guia<passoI('capsula')?1:S.guia<passoI('planta')?2:3;
 function dialogo(T,fim,i=0){const q=T[i];dlg={T,fim,i,em:performance.now()};paused=true;const gr=/^[qn]\d/.test(q.img||''),pic=q.img==='projeto'?projeto(S.pg):q.img?`<img src="${IM[q.img]}" alt="">`:'';
- $('dlg').innerHTML=`<div class="fala" data-g="vai">${pic?`<div class="mostra paper${gr?' gr':''}">${pic}</div>`:''}<img class="busto" src="${IM[q.cara||'nina']}" alt=""><div class="bal paper" role="status"><b>${tx(q.nome||'Nina')}</b><p>${tx(q.t)}</p><i></i></div></div>${guiando()?`<button class="pula3" data-g="pula">${tx('Já sei jogar')}</button>`:''}`;$('dlg').hidden=false;const L=q.luz&&dom(q.luz)?.getBoundingClientRect();if(L?.width){const d=document.createElement('div');d.className='luzinha';d.style.cssText=`left:${L.left-9}px;top:${L.top-9}px;width:${L.width+18}px;height:${L.height+18}px`;$('dlg').append(d)}sfx('tap')}
+ $('dlg').innerHTML=`<div class="fala" data-g="vai">${pic?`<div class="mostra paper${gr?' gr':''}">${pic}</div>`:''}<img class="busto" src="${IM[q.cara||'nina']}" alt=""><div class="bal paper" role="status"><b>${tx(q.nome||'Nina')}</b><p>${tx(q.t)}</p><i></i></div></div>${guiando()?`<button class="pula3" data-g="pula">${tx('Já sei jogar')}</button>`:''}`;$('dlg').hidden=false;const L=q.luz&&dom(q.luz)?.getBoundingClientRect();if(L?.width){const d=document.createElement('div');d.className='luzinha';d.style.cssText=`left:${L.left-9}px;top:${L.top-9}px;width:${L.width+18}px;height:${L.height+18}px`;$('dlg').append(d)}sfx('tap');tocaFala(q)}
 // um toque em qualquer lugar segue a conversa
+// a gravação toca com chiado e a voz do Beto
+const tocaFala=q=>{if(/^Gravação/.test(q?.nome||'')){sopra(3.2,.045,2400,1700,'bandpass',0,2);vozinha('beto',tx(q.t),.25)}};
 function segueDlg(){if(!dlg||performance.now()-dlg.em<250)return;if(dlg.i<dlg.T.length-1)return dialogo(dlg.T,dlg.fim,dlg.i+1);const f=dlg.fim;fechaDlg();f&&f()}
 $('dlg').addEventListener('click',e=>{if(!dlg)return;wake();if(e.target.closest('[data-g=pula]')){S.guia=99;S.semMao=1;$('hud').dataset.g=9;return fechaDlg()}segueDlg()});
 function fechaDlg(){dlg=null;$('dlg').hidden=true;$('dlg').innerHTML='';paused=!$('pop').hidden;mk2=''}
@@ -99,7 +101,7 @@ function fechaDlg(){dlg=null;$('dlg').hidden=true;$('dlg').innerHTML='';paused=!
 function faixa(n){espera=2.6;$('toasts').innerHTML='';document.querySelectorAll('.faixa').forEach(e=>e.remove());const d=document.createElement('div');d.className='faixa';d.innerHTML=`<small>${tx('Fase {0}',n)}</small>${tx(FASES[n].n)}`;$('hud').append(d);setTimeout(()=>d.remove(),3400)}
 // mãozinha: acompanha o alvo a cada quadro
 const topoDock=()=>$('dock').getBoundingClientRect().top-22||H-150; // o painel de baixo muda de altura
-function mostraMao(now){const m=$('mao');const mis=!guiando(),p=on&&!glb&&!paused&&!hq&&!(espera>0)&&!S.voo&&S.cap===1&&(!mis||(!S.semMao&&passoT>(S.gp||ondas().length?1:3.5)))&&passoVale(),a0=p&&p.mira&&p.mira();let a=a0;
+function mostraMao(now){const m=$('mao');if(place?.rato){m.hidden=true;return}const mis=!guiando(),p=on&&!glb&&!paused&&!hq&&!(espera>0)&&!S.voo&&S.cap===1&&(!mis||((!S.semMao||liQ())&&passoT>(S.gp||ondas().length?1:3.5)))&&passoVale(),a0=p&&p.mira&&p.mira();let a=a0;
  if(p&&mis&&place&&a?.el!=='#okb')a={el:'#dock [data-a=cancel]'}; // ficou um desenho aberto que não é o da vez
  if(a&&a.w&&mis&&!P.size){const x=(a.x-cam.x)*cam.z+W/2,y=(a.y-cam.y)*cam.z+H/2;if(x<24||x>W-24||y<150||y>topoDock()||[[0,0],[20,0],[-20,0],[0,20],[0,-20]].some(([i,j])=>document.elementFromPoint(x+i,y+j)!==cv))a={el:'#mis'}} // longe: o cartão da Nina leva até lá
  if(!a||a.el&&!dom(a.el)){m.hidden=true;return}

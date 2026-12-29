@@ -53,7 +53,7 @@ function treino(){S.treino=1;const b=baseF()||{x:0,y:-900},a=Math.atan2(b.y,b.x)
 
 // o cartão da Nina diz sempre o próximo toque
 const falta=k=>{const a=miraColeta(k);return a?tx(sel.some(u=>u.k==='u'&&U[u.t].rate?.[k])?'Falta {0}. Agora toque onde tem!':'Falta {0}. Toque em alguém para ir buscar.',RES[k].toLowerCase()):tx('Estamos juntando {0}. Já já dá!',RES[k].toLowerCase())};
-function falaObra(t,c=B[t].cost){if(S.b.some(b=>b.t===t&&!b.done))return tx('Construindo: {0}. Falta pouco!',B[t].n);if(place)return'Escolha o lugar e toque em Construir aqui.';const k=faltaDe(c)[0];if(k)return falta(k);return sheet?tx('Agora escolha: {0}.',B[t].n):tx('Já dá para fazer: {0}. Toque em Construir!',B[t].n)}
+function falaObra(t,c=B[t].cost){if(S.b.some(b=>b.t===t&&!b.done))return tx('Construindo: {0}. Falta pouco!',B[t].n);if(place)return place.rato?'Leve o mouse até o lugar e clique.':'Escolha o lugar e toque em Construir aqui.';const k=faltaDe(c)[0];if(k)return falta(k);return sheet?tx('Agora escolha: {0}.',B[t].n):tx('Já dá para fazer: {0}. Toque em Construir!',B[t].n)}
 function falaTreina(bt,t){const b=S.b.find(b=>b.t===bt&&b.done);if(!b)return'';if(S.b.some(b=>b.q.includes(t)))return tx('Treinando: {0}. Falta pouco!',U[t].n);if(pop()>=cap())return'Não cabe mais ninguém. Vamos fazer outra Casinha!';const k=faltaDe(U[t].cost)[0];if(k)return falta(k);return sel[0]===b?tx('Agora escolha: {0}.',U[t].n):tx('Toque aqui: {1}. Depois, crie: {0}.',U[t].n,B[bt].n)}
 function falaEtapa(c,s){const b=nave();if(!b||!b.done)return'Estão montando a nave. Já já fica pronta!';const k=c&&faltaDe(c)[0];if(k)return falta(k);return sel[0]===b?s:'Toque na nave para continuar a montagem.'}
 // d: conversa que abre a missão · p: passinhos antes dela · mira: mãozinha · custo: mostra o que falta
@@ -100,11 +100,14 @@ function reforco(m){if(S.voou||S.treino!==2||m[5]<3)return null;const mao=S.u.fi
 // com soldados, elas só desistem depois de muito tempo sem ninguém ir enfrentar
 let semEx=0;
 function cansam(dt){const w=ondas(),ex=exer().length;if(S.cap!==1||!w.length||(ex&&!longa())||S.u.some(u=>u.st==='attack'&&w.includes(by[u.tg]))){semEx=0;return}if((semEx+=dt)<(ex?100:25))return;semEx=0;const b=baseF();for(const e of ondas())if(b){const a=Math.random()*TAU;e.hx=b.x+Math.cos(a)*130;e.hy=b.y+Math.sin(a)*130;e.casa=1;e.vai=1;e.tg=0}else rem('e',e);aviso('As Borrachas se cansaram e foram embora.','borracha')}
+// o Quartel é a única aula depois do começo: sem ele, a colônia não se defende
+const liQ=()=>longa()&&S.cap===1&&!guiando()&&!S.voou&&!S.tevQ&&abre('quartel')&&!have('quartel')&&!ondas().length;
+function aulaQ(dt){if(have('quartel')&&!S.tevQ){S.tevQ=1;mk2=''}if(!liQ())return;passoT+=dt;if(S.avLQ)return;S.avLQ=1;passoT=0;mk2='';sel=[];sheet=0;dialogo([{t:'Já dá para fazer o Quartel! Precisamos dele antes que as Borrachas cheguem.',img:'quartel'},{t:'É lá que os amigos treinam e viram guerreiros. Vamos construir agora: siga a mãozinha!',img:'escudeiro'}])}
 // o passo que está valendo agora, com texto e mira
-function passoVale(){if(guiando()){const p=PASSOS[S.guia];return typeof p.t==='function'?{...p,t:p.t()}:p}if(longa())return null; // daqui em diante, o jogador vai sozinho
+function passoVale(){if(guiando()){const p=PASSOS[S.guia];return typeof p.t==='function'?{...p,t:p.t()}:p}if(longa())return liQ()?{t:falaObra('quartel'),mira:()=>miraFaz('quartel'),custo:S.b.some(b=>b.t==='quartel')?null:()=>B.quartel.cost,mis:1}:null; // daqui em diante, o jogador vai sozinho, menos para fazer o primeiro Quartel
  const m=missaoG();if(!m)return null;const inv=ondas().length&&exer().length,g=inv?GUIAS.treino:guiaM(); // invasão passa na frente de tudo
  if(inv)return{t:g.t(),mira:g.mira,mis:1};const rf=reforco(m);if(rf)return rf;const s0=S.gm===m[6]&&g?.p?.[S.gp],s=s0&&!s0.d&&!s0.pula?.()&&s0;const c=g?.cont?.();return s||{t:g?.t?.()||m[0],v:c?()=>c[0]:m[1],m:c?c[1]:m[2],mira:g?.mira,custo:S.b.some(b=>!b.done&&!B[b.t].foe)?null:g?.custo,mis:1}}
-function aulas(dt){if(longa())return;const m=missaoG();if(S.treino===1&&!ondas().length)S.treino=2;if(!m)return;const g=GUIAS[m[6]];
+function aulas(dt){if(longa())return aulaQ(dt);const m=missaoG();if(S.treino===1&&!ondas().length)S.treino=2;if(!m)return;const g=GUIAS[m[6]];
  if(S.fila?.length&&!ondas().length)return; // antes de seguir, conta para que serve o que ficou pronto
  if(S.gm!==m[6]){S.gm=m[6];S.gp=0;passoT=0;mk2=''}passoT+=dt;S.gd??={};
  if(g?.d&&!S.gd[m[6]]&&!ondas().length){g.antes?.();return dialogo(g.d(),()=>{S.gd[m[6]]=1;g.depois?.()})}
