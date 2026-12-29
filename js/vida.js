@@ -1,5 +1,5 @@
 /* ---------- vida dos bonecos: nome, humor, conversa e fogueira ---------- */
-const NOMES='Nino Bia Tuca Lila Zeca Mimi Duda Pipo Nana Teco Juca Lulu Cacau Kiko Flora Beto Tita Gil Maya Dodo Rafa Luz Tom Nina Olga Pingo Sol Caju Milo Iris Bento Lola Guto Mel Ravi Cora Tito Zoe Davi Pipa Noa Jade Lino Amora Ivo Kika Theo Dora Rui Suri Gael Mina Otto Vivi Nico Lia Xande Bela Joca Rosa'.split(' ');
+const NOMES='Nino Bia Tuca Lila Zeca Mimi Duda Pipo Nana Teco Juca Lulu Cacau Kiko Flora Tita Gil Maya Dodo Rafa Luz Tom Nina Olga Pingo Sol Caju Milo Iris Bento Lola Guto Mel Ravi Cora Tito Zoe Davi Pipa Noa Jade Lino Amora Ivo Kika Theo Dora Rui Suri Gael Mina Otto Vivi Nico Lia Xande Bela Joca Rosa'.split(' ');
 const nomeLivre=()=>{const u=new Set(S.u.map(u=>u.nome)),l=NOMES.filter(n=>!u.has(n));return l.length?l[Math.random()*l.length|0]:NOMES[Math.random()*NOMES.length|0]+' '+(2+(Math.random()*8|0))};
 const rec=n=>n.t==='fruta'?'comida':n.t; // o que cada coisa do mapa rende
 const LUG=8;
@@ -16,7 +16,7 @@ const DIZ={
  ferida:['Coitadinho do chão.','Vamos plantar aqui?'],
  frio:['Brrr!','Que friiio!','Meus dedinhos!','Cadê o fogo?'],
  fogo:['Que quentinho!','Conta uma história?','Lembra do nosso planeta?','Mais uma música!']};
-const PAPO=[['Viu aquela estrela?','Vi! Parecia de giz.'],['Desta vez, vamos cuidar.','Prometido!'],['Quem será que desenhou a Lua?','Alguém com um giz enorme!'],['Você ronca, sabia?','Eu não ronco!'],['Quer ser meu amigo?','Já sou!']];
+const PAPO=[['Será que o Beto passou por aqui?','Aposto que sim!'],['Viu aquela estrela?','Vi! Parecia de giz.'],['Desta vez, vamos cuidar.','Prometido!'],['Quem será que desenhou a Lua?','Alguém com um giz enorme!'],['Você ronca, sabia?','Eu não ronco!'],['Quer ser meu amigo?','Já sou!']];
 let falas=[],calado=new Map(),tPapo=4;
 const fala=(u,s,d=2.8)=>{falas=falas.filter(f=>f.u!==u);falas.push({u,s:tx(s),l:d,m:d});if(falas.length>3)falas.shift();calado.set(u.id,S.t+14)};
 const naTela=u=>Math.abs(u.x-cam.x)<W/2/cam.z-30&&Math.abs(u.y-cam.y)<H/2/cam.z-90,um=a=>a[Math.random()*a.length|0];

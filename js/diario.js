@@ -2,13 +2,13 @@
 
 // momentos: a Nina comenta o que aconteceu, uma vez só, e nunca diz o que fazer
 const MOMENTOS={
- pag:[{t:'Que letrinha tremida... Quem escreveu isso também sentiu frio aqui.',img:'pagina'}],
- presa:[{t:'Olha! Tem uma página do caderno trancada naquela jaulinha, com dois seguranças na porta.',img:'jaula'},{t:'Pode ter alguma coisa escrita ali que nos ajude...',img:'pagina',cara:'ninaT'}],
- presag:[{t:'Tem uma página presa dentro daquele gelo! Pode ter alguma coisa ali que nos ajude...',img:'pagina',cara:'ninaT'}],
- jaula:[{t:'A frase para bem no meio. Tomara que essa pessoa esteja bem...',img:'pagina',cara:'ninaT'}],
+ pag:[{t:'Que letrinha tremida! O Beto também passou frio aqui.',img:'pagina'}],
+ presa:[{t:'Olha! Tem uma página do Beto trancada naquela jaulinha, com dois seguranças na porta.',img:'jaula'},{t:'O Beto pode ter escrito alguma coisa ali que nos ajude...',img:'pagina',cara:'ninaT'}],
+ presag:[{t:'Tem uma página do Beto presa dentro daquele gelo! Pode ter alguma coisa ali que nos ajude...',img:'pagina',cara:'ninaT'}],
+ jaula:[{t:'A frase para bem no meio. Tomara que o Beto esteja bem...',img:'pagina',cara:'ninaT'}],
  nave:[{t:'Ficou linda! Vou sentir falta desta Lua cinza, que já nem é tão cinza assim.',img:'nave3'}],
- gelo1:[{t:'É a mesma letra do caderno da Lua! Quem escreveu passou por aqui antes de nós.',img:'pn0'}],
- beto:[{t:'Krrr... turma? Consertei uma nave velha e estou seguindo o mesmo caderno!',img:'n4',cara:'beto',nome:'Beto'},{t:'Beto! A gente está no Gelo Azul. Espera por nós no Vale dos Cristais!',img:'fogueira'}]};
+ gelo1:[{t:'É a letra do Beto! Ele também caiu aqui, antes de nós.',img:'pn0'}],
+ beto:[{t:'Krrr... turma? Cheguei ao Vale dos Cristais e achei mais uma pista de quem desenhou os mundos!',img:'n4',cara:'beto',nome:'Beto'},{t:'Beto! A gente está no Gelo Azul, seguindo as suas páginas. Espera por nós!',img:'fogueira'}]};
 const momento=k=>{S.gd??={};if(S.gd['m_'+k]||(S.cap===1&&!longa()))return;S.gd['m_'+k]=1;(S.mom??=[]).push(k);S.tm=S.t+1.2};
 function passaMomento(){if(longa()||neve2())for(const p of S.p)if(p.t==='pagina'&&(p.jaula||p.gelo)&&visto(p.x,p.y))momento(p.jaula?'presa':'presag');if(!S.mom?.length||S.t<(S.tm||0)||dlg||hq||!$('pop').hidden||S.voo||guiando()||S.fin||S.chu>0||ondas().length)return;const k=S.mom.shift(),T=MOMENTOS[k];if(!T)return;if(k==='presa'||k==='presag'){const p=S.p.find(k==='presa'?p=>p.jaula:p=>p.t==='pagina'&&p.gelo&&visto(p.x,p.y));if(!p)return;p.dica=p.sig=1;sel=[];sheet=0;foco(p)}if(k==='beto')sopra(.8,.05,2400,1700,'bandpass',0,2);dialogo(T)}
 
@@ -48,5 +48,5 @@ function artesDiario(){const laje=p=>{p.shape([[6,14],[60,4],[140,8],[222,4],[23
  [p=>{laje(p);fg(p,120,116,1.5);for(const[x,y]of[[40,128],[70,140],[170,140],[202,128]]){boi(p,x,y,1.1,2);p.line(L(x+6,y-18,x+16,y-26),'#d9a873',4)}for(const x of[28,54,190,214]){gz(p,[[x-9,60],[x,34],[x+9,60],[x-9,60]]);gz(p,L(x,60,x,68))}},
   p=>{laje(p);fg(p,120,120,.7);for(const[x,y]of[[34,60],[62,48],[180,50],[210,62],[40,120],[200,122]]){gz(p,L(x-8,y,x+8,y));gz(p,[[x-6,y],[x-5,y-9],[x+5,y-9],[x+6,y]])}boi(p,84,136,1,-1);boi(p,160,136,1,-1)},
   p=>{laje(p);for(let i=0;i<5;i++)boi(p,112+i*24,78-i*7,.95-i*.09,1);gz(p,[[90,100],[140,84],[190,64],[224,44]],2);p.line([[26,128],[25,106],[47,105],[48,128],[26,128]],'#ffb3c7',3.4);p.dot(32,115,2,'#fffaf0');p.dot(41,115,2,'#fffaf0');p.line([[32,123],[36,120],[41,123]],'#fffaf0',2);p.line(L(78,140,84,134),'#cfd6e6',2)}].forEach((f,i)=>IM['ro'+i]=spr(240,165,0,0,1,p=>f(p)).f[0].toDataURL());
- SP.rocha=spr(84,80,42,68,1,p=>{p.shape([[-32,2],[-34,-26],[-22,-50],[2,-58],[24,-46],[34,-20],[30,4],[0,8]],'#8d99ad',2.8);p.line([[-14,-8],[-12,-20],[0,-36],[12,-20],[14,-8]],'#ffb03a',2.8);p.line(L(-20,-4,20,-4),'#fffaf0',2.4);p.line([[-24,-34],[-18,-42]],'#c3ccdb',2.4)});IM.rocha=recorte(SP.rocha.f[0]);IM.beto=recorte(SP.cientista.f[0]);
+ SP.rocha=spr(84,80,42,68,1,p=>{p.shape([[-32,2],[-34,-26],[-22,-50],[2,-58],[24,-46],[34,-20],[30,4],[0,8]],'#8d99ad',2.8);p.line([[-14,-8],[-12,-20],[0,-36],[12,-20],[14,-8]],'#ffb03a',2.8);p.line(L(-20,-4,20,-4),'#fffaf0',2.4);p.line([[-24,-34],[-18,-42]],'#c3ccdb',2.4)});IM.rocha=recorte(SP.rocha.f[0]);SP.beto=spr(84,92,42,80,1,p=>{p.c.scale(1.2,1.2);artePara(p)});IM.beto=recorte(SP.beto.f[0]);
  IM.nuvem=recorte(spr(70,50,35,30,1,p=>{p.shape([[-28,8],[-30,-4],[-18,-14],[-4,-20],[12,-16],[26,-8],[28,6],[0,12]],'#dff2fc',2.4);p.dot(-7,-4,2);p.dot(7,-4,2);p.line([[-4,5],[0,2],[4,5]],INK,1.8)}).f[0])}

@@ -1,7 +1,7 @@
 /* ---------- objetivo de cada lugar e aulas do capítulo 1 ---------- */
 // Todo planeta tem um objetivo só, claro, dividido em passos. Ele fica no botão abaixo do minimapa.
 const OBJ={
- 1:{onde:'Objetivo na Lua',nome:'Blindar uma nave contra o frio',porque:'O céu é tão frio que congela qualquer nave no caminho. As páginas do caderno ensinam a blindar a nossa, para a gente poder sair daqui.',img:'q3',
+ 1:{onde:'Objetivo na Lua',nome:'Blindar uma nave contra o frio',porque:'O céu é tão frio que congela qualquer nave no caminho. As páginas que o Beto deixou ensinam a blindar a nossa.',img:'q3',
   l:()=>[['Achar 2 páginas com o batedor',Math.min(2,livresPg()),2],['Libertar a página da jaulinha',S.solta?1:0,1],['Montar o casco forrado',+(etapa()>0),1],['Montar o motor que aquece',+(etapa()>1),1],['Fazer as asas e o cachecol',+(etapa()>2),1],['Decolar com a tripulação',S.voou?1:0,1]]},
  0:{onde:'Objetivo da Colônia livre',nome:'Derrubar a Base das Borrachas',porque:'Ela cresce sozinha e manda soldados. Fique forte antes que ela fique!',img:'fab1',
   l:()=>[['Construir um Quartel',Math.min(1,have('quartel')),1],['Juntar 8 guerreiros',Math.min(8,exer().length),8],['Derrubar a base delas',S.won?1:0,1]]}};

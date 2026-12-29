@@ -67,7 +67,7 @@ h1,h2,b{font-family:"Gochi Hand","Patrick Hand",cursive;font-weight:400}
 .seg button{min-height:44px;background:#f1e6cc}.seg button.on{background:#a9dcf5}
 #pop{background:#182258b8}#pop .box{margin:auto}
 .go small{display:block;font:17px/1 "Patrick Hand",cursive}.dupla{display:grid;grid-template-columns:1fr 1fr;gap:9px}.dupla .go{margin:0;width:100%}#title .alt{background:#ffe08a}
-.folha{background:#fffdf6;padding:8px;flex:none;width:100%}.cards .folha{width:236px}.folha img{width:100%;display:block}.folha p{font-size:18px;line-height:1.25;margin:6px 4px 2px}.apagado{opacity:.25}.vazia{display:grid;place-items:center;font-size:60px;opacity:.5;min-height:150px}
+.folha{background:#fffdf6;padding:8px;flex:none;width:100%}.cards .folha{width:236px}.folha img{width:100%;display:block}.folha p{font-size:18px;line-height:1.25;margin:6px 4px 2px}.apagado{opacity:.25}.assina{display:block;text-align:right;font:26px/1 'Gochi Hand',cursive;color:#3b6fd9;transform:rotate(-4deg);margin:0 10px 6px}.vazia{display:grid;place-items:center;font-size:60px;opacity:.5;min-height:150px}
 .tit{font-size:21px}.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.album div{display:grid;justify-items:center;font-size:15px;line-height:1.05;text-align:center;align-content:end;gap:2px}.album img{width:48px;height:48px;object-fit:contain}.album .nao img{filter:brightness(0);opacity:.25}
 .card.mk{background:#ffe08a}.q{align-content:center}
 .how{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:16px;line-height:1.2}

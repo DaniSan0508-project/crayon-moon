@@ -6,22 +6,22 @@ const fogos=()=>S.b.filter(b=>b.done&&CALOR[b.t]),quente=(x,y)=>fogos().some(b=>
 const RITMO_LUA={1:[1,1,2,.6],2:[1,2,2,.9],3:[2,4,3,1.1],4:[3,5,4,1.2]};
 
 // objetivos: a lista fica no botão abaixo do minimapa, e a ordem é livre
-const METAS=()=>[['Acender 5 fogueiras pela Lua',Math.min(5,S.mxF||0),5],['Achar as 2 páginas soltas',Math.min(2,livresPg()),2],['Juntar 15 amigos na colônia',Math.min(15,S.mxP||0),15],['Trazer de volta 8% da cor',Math.min(8,Math.floor(S.mxC||0)),8],['Aguentar 3 chuvas de meteoros',Math.min(3,S.chuvas||0),3],['Libertar a página da jaulinha',S.solta?1:0,1],['Montar a nave blindada: 3 partes',etapa(),3],['Decolar com a tripulação',S.voou?1:0,1]];
+const METAS=()=>[['Acender 5 fogueiras pela Lua',Math.min(5,S.mxF||0),5],['Achar 2 páginas do Beto',Math.min(2,livresPg()),2],['Juntar 15 amigos na colônia',Math.min(15,S.mxP||0),15],['Trazer de volta 8% da cor',Math.min(8,Math.floor(S.mxC||0)),8],['Aguentar 2 chuvas de meteoros',Math.min(2,S.chuvas||0),2],['Libertar a página da jaulinha',S.solta?1:0,1],['Montar a nave blindada: 3 partes',etapa(),3],['Decolar com a tripulação',S.voou?1:0,1]];
 const falta1=()=>METAS().slice(0,-1).filter(q=>q[1]<q[2]);
 function podePartir(){if(!longa())return true;const f=falta1();if(!f.length)return true;sfx('no');aviso(tx('Antes de partir, falta: {0}',tx(f[0][0]).toLowerCase()),'nave3',()=>objetivo(),1);return false}
 // cartão no alto: mostra um objetivo de cada vez, sem dizer onde tocar
 const MISSOES=(()=>{const m=CAPS[1].m,q=id=>m.find(x=>x[6]===id);return[q('ferro'),q('batedor'),q('jardim'),q('casinha'),
  ['Acenda uma fogueira',()=>have('fogueira'),1,0,{comida:20},1,'fogueira'],
  ['Construa uma Base de Mineração',()=>have('mina'),1,0,{comida:30},2,'mina'],
- ['Ache uma página do caderno',()=>livresPg(),1,0,{comida:30},2,'pag1'],
- ['Ache a segunda página',()=>livresPg(),2,0,{comida:30,ferro:30},2,'pag2'],
+ ['Ache uma página que o Beto deixou',()=>livresPg(),1,0,{comida:30},2,'pag1'],
+ ['Ache a segunda página do Beto',()=>livresPg(),2,0,{comida:30,ferro:30},2,'pag2'],
  ['Construa um Quartel',()=>have('quartel'),1,0,{comida:40,cristal:10},3,'quartel'],
  ['Forme 3 guerreiros',()=>exer().length,3,0,{comida:40},3,'guerreiros'],
  ['Traga de volta 8% da cor da Lua',()=>S.mxC||0,8,0,{comida:40,ferro:20},3,'cor'],
  ['Junte 15 amigos na colônia',()=>S.mxP||0,15,0,{cristal:20},3,'amigos'],
  ['Vença os seguranças e abra a jaulinha',()=>S.solta?1:0,1,0,{cristal:40,comida:30},3,'jaula'],
  ['Leve o calor mais longe: acenda 5 fogueiras',()=>S.mxF||0,5,0,{comida:30,ferro:30},4,'fogos'],
- ['Aguente 3 chuvas de meteoros',()=>S.chuvas||0,3,0,{cristal:20},4,'chuvas3'],
+ ['Aguente 2 chuvas de meteoros',()=>S.chuvas||0,2,0,{cristal:20},4,'chuvas3'],
  ['Construa a nave: o casco forrado',()=>etapa(),1,0,{cristal:20},4,'casco'],
  ['Monte o motor que aquece as paredes',()=>etapa(),2,0,{comida:40},4,'motor'],
  ['Faça as asas e o cachecol da nave',()=>etapa(),3,0,{comida:20},4,'asas'],
@@ -47,10 +47,10 @@ function aventura(dt){S.met??=[];caem(dt);if(tick%6)return;const Q=fogos(),aula=
  chove(.2);ronda(.2)}
 
 /* chuva de meteoros: a sombra cresce no chão, dá tempo de tirar a turma, e o que cai vira minério */
-const RM=64;
-function chove(dt){if(S.voo||S.voou)return;S.prox??=130;
+const RM=64,CHUVAS=2; // só duas em toda a Lua, bem separadas
+function chove(dt){if(S.voo||S.voou||(S.chuvas>=CHUVAS&&!(S.chu>0)))return;S.prox??=180;
  if(S.chu>0){S.chu-=dt;if((S.pinga=(S.pinga||0)-dt)<=0){S.pinga=rnd(.9,1.7)/(1+(S.fase||1)*.12);const alvo1=Math.random()<.6&&S.u.length?um(S.u):null;for(let k=0;k<20;k++){const a=rnd(0,TAU),r=alvo1?rnd(10,150):rnd(120,700),x=(alvo1?alvo1.x:0)+Math.cos(a)*r,y=(alvo1?alvo1.y:0)+Math.sin(a)*r;if(Math.hypot(x,y)<R-60&&visto(x,y)&&Math.hypot(x,y)>95){S.met.push({x,y,t:Math.random()<(S.n.some(n=>n.t==='cristal'&&visto(n.x,n.y))?.6:.15)?'ferro':'cristal',l:3.8,m:3.8,d:1});break}}}
-  if(S.chu<=0){S.chuvas=(S.chuvas||0)+1;S.prox=rnd(200,270);sfx('done');aviso('A chuva passou! Cada meteoro deixou minério.','ferro')}return}
+  if(S.chu<=0){S.chuvas=(S.chuvas||0)+1;S.prox=rnd(280,340);sfx('done');aviso('A chuva passou! Cada meteoro deixou minério.','ferro')}return}
  if((S.prox-=dt)<=0&&!ondas().length){S.chu=15;S.pinga=1.5;sfx('sirene');aviso('Chuva de meteoros! Tire a turma de cima das sombras.','cristal',null,1)}}
 function caem(dt){if(!S.met.length)return;for(const m of S.met.slice()){if((m.l-=dt)>0)continue;S.met.splice(S.met.indexOf(m),1);po(m.x,m.y,'#ff8a24',16);if(naTela(m))shake=Math.max(shake,.3);sfx('boom');
   if(m.d){for(const u of S.u.slice()){const d=dist(u,m);if(d<RM&&!U[u.t].fly){const g=24*(1-d/110);u.hit=.2;fala(u,'Ai!',1.6);if(u.hp-g>0)u.hp-=g;else dano(u,g)}}for(const e of S.e.slice())if(dist(e,m)<RM)dano(e,30);for(const b of S.b.slice())if(!B[b.t].foe&&dist(b,m)<RM*.6+B[b.t].r){b.hit=.12;const g=Math.min(40,B[b.t].hp*.4);if(b.hp-g>0)b.hp-=g;else dano(b,g)}}

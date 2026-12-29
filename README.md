@@ -77,3 +77,5 @@ O capítulo 1 usa um planeta maior (`LONGE`, em `js/estado.js`), e o Gelo Azul, 
 
 - `js/quadrinhos.js`: a abertura e o motor dos filmes. `js/filmes.js`: os filmes entre os planetas, com bonecos articulados, roteiro (`ROTEIRO`), planos (`PLANO`) e vozinhas feitas por código (`VOZES`).
 - `js/diario.js`: o fio da história. Falas da Nina nos grandes momentos, pedras desenhadas, rádio do Beto, caderno por mundo, cartão da promessa, nuvem gelada e a visita do urso.
+
+Fio da história: o Beto é um aventureiro que explorou os mundos antes da turma, para descobrir quem os desenhou. As páginas do caderno são dele, e ele deixa algumas em cada mundo. A turma segue esse rastro e fala com ele pelo rádio.

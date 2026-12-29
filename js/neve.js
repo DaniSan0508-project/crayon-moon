@@ -86,10 +86,10 @@ function encomenda(s,t='roupa'){if(s.q.filter(q=>q===t).length>=semR(t).length){
 function costura(b,dt){if(!b.q.length)return;b.qt+=dt/6;if(b.qt<1)return;b.qt=0;const t=b.q.shift(),L=semR(t),u=perto(b,L.filter(u=>t==='casaco'?U[u.t].rate?.lenha:U[u.t].war),()=>1)||perto(b,L,()=>1);if(!u)return paga(ROUPAS[t],1);u.roupa=t==='casaco'?2:1;if(t==='casaco')S.cas=(S.cas||0)+1;u.fr=0;po(u.x,u.y-30,'#ffe45c',10);sfx('done');fala(u,um(t==='casaco'?['Agora eu subo até montanha!','Virei um ursinho!']:['Que quentinho!','Olha o meu gorro!']),2.8);dk=''}
 
 /* páginas e blindagem */
-const TX_PN=['Dia 15. Uma tempestade me derrubou aqui. O gelo congela até motor quente, mas não gruda na lã! Forrei a nave por fora, igual a um casaco.','Dia 18. As Borrachas não descem aqui: o frio deixa elas duras e quebradiças. Esquentei pedras nas três fogueiras e guardei no casco.','Dia 21. Decolei cedo demais e caí de novo. O segredo é aguentar a maior nevasca. Depois, sigo para o Vale dos Cristais!'],
+const TX_PN=['Dia 15. Uma tempestade me derrubou aqui. O gelo congela até motor quente, mas não gruda na lã! Forrei a nave por fora, igual a um casaco.','Dia 18. As Borrachas não descem aqui: o frio deixa elas duras e quebradiças. Esquentei pedras nas três fogueiras e guardei no casco.','Dia 21. Decolei cedo demais e caí de novo. O segredo é aguentar a maior nevasca. Depois, sigo a pista até o Vale dos Cristais!'],
  AP_N=['Casaco de lã: cobre a nave por fora.','Pedras quentes: precisamos das três fogueiras acesas.','Paciência: só dá para decolar depois da grande nevasca.'];
-const folhaN=i=>`<div class="folha paper"><img src="${IM['pn'+i]}" alt=""><p>${tx(TX_PN[i])}</p></div>`;
-function paginaN(n){PR.pn=Math.max(PR.pn||0,n);guardaPR();momento('gelo1');sfx('done');dk='';pop1(`<h2>${tx('Página do gelo: {0} de 3',n)}</h2>${folhaN(n-1)}<p class="prox"><b>${tx('O que aprendemos')}</b>${tx(AP_N[n-1])}</p><button class="go paper" data-m="ok">${tx('Guardar no caderno')}</button>`)}
+const folhaN=i=>`<div class="folha paper"><img src="${IM['pn'+i]}" alt=""><p>${tx(TX_PN[i])}</p><i class="assina">Beto</i></div>`;
+function paginaN(n){PR.pn=Math.max(PR.pn||0,n);guardaPR();momento('gelo1');sfx('done');dk='';pop1(`<h2>${tx('Página do Beto no gelo: {0} de 3',n)}</h2>${folhaN(n-1)}<p class="prox"><b>${tx('O que aprendemos')}</b>${tx(AP_N[n-1])}</p><button class="go paper" data-m="ok">${tx('Guardar no caderno')}</button>`)}
 const temBo=()=>S.u.some(u=>u.t==='borrachinha'),estadoN=()=>[S.pn,S.blind?1:0,temBo(),S.fg,S.venceu?1:0,!!S.fin,vestidos(),casacos(),S.res.pele].join();
 function painelNave(){if(S.venceu&&!S.adot)return`<p class="nota" style="margin:0 2px 8px;font-size:17px">${tx('Tem alguém preso no gelo aqui perto. Não dá para ir embora assim!')}</p>`;if(S.venceu)return`<button class="big red paper" style="width:100%;margin-bottom:8px" data-a="tripula">${im('nave3')}${tx('Escolher tripulação')}</button>`;if(S.blind)return`<p class="nota" style="margin:0 2px 8px;font-size:17px">${tx('A nave está blindada! Falta o tempo abrir para decolar.')}</p><button class="big red paper" style="width:100%;margin-bottom:8px" data-a="abriga">${im('capsula')}${tx('Abrigar quem não tem casaco')}</button>`;
  const L=[[tx('Páginas do gelo: {0} de 3',S.pn),S.pn>2],[tx('Fogueiras gigantes: {0} de 3',S.fg),S.fg>2],[tx('Casacos de pele: {0} de 3',Math.min(3,casacos())),casacos()>2]],ok=L.every(q=>q[1]);return ok?`<button class="train paper" style="width:100%;margin-bottom:8px" data-a="blinda">${im('la','p')}<span><b style="font-size:21px">${tx('Blindar a nave')}</b>${custo(CUSTO_B)}</span></button>`:`<p class="nota" style="margin:0 2px 8px;font-size:17px"><b>${tx('Para blindar a nave:')}</b> ${L.map(q=>(q[1]?'✓ ':'')+q[0]).join(' · ')}</p>`}
@@ -139,7 +139,7 @@ function neve(dt){for(const w of S.w)passoW(w,dt);nuvem(dt);escorrega(dt);if(tic
 
 /* objetivos */
 const OBJ_N={onde:'Objetivo no Gelo Azul',nome:'Blindar a nave e decolar de novo',porque:'Uma tempestade de gelo derrubou a nave. Explorando este mundo, a gente descobre como sair daqui.',img:'q4',ic:'nave3'};
-const METAS_N=()=>[['Acender 3 fogueiras gigantes',S.fg,3],['Vestir 4 amigos contra o frio',Math.min(4,vestidos()),4],['Fazer 3 casacos de pele',Math.min(3,S.cas||0),3],['Achar as 3 páginas do gelo',S.pn||0,3],['Blindar a nave',S.blind?1:0,1],['Aguentar a grande nevasca',S.venceu?1:0,1],...(S.venceu?[['Salvar quem está preso no gelo',S.adot?1:0,1]]:[]),['Decolar com a tripulação',S.voou?1:0,1]];
+const METAS_N=()=>[['Acender 3 fogueiras gigantes',S.fg,3],['Vestir 4 amigos contra o frio',Math.min(4,vestidos()),4],['Fazer 3 casacos de pele',Math.min(3,S.cas||0),3],['Achar as 3 páginas do Beto',S.pn||0,3],['Blindar a nave',S.blind?1:0,1],['Aguentar a grande nevasca',S.venceu?1:0,1],...(S.venceu?[['Salvar quem está preso no gelo',S.adot?1:0,1]]:[]),['Decolar com a tripulação',S.voou?1:0,1]];
 // dizem o que fazer, nunca onde: descobrir é a graça
 const MISSOES_N=[
  ['Junte 30 de lenha das árvores congeladas',()=>S.tot.lenha,30,'lenha',{comida:20},1,'lenha'],
@@ -149,7 +149,7 @@ const MISSOES_N=[
  ['Vista 3 amigos contra o frio',()=>vestidos(),3,'atelie',{comida:30},2,'roupa'],
  ['Acenda a segunda fogueira gigante',()=>S.fg>1?100:pctF(1),100,'g1',{comida:40,ferro:30},2,'g1'],
  ['Faça 3 casacos de pele',()=>S.cas||0,3,'atelie',{comida:30},3,'casaco'],
- ['Ache as 3 páginas do gelo',()=>S.pn||0,3,'pag',{lenha:30},3,'paginas'],
+ ['Ache as 3 páginas do Beto',()=>S.pn||0,3,'pag',{lenha:30},3,'paginas'],
  ['Acenda a última fogueira gigante',()=>S.fg>2?100:pctF(2),100,'g2',{comida:30},3,'g2'],
  ['Blinde a nave contra o gelo',()=>S.blind?1:0,1,'nave',{lenha:40},3,'blinda'],
  ['Aguente a grande nevasca',()=>S.venceu?1:0,1,'nave',{comida:30},3,'nevasca'],
