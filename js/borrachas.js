@@ -37,7 +37,7 @@ function pensa(dt){const I=S.ia,b=baseF();if(!I||!b)return;
  // produção: um por vez, mais rápida com tocas
  if(I.fila){if((I.fila.r-=dt*(1+n('ninho')*.6))<=0){nasceF(I.fila.t);I.fila=null}}
  else{const mw=S.cap?ritmo()[2]:1+I.nv*2,poupa=quer||I.nv<max;let t=null;if(W.length<mw)t='sugadora';else if(X.length<metaF()+(poupa?0:2))t=I.prox??=tipoSoldado();if(t&&I.riq>=PRECO[t]){I.riq-=PRECO[t];I.fila={t,r:t==='tanque'?14:8};if(t!=='sugadora')I.prox=null}}
- if(S.cap===2){} // no Gelo Azul, o ataque é na última fogueira
+ if(S.cap>1){} // no Gelo Azul, o ataque é na última fogueira; no Vale, veja invadeV
  else if(S.cap){ // capítulo 1: uma invasão só, pequena, enquanto a nave é montada
   if(!S.raid&&!S.voo&&etapa()>=2&&(I.rt+=dt)>10){S.raid=1;for(const t of['borracha','borracha','borracha',...(I.nv>1?['robozinho','serra']:[])])nasceE(t,b);anuncia()}}
  else if(S.next<=0&&X.length>=metaF())ataca()}

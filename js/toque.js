@@ -42,6 +42,7 @@ function toque0(w){
  // boneco na frente de um prédio só ganha o toque se o dedo cair bem nele; atrás do prédio, nunca
  const u=u0&&b&&!B[b.t].foe&&((u0.y<b.y&&!B[b.t].flat)||Math.hypot(u0.x-w.x,u0.y-24-w.y)>13*m)&&!apontado(u0,w)?null:u0;
  const us=sel.filter(x=>x.k==='u');
+ if(S.cl&&!e){const q=near(S.p.filter(p=>APAGA[p.t]&&visto(p.x,p.y)),46,26);if(q&&!(u&&!us.length&&Math.hypot(u.x-w.x,u.y-24-w.y)<16)){chamaBor(q);sel=[];return dock()}if(us.length&&fechado(w.x,w.y)){const c=S.cl.find(c=>!c.ab&&Math.hypot(w.x-c.x,w.y-c.y)<c.r),p=portaDe(c);sfx('no');return aviso('Fechado por cristais! Só a Borrachinha apaga. Toque aqui para ela ir.','portao',()=>{foco(p);chamaBor(p)},1)}}
  const wo=S.w&&!noM&&near(S.w,34,16);
  if(us.length){
   if(S.u.some(x=>x.gel)){const cg=near(S.u.filter(x=>x.gel),30,20);if(cg&&!us.includes(cg)){if(mandaSalva(us,cg)){sel=[];dock()}return}}

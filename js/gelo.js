@@ -11,9 +11,9 @@ const REGRAS={2:{
   lancador:{cost:{comida:35,gelo:10},d:'Atira bolas de neve de longe e acerta vários. Forte contra tanques.'}}}};
 REGRAS[3]={U:{...REGRAS[2].U,escudeiro:{d:'Aguenta muita pancada e luta de perto.'},guarda:{d:'Atira rápido com raio laser.'},lancador:{cost:{comida:35,ferro:15},d:'Atira bolas de neve de longe.'}},B:{...REGRAS[2].B}};REGRAS[3].B.enfermaria={cost:{lenha:40,ferro:20},un:['fg',1]};REGRAS[3].U.medica={cost:{comida:35,lenha:10},d:'Corre até quem está machucado e cura. De casaco de pele, sobe a montanha com a turma.'};REGRAS[3].B.estufa={cost:{lenha:40,ferro:10},un:['ferro',30],d:REGRAS[2].B.estufa.d};
 const BASE_R={B:{},U:{}};for(const[k,G]of[['B',B],['U',U]])for(const t in G){const o=G[t];BASE_R[k][t]={n:o.n,d:o.d,cost:o.cost,un:o.un,makes:o.makes}}
-function aplica(cap){if(cap===2&&S.neve)cap=3;for(const[k,G]of[['B',B],['U',U]])for(const t in G){const r={...BASE_R[k][t],...REGRAS[cap]?.[k]?.[t]};Object.assign(G[t],r,{n0:r.n,d0:r.d,n:tx(r.n),d:tx(r.d)})}
+function aplica(cap){if(cap===3)cap='v';if(cap===2&&S.neve)cap=3;for(const t in T){const q=T[t];q.c0??=q.cost;q.cost=cap==='v'?Object.fromEntries(Object.entries(q.c0).reduce((m,[k,v])=>{const c=k==='gelo'||k==='helio'?'cristal':k,i=m.findIndex(z=>z[0]===c);i<0?m.push([c,v]):m[i][1]+=v;return m},[])):q.c0}for(const[k,G]of[['B',B],['U',U]])for(const t in G){const r={...BASE_R[k][t],...REGRAS[cap]?.[k]?.[t]};Object.assign(G[t],r,{n0:r.n,d0:r.d,n:tx(r.n),d:tx(r.d)})}
  if(cap>1&&S.fg)B.capsula.makes=['explorador','batedor','foguista'];
- if(!SP.capsula0)return;const g2=cap>1;SP.capsula=g2?SP.nave3:SP.capsula0;IM.capsula=g2?IM.nave3:IM.capsula0;SP.batedor=g2?SP.treno:SP.batedor0;IM.batedor=g2?IM.treno:IM.batedor0;dk=''}
+ if(!SP.capsula0)return;const g2=cap>1,g3=g2||cap==='v';SP.capsula=g3?SP.nave3:SP.capsula0;IM.capsula=g3?IM.nave3:IM.capsula0;SP.batedor=g2?SP.treno:SP.batedor0;IM.batedor=g2?IM.treno:IM.batedor0;dk=''}
 const noGelo=()=>S.cap===2,gigs=()=>S.g3.map(i=>by[i]).filter(Boolean),acesas=()=>gigs().filter(b=>b.aceso).length;
 const presa=b=>S.e.some(e=>e.gd===b.id),falta3=b=>Math.max(0,b.pr-b.le);
 // quem recebe o quê: fogueira gigante apagada só quer lenha; acesa, vira depósito de tudo
@@ -96,7 +96,7 @@ function solta2(p){p.gelo=0;po(p.x,p.y-20,'#bfeaff',16);sfx('racha');
 /* coisas marcadas para daqui a pouco, que também sobrevivem ao salvar */
 let agenda=[];const depois=(t,fn,nome,v)=>{agenda.push({t:S.t+t,fn,s:S,nome});if(nome)S.ag={n:nome,t:S.t+t,v}};
 const TAREFA={final:v=>atacaFogo(v),fimhq:()=>{sel=[];sheet=0;abreHQ(()=>mapa(1),3)}};
-function retoma(){agenda=[];if(S.cap===2&&S.ag){const q=S.ag;agenda.push({t:q.t,fn:()=>TAREFA[q.n](q.v),s:S,nome:q.n})}if(S.cap===2&&S.abre)depois(1.5,falaGelo)}
+function retoma(){agenda=[];if(S.cap===2&&S.ag){const q=S.ag;agenda.push({t:q.t,fn:()=>TAREFA[q.n](q.v),s:S,nome:q.n})}if(S.cap===2&&S.abre)depois(1.5,falaGelo);if(S.cap===3&&S.abre)depois(1.5,falaVale)}
 // roda cinco vezes por segundo
 function gelo(dt){if(dlg||hq)return;for(const a of agenda.slice())if(a.s!==S)agenda.splice(agenda.indexOf(a),1);else if(S.t>=a.t){agenda.splice(agenda.indexOf(a),1);if(a.nome)S.ag=null;a.fn();return}
  for(const h of S.bur)h.l-=dt;S.bur=S.bur.filter(h=>h.l>0);racha();
@@ -132,7 +132,7 @@ CAPS[2]={n:'O fogo dorme',pg:0,res:['comida','lenha','gelo','ferro'],b:['fogueir
  ['Proteja a chama até a última Borracha ir embora',()=>S.venceu?1:0,1,'g2',{},3,'defesa']]};
 OBJ[2]={onde:'Objetivo no Gelo Azul',nome:'Acender 3 fogueiras gigantes',porque:'O fogo deste planeta dormiu e tudo congelou. Com as três fogueiras acesas, o gelo derrete e a vida volta.',img:'q4',ic:'gigante',
  l:()=>{const G=gigs().map(b=>b.aceso?1:0);return[['Fogueira do vale',G[0],1],['Fogueira da ilha, no lago',G[1],1],['Fogueira da montanha',G[2],1],['Proteger a última chama',S.venceu?1:0,1]]}};
-function miraMis(h){if(neve2()){const o=miraN(h);if(o!==undefined)return o}if(h==='pegada')return S.p.filter(p=>p.t==='pegada').sort((a,b)=>a.i-b.i)[0]||S.lago;if(/^g\d/.test(h))return gigs()[+h[1]];if(h==='quartel')return S.b.find(b=>b.t==='quartel')||S.b[0];return perto(S.b[0],S.n,n=>n.t===h&&visto(n.x,n.y))}
+function miraMis(h){if(vale())return miraV(h);if(neve2()){const o=miraN(h);if(o!==undefined)return o}if(h==='pegada')return S.p.filter(p=>p.t==='pegada').sort((a,b)=>a.i-b.i)[0]||S.lago;if(/^g\d/.test(h))return gigs()[+h[1]];if(h==='quartel')return S.b.find(b=>b.t==='quartel')||S.b[0];return perto(S.b[0],S.n,n=>n.t===h&&visto(n.x,n.y))}
 const faixaT=(a,b)=>{$('toasts').innerHTML='';document.querySelectorAll('.faixa').forEach(e=>e.remove());const d=document.createElement('div');d.className='faixa';d.innerHTML=`<small>${a}</small>${b}`;$('hud').append(d);setTimeout(()=>d.remove(),3600)};
 const falaGelo=()=>dialogo([{t:'Que susto! A blindagem da Lua aguentou o frio, mas não uma tempestade de gelo. O motor congelou!',img:'nave3',cara:'ninaT'},{t:'Para decolar daqui, a gente precisa de uma blindagem mais forte. O Beto deve ter deixado páginas por aqui!',img:'pagina'},{t:'E está muito frio! Vamos começar juntando lenha para acender a fogueira gigante do vale.',img:'gigfria'}],()=>{S.abre=0;bandeira()});
 const abreGelo=()=>{S.abre=1;abreHQ(p=>{const vai=()=>{faixaT(tx('Capítulo {0}',2),tx('Gelo Azul'));depois(3.2,()=>falaGelo())};pousa(vai)},2)};

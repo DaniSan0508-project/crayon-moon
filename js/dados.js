@@ -1,6 +1,6 @@
 // a demo é este mesmo jogo, com a marca data-demo na página: só a Lua, menu simples e um aviso no final (veja demo.sh)
 const DEMO=document.documentElement.hasAttribute('data-demo');
-const $=i=>document.getElementById(i),TAU=Math.PI*2,INK='#1d2350',CELL=40,N=112,H0=-2240; // a grade cabe no maior planeta
+const $=i=>document.getElementById(i),TAU=Math.PI*2,INK='#1d2350',CELL=40,N=128,H0=-2560; // a grade cabe no maior planeta
 let R=1250; // raio do planeta de agora (veja tamanho, em estado.js)
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a);
 
@@ -34,6 +34,7 @@ const B={
  enfermaria:{n:'Enfermaria',hp:280,r:38,makes:'medica',cost:{ferro:60,gelo:50},t:15,un:['gelo',100],d:'Forma médicas e cura quem fica perto.'},
  oficina:{n:'Oficina',hp:360,r:40,makes:'construtor',cost:{ferro:80,gelo:20},t:15,un:['ferro',150],d:'Forma construtores.'},
  torre:{n:'Torre Laser',hp:320,r:24,dmg:15,range:215,cd:.9,cost:{ferro:60,cristal:30},t:14,un:['cristal',60],d:'Atira sozinha em quem chegar perto.'},
+ farol:{n:'Torre de Luz',hp:260,r:22,cost:{ferro:40,cristal:15},t:12,un:['ferro',40],d:'Dentro da roda de luz, os cristais não crescem. Também acorda as luzes do vale.'},
  laboratorio:{n:'Laboratório',hp:300,r:40,makes:'cientista',lab:1,cost:{ferro:100,cristal:40},t:18,un:['cristal',90],d:'Forma cientistas e pesquisa melhorias.'},
  hangar:{n:'Hangar',hp:460,r:46,makes:'piloto',cost:{ferro:150,cristal:80,helio:30},t:24,un:['helio',40],d:'Forma pilotos de disco voador.'},
  nave:{n:'Nave',hp:500,r:46,t:20,cost:{ferro:80},un:['pg',3],d:'Montada em três etapas, seguindo o caderno. Leva a colônia para outros planetas.'},

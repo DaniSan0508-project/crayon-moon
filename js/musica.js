@@ -47,6 +47,8 @@ const TRILHAS={
  voo:{b:126,c:4,n:1,h:['g2 d3 b3','a2 e3 c#4','b2 f#3 d4','a2 e3 c#4','g2 d3 b3','a2 e3 c#4','d3 a3 f#4','d3 a3 f#4'],v:[mel('caixinha',.05,'d5 g5 b5/2 | c#6/3 a5 | f#5 a5 d6/2 | c#6/2 a5/2 | b5 d6 g6/2 | e6/3 c#6 | d6/4 | f#6/2 d6/2'),mel('flauta',.024,'b4/4 | c#5/4 | d5/4 | e5/4 | d5/4 | e5/4 | f#5/4 | a5/4'),arp('marimba',.026,[0,1,2,1,0,1,2,1],.5,2),bx(.045,[0,1,2,3]),bate('tambor',.09,'x...x...'),bate('caixa',.022,'..x...x.'),man(.014)]},
  // Gelo Azul: começa quase vazio e ganha um instrumento a cada fogueira acesa
  gelo:{b:70,c:4,n:2,h:['d3 a3 c#4','b2 f#3 a3','g2 d3 b3','a2 e3 c#4','d3 a3 f#4','b2 f#3 d4','g2 d3 b3','a2 e3 c#4'],v:[mel('sino',.032,'f#5/2 e5 c#5 | d5/3 - | b5/2 a5 g5 | e5/4 | a5/2 f#5 e5 | d5/2 f#5/2 | b4/2 d5/2 | e5/3 -',{l:[0,1]}),man(.018),arp('marimba',.022,[0,1,2,1],1,2,{se:()=>(S.fg||0)>0}),mel('flauta',.018,'f#5/4 | d5/4 | d5/4 | c#5/4 | d5/4 | f#5/4 | g5/4 | e5/4',{se:()=>(S.fg||0)>1}),bx(.034,[0,2],{se:()=>(S.fg||0)>1}),bate('chocalho',.01,'x..xx.x.',{se:()=>(S.fg||0)>2})]},
+ // Vale dos Cristais: sininhos que brilham, e um instrumento novo a cada luz acordada
+ vale:{b:80,c:4,n:2,h:['e3 b3 g#4','c#3 g#3 e4','a2 e3 c#4','b2 f#3 d#4','e3 b3 g#4','g#2 d#3 b3','a2 e3 c#4','b2 f#3 d#4'],v:[mel('sino',.03,'b5 g#5 e5/2 | c#6/3 - | a5 c#6 e6/2 | d#6/2 b5/2 | g#5 b5 e6/2 | d#6/3 b5 | c#6 a5 e5/2 | f#5/3 -',{l:[0,1]}),man(.016),arp('caixinha',.018,[0,1,2,1],1,2),arp('marimba',.022,[0,2,1,2],1,2,{se:()=>(S.fg||0)>0}),mel('flauta',.018,'e5/4 | g#5/4 | a5/4 | f#5/4 | b5/4 | b5/4 | a5/4 | f#5/4',{se:()=>(S.fg||0)>1}),bx(.034,[0,2],{se:()=>(S.fg||0)>1}),bate('chocalho',.01,'x..xx.x.',{se:()=>(S.fg||0)>2})]},
  // invasão: aperta o passo, mas sem assustar
  invasao:{b:104,c:4,n:2,h:['a2 e3 c4','a2 e3 c4','f2 c3 ab3','e2 b2 g#3'],v:[arp('pinga',.04,[0,-1,1,0,-1,1,2,-1],.5,2),mel('flauta',.02,'a4/3 c5 | e5/3 - | f5/3 c5 | b4/4',{l:[1]}),bate('tambor',.13,'x..xx...'),bate('caixa',.02,'....x..x'),bx(.05,[0,1.5,2]),man(.014)]},
  // abertura: uma peça para cada cena
@@ -65,8 +67,8 @@ const TRILHAS={
  fim2:{b:84,c:3,n:1,h:['d3 a3 f#4','c#3 a3 e4','g2 d4 b3','d3 a3 f#4','g2 d4 b3','d3 a3 f#4','a2 e3 c#4','d3 a3 f#4'],v:[mel('caixinha',.05,'f#5 a5 d6 | c#6/2 a5 | b5 d6 b5 | a5/3 | g5 b5 a5 | f#5/2 a5 | e5 c#5 e5 | d5/3'),mel('flauta',.024,'d5/3 | e5/3 | d5/3 | f#5/3 | d5/3 | d5/3 | c#5/3 | a4/3'),arp('marimba',.024,[0,1,2],1,2),bx(.036,[0]),man(.018)]}};
 const MUS_CENA=['a1','a2','a3','a4','a5','a6','a7'],MUS_FILME={2:['b1','b1','a6','a6','a6','b2','b2','b4'],3:['fim2','voo','fim2','fim2'],4:['a5','a5','voo','voo','voo']};
 // o que toca em cada momento, em rodízio: um tema e depois a música calma, para não cansar
-const RODA={1:['lua','passos'],2:['explorar','lua'],3:['coragem','lua'],4:['nave','lua'],gelo:['gelo','geloCalmo'],livre:['lua','explorar','passos','nave']};
-const roda=()=>S.cap===2?'gelo':!S.cap||S.voou?'livre':clamp(S.fase||1,1,4);
+const RODA={1:['lua','passos'],2:['explorar','lua'],3:['coragem','lua'],4:['nave','lua'],gelo:['gelo','geloCalmo'],vale:['vale','geloCalmo'],livre:['lua','explorar','passos','nave']};
+const roda=()=>S.cap===2?'gelo':S.cap===3?'vale':!S.cap||S.voou?'livre':clamp(S.fase||1,1,4);
 
 /* partitura de uma volta: lista de [tempo, instrumento, frequência, duração, volume] */
 function partitura(T,n){const L=[],c=T.c,H=T.h.map(acorde);for(const z of T.v){if(z.l&&!z.l.includes(n)||z.se&&!z.se())continue;

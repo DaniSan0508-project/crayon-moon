@@ -10,7 +10,7 @@ const newN=(t,x,y,a)=>add('n',{k:'n',t,x,y,a,m:a});
 const jazidas=(ang,r0,r1,tipos)=>tipos.forEach((t,i)=>{for(let k=0;k<80;k++){const a=ang+(i-(tipos.length-1)/2)*.55+rnd(-.15,.15),r=rnd(r0,r1),x=Math.cos(a)*r,y=Math.sin(a)*r;if(livre(x,y,44,36)){newN(t,x,y,Math.round(rnd(560,700))).rico=1;break}}});
 function novo(dif,cap=0){
  S={v:1,id:1,t:0,dif,res:{comida:40,ferro:0,gelo:0,cristal:0,helio:0,lenha:0},tot:{comida:0,ferro:0,gelo:0,cristal:0,helio:0,lenha:0},u:[],b:[],n:[],e:[],tech:{},mis:0,made:0,wave:0,next:[420,300,230][dif],seen:{},sp:1,meteor:75,won:0,over:0,kills:0,cap,p:[],pg:0,desc:0,emb:[],voo:null,voou:0,f:[],marco:0,cor:0,mv:6,guia:0,fase:1,longa:cap===1?1:0,grande:cap===2?1:0,neve:cap===2?2:0};S.res.la=S.tot.la=S.res.pele=S.tot.pele=0;tamanho(raioP());precos();
- by={};ex=new Uint8Array(N*N);sel=[];place=null;sheet=0;agenda=[];aplica(cap);if(cap===2)return mundoGelo();
+ by={};ex=new Uint8Array(N*N);sel=[];place=null;sheet=0;agenda=[];aplica(cap);if(cap===2)return mundoGelo();if(cap===3)return mundoVale();
  newB('capsula',0,0);const f=newB('plantacao',-108,62);
  const a=newU('explorador',-70,40),ni=newU('explorador',46,58);newU('explorador',4,72);if(cap){ni.nome='Nina';S.nina=ni.id;ni.hold=1e9;a.nome='Otto'}colher(a,f);
  const spot=(t,r0,r1,n,amt,a0)=>{for(let i=0;i<n;i++)for(let k=0;k<60;k++){const an=a0!==undefined&&i===0?a0:rnd(0,TAU),r=rnd(r0,r1),x=Math.cos(an)*r,y=Math.sin(an)*r;if(livre(x,y,26,30)){newN(t,x,y,Math.round(amt*rnd(.8,1.2)));break}}};
@@ -34,10 +34,10 @@ const mapaDe=s=>{if(s.length===N*N)return Uint8Array.from(s,Number);const a=new 
 const pacote=()=>({S,ex:Array.from(ex).join(''),cam:cheg?{x:0,y:cheg.y,z:cheg.z}:glb?{...(glb.ir||glb.de)}:cam});
 const salvar=()=>{if(on&&!S.over)try{localStorage.setItem(chave(),JSON.stringify(pacote()))}catch(e){}};
 const chave=(c=S.cap)=>DEMO?'crayonmoon-demo'+c:c?'crayonmoon-cap'+c:'luadegiz',ler=c=>{try{return JSON.parse(localStorage.getItem(chave(c)))}catch(e){return null}};
-const livre=(x,y,r,g)=>Math.hypot(x,y)<R-70&&!(S.lago&&Math.hypot(x-S.lago.x,y-S.lago.y)<S.lago.r+r*.4+8&&Math.hypot(x-S.lago.x,y-S.lago.y)>S.lago.ri-r-6)&&S.b.every(b=>Math.hypot(b.x-x,b.y-y)>B[b.t].r+r+g)&&S.n.every(n=>Math.hypot(n.x-x,n.y-y)>24+r+g*.5)&&S.p.every(p=>Math.hypot(p.x-x,p.y-y)>24+r+g*.5)&&!(S.mt&&S.mt.some(m=>Math.hypot(m.x-x,m.y-y)<m.r+r+6));
+const livre=(x,y,r,g)=>Math.hypot(x,y)<R-70&&!(S.cl&&S.cl.some(c=>{const d=Math.hypot(x-c.x,y-c.y);return Math.abs(d-c.r)<r+g*.4+16||(d<c.r&&!c.ab)}))&&!(S.lago&&Math.hypot(x-S.lago.x,y-S.lago.y)<S.lago.r+r*.4+8&&Math.hypot(x-S.lago.x,y-S.lago.y)>S.lago.ri-r-6)&&S.b.every(b=>Math.hypot(b.x-x,b.y-y)>B[b.t].r+r+g)&&S.n.every(n=>Math.hypot(n.x-x,n.y-y)>24+r+g*.5)&&S.p.every(p=>Math.hypot(p.x-x,p.y-y)>24+r+g*.5)&&!(S.mt&&S.mt.some(m=>Math.hypot(m.x-x,m.y-y)<m.r+r+6));
 // achados: coisas escondidas no mapa, com ou sem robôs dormindo em volta
 function poi(t,r0,r1,guardas=0,a0){for(let k=0;k<90;k++){const a=a0===undefined?rnd(0,TAU):a0+rnd(-.3,.3),r=rnd(r0,r1),x=Math.cos(a)*r,y=Math.sin(a)*r;if(!livre(x,y,34,40))continue;const o=add('p',{k:'p',t,x,y});(Array.isArray(guardas)?guardas:Array(guardas).fill('robozinho')).forEach((e,i,A)=>{const b=i/A.length*TAU+.6,q=nasceE(e,{x,y});q.x=q.hx=x+Math.cos(b)*62;q.y=q.hy=y+Math.sin(b)*48;q.zz=1});return o}}
-const visto=(x,y)=>ex[((y-H0)/CELL|0)*N+((x-H0)/CELL|0)];
+const visto=(x,y)=>ex[((y-H0)/CELL|0)*N+((x-H0)/CELL|0)]&&!(S.cl&&fechado(x,y));
 function revela(x,y,r){const c=Math.ceil(r/CELL),cx=(x-H0)/CELL|0,cy=(y-H0)/CELL|0;for(let j=-c;j<=c;j++)for(let i=-c;i<=c;i++){const a=cx+i,b=cy+j;if(a<0||b<0||a>=N||b>=N||Math.hypot(i,j)*CELL>r)continue;if(!ex[b*N+a]){ex[b*N+a]=1;fogDirty=1}}}
 const ver=()=>{for(const u of S.u)revela(u.x,u.y,U[u.t].see||(U[u.t].fly?240:150));for(const b of S.b)if(!B[b.t].foe)b.t==='gigante'?b.aceso&&revela(b.x,b.y,470):revela(b.x,b.y,290)};
 const cap=()=>Math.min(70,S.b.reduce((s,b)=>s+(b.done?B[b.t].pop||0:0),0)),pop=()=>S.u.length+S.b.reduce((s,b)=>s+(b.t==='atelie'?0:b.q.length),0);
@@ -47,6 +47,6 @@ let naLua=celulas(R);
 // troca o tamanho do planeta: Colônia livre e partidas antigas 1250, Lua 1750, Gelo Azul 2100
 const MUNDOS={};
 function tamanho(r){if(r===R)return;const g=()=>({chao:{lua,deco,stars,jardim,ceuEscuro},naLua,mato});MUNDOS[R]??=g();R=r;if(MUNDOS[r])({chao:{lua,deco,stars,jardim,ceuEscuro},naLua,mato}=MUNDOS[r]);else{({lua,deco,stars,jardim,ceuEscuro}=fazChao(r));naLua=celulas(r);mato=fazMato(r)}MK=96/(r+80)}
-const LONGE=1750,VASTO=2100,raioP=()=>S.longa?LONGE:S.grande?VASTO:1250,longa=()=>S.cap===1&&!!S.longa,neve2=()=>S.cap===2&&!!S.neve;
+const LONGE=1750,VASTO=2100,raioP=()=>S.cap===3?2400:S.longa?LONGE:S.grande?VASTO:1250,longa=()=>S.cap===1&&!!S.longa,neve2=()=>S.cap===2&&!!S.neve;
 const ondas=()=>S.e.filter(e=>e.hx===undefined&&!e.tr),nave=()=>S.b.find(b=>b.t==='nave'),etapa=()=>{const b=nave();return b?b.et-(b.done?0:1):0},lista=()=>guiando()?(S.guia<passoI('planta')?[]:S.guia<passoI('casinha')?['jardim']:S.guia<passoI('fogueira')?['jardim','casinha']:['jardim','casinha','fogueira']):S.cap?(neve2()?PREDIOS_N:CAPS[S.cap].b).filter(t=>t!=='nave'||!nave()):ORDER,resv=()=>neve2()?['comida','lenha','ferro','la',...(S.urso||S.res.pele?['pele']:[])]:S.cap?CAPS[S.cap].res:Object.keys(RES0).filter(r=>r!=='lenha'&&r!=='la'&&r!=='pele'),missoes=()=>neve2()?MISSOES_N:longa()?MISSOES:S.cap?CAPS[S.cap].m:M;
 const tenho=t=>B[t].un[0]==='pg'?S.pg:B[t].un[0]==='fg'?S.fg:S.tot[B[t].un[0]],abre=t=>tenho(t)>=B[t].un[1];
