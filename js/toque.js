@@ -1,8 +1,12 @@
 /* ---------- toque ---------- */
-const P=new Map();let st=null,hold=0;const mundo=(x,y)=>({x:(x-W/2)/cam.z+cam.x,y:(y-H/2)/cam.z+cam.y});
+const P=new Map(),rato9={x:0,y:0,on:0,ult:0}; // onde o mouse está: o desenho da construção anda grudado nele
+addEventListener('pointermove',e=>{rato9.ult=e.pointerType==='mouse'?1:0;if(rato9.ult){rato9.x=e.clientX;rato9.y=e.clientY;rato9.on=e.target===cv?1:0}},{capture:true,passive:true});addEventListener('pointerdown',e=>{rato9.ult=e.pointerType==='mouse'?1:0},{capture:true,passive:true});
+function segueRato(){if(!place?.rato||!rato9.on||st?.mv)return;const w=mundo(rato9.x,rato9.y);place.x=w.x;place.y=w.y;const ok=cabe(place.t,w.x,w.y);if(ok!==place.ok){place.ok=ok;dock()}}
+function constroi(){if(!place)return;if(!place.ok||!pode(B[place.t].cost)){sfx('no');return}paga(B[place.t].cost);const n=newB(place.t,place.x,place.y,0);chamaGente(n);sel=[];place=null;sfx('ok')}
+let st=null,hold=0;const mundo=(x,y)=>({x:(x-W/2)/cam.z+cam.x,y:(y-H/2)/cam.z+cam.y});
 const lim=()=>{const r=Math.hypot(cam.x,cam.y);if(r>R){cam.x*=R/r;cam.y*=R/r}};
 cv.addEventListener('pointerdown',e=>{if(cheg){cheg.t=Math.max(cheg.t,PP-.05);return}if(!on||glb)return;wake();try{cv.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});alvoCam=null;clearTimeout(hold);const rato=e.pointerType==='mouse';
- if(P.size===1){const w=mundo(e.clientX,e.clientY);st={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,mv:0,bt:rato?e.button:0,t:performance.now(),gh:place&&Math.hypot(w.x-place.x,w.y+25-place.y)<70?{x:place.x-w.x,y:place.y-w.y}:null};if(place);else if(rato&&e.button===2)lasso=[[e.clientX,e.clientY]];else if(!rato)hold=setTimeout(()=>{if(st&&!st.mv&&P.size===1){lasso=[[st.x,st.y]];sfx('tap');try{navigator.vibrate?.(25)}catch(x){}const w=mundo(st.x,st.y);txt(w.x,w.y-58/cam.z,tx('Desenhe o laço!'),'#e4452c')}},380)}
+ if(P.size===1){const w=mundo(e.clientX,e.clientY);st={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,mv:0,bt:rato?e.button:0,t:performance.now(),gh:place&&!place.rato&&Math.hypot(w.x-place.x,w.y+25-place.y)<70?{x:place.x-w.x,y:place.y-w.y}:null};if(place);else if(rato&&e.button===2)lasso=[[e.clientX,e.clientY]];else if(!rato)hold=setTimeout(()=>{if(st&&!st.mv&&P.size===1){lasso=[[st.x,st.y]];sfx('tap');try{navigator.vibrate?.(25)}catch(x){}const w=mundo(st.x,st.y);txt(w.x,w.y-58/cam.z,tx('Desenhe o laço!'),'#e4452c')}},380)}
  else if(P.size===2){lasso=null;const[a,b]=[...P.values()];st={pinch:Math.hypot(a.x-b.x,a.y-b.y)||1,z:cam.z,w:mundo((a.x+b.x)/2,(a.y+b.y)/2)}}});
 cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!st)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(st.pinch){if(P.size<2)return;const[a,b]=[...P.values()];cam.z=clamp(st.z*Math.hypot(a.x-b.x,a.y-b.y)/st.pinch,.38,zMax());cam.x=st.w.x-((a.x+b.x)/2-W/2)/cam.z;cam.y=st.w.y-((a.y+b.y)/2-H/2)/cam.z;return lim()}
@@ -16,6 +20,7 @@ const teclas=new Set();
 function andaTeclas(dt){if(!on||paused||glb||!teclas.size)return;const v=dt*640/cam.z,t=k=>teclas.has(k)?1:0;cam.x+=(t('d')+t('arrowright')-t('a')-t('arrowleft'))*v;cam.y+=(t('s')+t('arrowdown')-t('w')-t('arrowup'))*v;alvoCam=null;lim()}
 const solta=e=>{if(!P.delete(e.pointerId))return;clearTimeout(hold);const s=st;if(!P.size)st=null;else if(s?.pinch){st=null;return}if(!s||s.pinch)return;
  if(lasso){const l=lasso;lasso=null;if(s.mv&&l.length>3){const pt=S.u.filter(u=>{const x=(u.x-cam.x)*cam.z+W/2,y=(u.y-20-cam.y)*cam.z+H/2;let c=0;for(let i=0,j=l.length-1;i<l.length;j=i++)if((l[i][1]>y)!==(l[j][1]>y)&&x<(l[j][0]-l[i][0])*(y-l[i][1])/(l[j][1]-l[i][1])+l[i][0])c=!c;return c});sel=pt;sheet=0;if(pt.length>1)S.lacou=1;sfx(pt.length?'ok':'no');dock();return}}
+ if(s.bt===2&&place&&!s.mv){place=null;sfx('tap');return dock()}
  if(s.bt&&!(s.bt===2&&sel.some(u=>u.k==='u')))return;
  if(!s.mv&&e.type==='pointerup')toque(mundo(e.clientX,e.clientY))};
 cv.addEventListener('pointerup',solta);cv.addEventListener('pointercancel',solta);
@@ -29,7 +34,7 @@ addEventListener('keydown',e=>{if(!on||hq||cheg)return;const k=e.key.toLowerCase
 const apontado=(u,w)=>{if(S.cap!==1)return 0;const a=passoVale()?.mira?.();return a?.w&&Math.hypot(a.x-w.x,a.y-w.y)<28&&Math.hypot(u.x-a.x,u.y-24-a.y)<34};
 const toque=w=>noAlto(()=>toque0(w));
 function toque0(w){
- if(place){place.x=w.x;place.y=w.y;place.ok=cabe(place.t,w.x,w.y);sfx('tap');return dock()}
+ if(place){place.x=w.x;place.y=w.y;place.ok=cabe(place.t,w.x,w.y);if(place.rato)constroi();else sfx('tap');return dock()}
  if(!sel.length&&carinho(w))return;
  sheet=0;const m=clamp(1/cam.z,.8,1.8),near=(A,r,oy)=>{let b=null,q=r*m;for(const o of A){const d=Math.hypot(o.x-w.x,(o.y-oy-w.y)*.85);if(d<q){q=d;b=o}}return b};
  const e=near(S.e,34,18),u0=near(S.u,26,24),tM=S.mt?terra(w):null,noM=!!tM&&alt(tM.x,tM.y)>0,n=visto(w.x,w.y)&&!noM?near(S.n,34,10):null;let b=null; // o dedo na encosta fala com a montanha, não com o que está atrás dela
