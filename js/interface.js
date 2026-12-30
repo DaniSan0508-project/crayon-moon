@@ -60,7 +60,7 @@ function dock(){const s=sel[0];let k,h;
  if(k!==dk){dk=k;$('dock').dataset.k=k;$('dock').innerHTML=h;vesteCards($('dock'))}
  const T1=(i,v)=>{const e=$(i);if(e&&e.textContent!==v)e.textContent=v},W1=(i,v)=>{const e=$(i);if(e)e.style.width=clamp(v*100,0,100)+'%'};
  T1('pn',tx('Parados {0}',parados().length));T1('an',tx('Defesa {0}',exer().length));
- if(place){T1('pl',tx(!place.ok?'Aqui não cabe. Tente outro lugar.':place.rato?'Clique no lugar para construir. O botão direito cancela.':'Arraste o desenho ou toque no lugar.'));$('okb')?.classList.toggle('off',!place.ok)}
+ if(place){T1('pl',tx(!place.ok?longeT(place.t,place.x,place.y)?'Longe demais da nave. Fique dentro da roda.':'Aqui não cabe. Tente outro lugar.':place.rato?'Clique no lugar para construir. O botão direito cancela.':'Arraste o desenho ou toque no lugar.'));$('okb')?.classList.toggle('off',!place.ok)}
  if(s){W1('hp',vidaDe(s));if(s.ev)W1('evB',s.ev);if(S.prT>0)W1('prB',S.prT);if(s.k==='u')W1('en',s.en/100);if(s.t==='plantacao'&&s.k==='b')W1('solo',(s.a??TERRA)/(s.m||TERRA));if(s.k==='u')T1('fz',sel.length===1?`${U[s.t].n}, ${tx(s.gel?'congelado':s.nasc&&s.st==='idle'?'esperando um comando':s.st==='abast'&&!s.hv?'indo buscar lenha':FAZ[s.st])}. ${U[s.t].d}`:tx('Toque no mapa para mandar o grupo.'));if(s.t==='gigante'&&(!s.aceso||turno())){W1('gb',s.le/s.pr);T1('gl',turno()?tx('Amigos de casaco cuidando do fogo: {0}',cuidando(s).length):presa(s)?tx('Tem Borrachas em volta. Mande soldados primeiro!'):tx('Lenha: {0} de {1}. Guardada na nave: {2}.',Math.floor(s.le),s.pr,Math.floor(S.res.lenha)))}if(s.k==='b'){T1('ql',s.q.length?tx('Fila {0}',s.q.length):tx('Fila vazia'));W1('qp',s.qt);if(s.rq){W1('rp',s.rt);T1('rs',S.u.some(u=>u.st==='lab')?'':tx('(precisa de um cientista)'))}}}
  document.querySelectorAll('#dock [data-c]').forEach(e=>{const[a,b]=e.dataset.c.split(',');e.classList.toggle('no',S.res[a]<+b)});
  document.querySelectorAll('#dock [data-un]').forEach(e=>{const t=e.dataset.un;e.textContent=`${Math.floor(tenho(t))}/${B[t].un[1]}`});
@@ -80,7 +80,7 @@ function hud(){const f=v=>v>=10000?(v/1000|0)+'k':Math.floor(v),k=resv().map(r=>
 function pega(t){if(!pode(B[t].cost)){sfx('no');aviso(tx('Faltam recursos para {0}',B[t].n),t,null,1);return}
  if(rato9.ult){const w=mundo(rato9.x,rato9.y);place={t,x:w.x,y:w.y,rato:1};place.ok=cabe(t,w.x,w.y);sheet=0;return sfx('tap')}
  const longe=S.cap&&baseF()&&dist(baseF(),cam)<600,c=longe?{x:S.b[0].x,y:S.b[0].y+120}:{x:cam.x,y:cam.y+20};if(longe)foco(c);place={t,x:c.x,y:c.y};for(let i=0;i<260;i++){const a=i*.6,r=i*2.2,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;if(cabe(t,x,y)&&(t!=='jardim'||i>200||vidaEm(x,y)<30)){place.x=x;place.y=y;break}}place.ok=cabe(t,place.x,place.y);sheet=0;sfx('tap')}
-const cabe=(t,x,y)=>Math.hypot(x,y)<R-70&&!(S.cap&&baseF()&&dist(baseF(),{x,y})<350)&&visto(x,y)&&livre(x,y,B[t].r,20);
+const cabe=(t,x,y)=>!longeT(t,x,y)&&Math.hypot(x,y)<R-70&&!(S.cap&&baseF()&&dist(baseF(),{x,y})<350)&&visto(x,y)&&livre(x,y,B[t].r,20);
 function chamaGente(b){let w=trab();if(!w.length){const c=S.u.filter(u=>!u.gel&&U[u.t].build).sort((a,c)=>(a.st==='idle'&&(!a.fica||a.nasc)?0:400)+dist(a,b)-(c.st==='idle'&&(!c.fica||c.nasc)?0:400)-dist(c,b));w=c.slice(0,1)}w.forEach(u=>setU(u,'build',b.id));if(!w.length)aviso('Precisa de um explorador ou construtor',b.t,null,1)}
 $('dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,s=sel[0];
  if(b.dataset.b)return pega(b.dataset.b);if(b.dataset.v){if(mandaVestir(sel,b.dataset.v))sel=[];return dock()}

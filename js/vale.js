@@ -1,9 +1,9 @@
 /* ---------- capítulo 3: Vale dos Cristais. Quase tudo está preso em cristal, e só a Borrachinha apaga. Numa caverna, a turma aprende engenharia ---------- */
 // S.vv: versão do vale · S.so: cristalões que não dão passagem · S.rio: rios de luz · S.cav: a caverna · S.fora: o vale guardado enquanto a turma está lá dentro
-const vale=()=>S.cap===3,GASTO=13,ESFREGA=2.3,RCAV=1150,bor=()=>S.u.find(u=>u.t==='borrachinha');
+const vale=()=>S.cap===3,GASTO=13,ESFREGA=2.3,RCAV=1150,LTORRE=520,longeT=(t,x,y)=>S.vv&&t==='torre'&&Math.hypot(x,y)>LTORRE,bor=()=>S.u.find(u=>u.t==='borrachinha');
 const apagavel=p=>p.t==='capa'||p.t==='tampa'||(p.t==='caverna'&&!p.ab);
 REGRAS.v={B:{capsula:{n:'Nave',makes:['explorador','batedor'],d:'A nave pousada é a nossa casa aqui. Se ela cair, acabou.'},
-  enfermaria:{cost:{ferro:60,cristal:30},un:['cristal',60]},oficina:{cost:{ferro:90,cristal:30},un:['eng',1],d:'Aqui se montam as peças do propulsor. Também forma construtores.'},quartel:{cost:{ferro:80,cristal:20},un:['cristal',30]},torre:{cost:{ferro:45,cristal:12},un:['ferro',60],d:'Atira sozinha em quem chegar perto. Neste vale, vale ter várias!'}},
+  enfermaria:{cost:{ferro:60,cristal:30},un:['cristal',60]},oficina:{cost:{ferro:90,cristal:30},un:['eng',1],d:'Aqui se montam as peças do propulsor. Também forma construtores.'},quartel:{cost:{ferro:80,cristal:20},un:['cristal',30]},torre:{cost:{ferro:45,cristal:12},un:['ferro',60],d:'Atira sozinha em quem chegar perto. Só funciona perto da nave, que dá energia para ela.'}},
  U:{medica:{cost:{comida:35,cristal:8}}}};
 RITMO[3]={0:[2,2,3,1],1:[2,3,4,1.1],2:[3,4,4,1.2],3:[3,5,5,1.3]};
 
@@ -107,12 +107,12 @@ function painelV(){if(S.fora)return`<button class="big red paper" style="width:1
  return`<button class="train paper" style="width:100%;margin-bottom:8px" data-a="propulsor">${im('propulsor','p')}<span><b style="font-size:20px">${tx('Propulsor {0} de 3: {1}',S.prop+1,tx(PROP[S.prop].n))}</b>${custo(PROP[S.prop].cost)}</span></button>`}
 function montaProp(){const q=PROP[S.prop];if(!pode(q.cost)){sfx('no');return aviso(tx('Faltam recursos para {0}',tx(q.n)),'propulsor',null,1)}paga(q.cost);S.prT=.001;sfx('ok');dk=''}
 function passaProp(dt){if(!(S.prT>0))return;S.prT+=dt/13;const b=S.b[0];if(Math.random()<dt*4){sfx('pick');po(b.x+rnd(-34,34),b.y-rnd(0,30),'#ffd23c',3)}if(S.prT<1)return;S.prT=0;S.prop++;dk='';sfx('done');for(let i=0;i<5;i++)po(b.x+rnd(-36,36),b.y-i*14,ARCO[i],9);aviso(tx('Peça pronta: {0}',tx(PROP[S.prop-1].n)),'propulsor',()=>foco(b));
- if(S.prop===2)depois(3,()=>dialogo([{t:'As Borrachas sentiram o cheiro do hélio! Preparem os guerreiros.',img:'borracha',cara:'ninaT'}],()=>{invadeV(8);S.prI=Math.max(S.prI,120)}));
- if(S.prop===3)depois(2,()=>dialogo([{t:'O propulsor está pronto! Mas elas querem levar tudo embora...',img:'propulsor'},{t:'Vêm vindo por dois lados! Vamos proteger a nave e as minas.',img:'borracha',cara:'ninaT'}],()=>{S.raid=1;S.levas=3;S.tL=99}))}
+ if(S.prop===2)depois(3,()=>dialogo([{t:'As Borrachas sentiram o cheiro do hélio! Preparem os guerreiros.',img:'borracha',cara:'ninaT'}],()=>{invadeV(5);S.prI=Math.max(S.prI,120)}));
+ if(S.prop===3)depois(2,()=>dialogo([{t:'O propulsor está pronto! Mas elas querem levar tudo embora...',img:'propulsor'},{t:'Vêm vindo por dois lados! Vamos proteger a nave.',img:'borracha',cara:'ninaT'}],()=>{S.raid=1;S.levas=3;S.tL=99}))}
 function pintaProp(o){for(let i=1;i<=S.prop;i++)img(SP['prop'+i],0,o.x,o.y+8)}
 
 /* ataques: a nave e uma Base de Mineração ao mesmo tempo */
-function invadeV(n){const b=baseF(),F=S.b.filter(x=>/mina|oficina|quartel|plantacao/.test(x.t)&&x.done&&dist(x,S.b[0])>150),al=um(F.filter(x=>x.t==='mina'))||um(F)||S.b[0],manda=(o,k,gira)=>{const a=gira||!b?rnd(0,TAU):Math.atan2(b.y-o.y,b.x-o.x);for(let i=0;i<k;i++){let x=o.x,y=o.y;for(let j=0;j<20;j++){const q=a+(i-k/2)*.13+j*.3,r=540+i%3*40;x=o.x+Math.cos(q)*r;y=o.y+Math.sin(q)*r;if(Math.hypot(x,y)<R-60&&!bloq(x,y,20))break}const nA=S.nA||0,q9=S.raid===1?9:nA,t=!i&&q9>4&&(gira?q9%2===0:q9%2===1)?'robozao':q9>2&&i%4===2?'tanque':tipoSoldado(),e=nasceE(t,{x,y});e.x=x;e.y=y;e.alvo=o.id}},k=n>3?Math.floor(n/2):0;
+function invadeV(n){const b=baseF(),F=S.b.filter(x=>/mina|oficina|quartel|plantacao/.test(x.t)&&x.done&&dist(x,S.b[0])>150&&dist(x,S.b[0])<650),al=um(F.filter(x=>x.t==='mina'))||um(F)||S.b[0],manda=(o,k,gira)=>{const a=gira||!b?rnd(0,TAU):Math.atan2(b.y-o.y,b.x-o.x);for(let i=0;i<k;i++){let x=o.x,y=o.y;for(let j=0;j<20;j++){const q=a+(i-k/2)*.13+j*.3,r=540+i%3*40;x=o.x+Math.cos(q)*r;y=o.y+Math.sin(q)*r;if(Math.hypot(x,y)<R-60&&!bloq(x,y,20))break}const q9=S.nA||0,t=q9<3||i%2===0?'borracha':q9>5&&!gira&&i===3?'tanque':i%4===1?'robozinho':'serra',e=nasceE(t,{x,y});e.x=x;e.y=y;e.alvo=o.id}},k=n>4?Math.floor(n/2):0;
  manda(S.b[0],n-k,0);if(k)manda(al,k,.5);S.wave++;perigo();aviso(k?'As Borrachas vêm por dois lados!':'As Borrachas estão vindo para a nave!','borracha',()=>{const e=ondas()[0];e&&foco(e)},1)}
 function venceV(){S.raid=2;S.venceu=S.t;PR.cap=Math.max(PR.cap,3);guardaPR();sfx('done');[523,659,784,988,1175,1318].forEach((f,i)=>nota(f,.9,'sine',.04,.3+i*.16));faixaT(tx('Vale dos Cristais'),tx('A nave está pronta!'));salvar();depois(4,()=>dialogo([{t:'Conseguimos! Com este propulsor, a gente chega até o Lado Escuro.',img:'nave3'},{t:'O Beto levou a outra parte do caderno para lá. Vamos atrás dele!',img:'caderno'}],()=>{sel=[S.b[0]];foco(S.b[0]);dock()}))}
 
@@ -122,12 +122,12 @@ function valeT(dt){if(dlg||hq||!$('pop').hidden)return;for(const a of agenda.sli
  if(S.tent)passaTent();if(S.fora)return;passaProp(dt);
  if(S.vaiC){const c=S.p.find(p=>p.t==='caverna');if(u&&dist(u,c)<150&&S.vaiC.some(id=>by[id]&&dist(by[id],c)<170)&&S.vaiC.every(id=>!by[id]||by[id].st!=='move'||dist(by[id],c)<200))return convite()}
  for(const p of S.p)if(p.t==='capa'&&p.nt==='pagina')p.sig=S.u.some(q=>dist(q,p)<(q.t==='batedor'?430:300));
- if(S.raid===1){S.tL+=dt;if(S.levas>0&&(S.levas===3||S.tL>60||(S.tL>18&&!ondas().length))){S.levas--;S.tL=0;invadeV([12,11,10][S.levas])}else if(!S.levas&&S.tL>4&&!ondas().length)venceV();return}
+ if(S.raid===1){S.tL+=dt;if(S.levas>0&&(S.levas===3||S.tL>60||(S.tL>18&&!ondas().length))){S.levas--;S.tL=0;invadeV([8,7,6][S.levas])}else if(!S.levas&&S.tL>4&&!ondas().length)venceV();return}
  S.fg=Math.min(3,S.eng+(S.prop>0)+(S.prop>1));if(S.venceu||!baseF())return;if(ondas().length>9)return;S.prI-=dt;
  // na primeira vez, a Nina explica com calma; depois, só o alarme e a contagem
- if(!S.gd.def&&S.prI<150){S.gd.def=1;return dialogo([{t:'Ouviram esse barulho? Neste vale, as Borrachas atacam muitas vezes!',img:'borracha',cara:'ninaT'},{t:'Uma Torre Laser atira sozinha. Vamos espalhar algumas em volta da nave e das minas!',img:'torre'}])}
+ if(!S.gd.def&&S.prI<150){S.gd.def=1;return dialogo([{t:'Ouviram esse barulho? Neste vale, as Borrachas aparecem toda hora para incomodar!',img:'borracha',cara:'ninaT'},{t:'Uma Torre Laser atira sozinha. A nave dá energia para ela, então tem que ficar por perto.',img:'torre'}])}
  if(S.prI<25&&!S.avA){S.avA=1;sfx('alerta');aviso(have('torre')?'Ataque chegando! Preparem as torres e os guerreiros.':'Ataque chegando, e não temos nenhuma torre!','borracha',null,1)}
- if(S.prI<=0){S.prI=[165,120,95][S.dif];S.avA=0;S.nA=(S.nA||0)+1;invadeV(Math.min(18,Math.round(3+S.nA*1.6)+(S.dif>1?2:0)))}}
+ if(S.prI<=0){S.prI=[180,140,115][S.dif];S.avA=0;S.nA=(S.nA||0)+1;invadeV(Math.min(8,1+Math.ceil(S.nA*.9)))}}
 
 /* missões, objetivo, chegada e final */
 CAPS[3]={n:'Vale dos Cristais',pg:0,res:['comida','ferro','cristal','helio'],b:['fogueira','casinha','jardim','plantacao','mina','quartel','oficina','torre','enfermaria','laboratorio'],m:[
