@@ -2,7 +2,7 @@
 // O calor é a mesma malha que dá cor à Lua: fogueiras pintam em volta, e onde tem cor não tem frio.
 // Cada planeta pode trocar custos, textos e quem nasce onde. aplica() desfaz tudo antes de trocar.
 const REGRAS={2:{
- B:{capsula:{n:'Nave',makes:['explorador','batedor'],d:'A nave pousada é a nossa casa aqui. Se ela cair, acabou.'},
+ B:{capsula:{n:'Nave',makes:['explorador','batedor'],d:'A nave pousada é a nossa casa aqui. Se ela for destruída, a fase recomeça.'},
   fogueira:{cost:{lenha:15},un:['lenha',1],d:'Derrete o gelo em volta. Faça várias no caminho para ninguém congelar.'},
   casinha:{cost:{lenha:25},un:['lenha',1]},jardim:{cost:{comida:20},un:['fg',1]},plantacao:{cost:{lenha:20},un:['lenha',30]},
   mina:{cost:{lenha:30,ferro:20},un:['ferro',20]},estufa:{cost:{lenha:30,gelo:20},un:['gelo',30],d:'Forma fazendeiros, guarda comida e aquece bastante em volta.'},

@@ -19,7 +19,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 const teclas=new Set();
 function andaTeclas(dt){if(!on||paused||glb||!teclas.size)return;const v=dt*640/cam.z,t=k=>teclas.has(k)?1:0;cam.x+=(t('d')+t('arrowright')-t('a')-t('arrowleft'))*v;cam.y+=(t('s')+t('arrowdown')-t('w')-t('arrowup'))*v;alvoCam=null;lim()}
 const solta=e=>{if(!P.delete(e.pointerId))return;clearTimeout(hold);const s=st;if(!P.size)st=null;else if(s?.pinch){st=null;return}if(!s||s.pinch)return;
- if(lasso){const l=lasso;lasso=null;if(s.mv&&l.length>3){const pt=S.u.filter(u=>{const x=(u.x-cam.x)*cam.z+W/2,y=(u.y-20-cam.y)*cam.z+H/2;let c=0;for(let i=0,j=l.length-1;i<l.length;j=i++)if((l[i][1]>y)!==(l[j][1]>y)&&x<(l[j][0]-l[i][0])*(y-l[i][1])/(l[j][1]-l[i][1])+l[i][0])c=!c;return c});sel=pt;sheet=0;if(pt.length>1)S.lacou=1;sfx(pt.length?'ok':'no');dock();return}}
+ if(lasso){const l=lasso;lasso=null;if(s.mv&&l.length>3){const pt=S.u.filter(u=>{if(u.mtd)return false;const x=(u.x-cam.x)*cam.z+W/2,y=(u.y-20-cam.y)*cam.z+H/2;let c=0;for(let i=0,j=l.length-1;i<l.length;j=i++)if((l[i][1]>y)!==(l[j][1]>y)&&x<(l[j][0]-l[i][0])*(y-l[i][1])/(l[j][1]-l[i][1])+l[i][0])c=!c;return c});sel=pt;sheet=0;if(pt.length>1)S.lacou=1;sfx(pt.length?'ok':'no');dock();return}}
  if(s.bt===2&&place&&!s.mv){place=null;sfx('tap');return dock()}
  if(s.bt&&!(s.bt===2&&sel.some(u=>u.k==='u')))return;
  if(!s.mv&&e.type==='pointerup')toque(mundo(e.clientX,e.clientY))};

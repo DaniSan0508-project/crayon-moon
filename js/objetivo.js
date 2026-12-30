@@ -125,7 +125,7 @@ let brigas=[];
 /* quem cai morre de verdade. No lugar fica uma caveirinha de giz, que some sozinha */
 const TUMBA=18;let ultM=null;
 const tumbas=()=>S.cv=(S.cv||[]).filter(c=>S.t-c.t<TUMBA),apagaT=c=>Math.min(1,(TUMBA-(S.t-c.t))/5);
-function morre(o){po(o.x,o.y-20,U[o.t].cor,14);po(o.x,o.y-8,'#fffaf0',8);rem('u',o);tumbas().push({x:o.x,y:o.y,t:S.t});S.mortes=(S.mortes||0)+1;if(!on)return;sfx('morreu');$('toasts').querySelector(`[data-u="${o.id}"]`)?.remove();
+function morre(o){if(o.cad){S.cad=0;add('p',{k:'p',t:'caderno',x:o.x,y:o.y,v:1,v9:S.t+1.5});aviso(tx('{0} deixou o caderno do Beto cair!',o.nome),'caderno',()=>foco(o),1)}po(o.x,o.y-20,U[o.t].cor,14);po(o.x,o.y-8,'#fffaf0',8);rem('u',o);tumbas().push({x:o.x,y:o.y,t:S.t});S.mortes=(S.mortes||0)+1;if(!on)return;sfx('morreu');$('toasts').querySelector(`[data-u="${o.id}"]`)?.remove();
  const ja=ultM&&ultM.s===S&&S.t-ultM.t<5&&ultM.el.isConnected,n=ja?ultM.n+1:1;if(ja)ultM.el.remove();aviso(n>1?tx('Perdemos {0} bonecos. Toque para ver onde.',n):tx('{0} morreu. Toque para ver onde.',o.nome||U[o.t].n),'caveira',()=>foco({x:o.x,y:o.y}),1);ultM={s:S,t:S.t,n,el:$('toasts').firstChild}}
 // na primeira vez, e só depois da briga, a Nina explica
 function explicaMorte(){if(!S.cap||!S.mortes||S.avMorte||dlg||guiando()||ondas().length||vivas().length||!$('pop').hidden)return;S.avMorte=1;dialogo([{t:'Perdemos um amigo. Para ter outro no lugar, vamos precisar de comida e minério.',img:'caveira',cara:'ninaT'}])}
