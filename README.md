@@ -2,6 +2,10 @@
 
 [Português](#português)
 
+> © 2026 Oddoodle Studio. All rights reserved. This code is public for viewing only: no copying, reuse or AI training. See [LICENSE](LICENSE).
+>
+> © 2026 Oddoodle Studio. Todos os direitos reservados. Este código é público só para consulta: não pode ser copiado, reutilizado nem usado para treinar IA. Veja [LICENSE](LICENSE).
+
 A top-down strategy game for phones, drawn like a child's crayon picture. Start with one capsule and one farm on the Moon, gather ores, send scouts into the dark, find the pages of a lost notebook, and defend the colony from the machines.
 
 - **Chapter 1, The First Line:** a calm story chapter with one small raid near the end. Scouts, three kinds of warrior, sleeping robots and hidden pages. The three pages hold the plans for a ship, built in steps, that opens the planet map.
