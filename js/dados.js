@@ -1,6 +1,6 @@
 // a demo é este mesmo jogo, com a marca data-demo na página: só a Lua, menu simples e um aviso no final (veja demo.sh)
 const DEMO=document.documentElement.hasAttribute('data-demo');
-const $=i=>document.getElementById(i),TAU=Math.PI*2,INK='#1d2350',CELL=40,N=128,H0=-2560; // a grade cabe no maior planeta
+const $=i=>document.getElementById(i),TAU=Math.PI*2,INK='#1d2350',CELL=40,N=144,H0=-2880; // a grade cabe no maior planeta
 let R=1250; // raio do planeta de agora (veja tamanho, em estado.js)
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a);
 
@@ -39,6 +39,8 @@ const B={
  nave:{n:'Nave',hp:500,r:46,t:20,cost:{ferro:80},un:['pg',3],d:'Montada em três etapas, seguindo o caderno. Leva a colônia para outros planetas.'},
  atelie:{n:'Ateliê',hp:260,r:38,drop:['la','pele'],cost:{lenha:40,ferro:20},un:['la',10],t:12,d:'Costura roupas para o frio.'},
  gigante:{n:'Fogueira gigante',hp:460,r:52,t:1,drop:[],d:'Quando acende, derrete o gelo por toda a volta e também serve de depósito.'},
+ borrifador:{n:'Borrifador',hp:200,r:24,cost:{ferro:80,cristal:35},t:15,un:['sol',1],d:'Limpa o chão sozinho por uma área enorme. Só funciona em chão que já está limpo.'},
+ pararaio:{n:'Para-raios',hp:260,r:15,cost:{ferro:45,cristal:5},t:9,un:['sol',1],d:'Engole os raios que caem por perto e ainda rende um pouco de cristal.'},
  ninho:{n:'Toca das Borrachas',hp:260,r:34,foe:1,t:14,d:'Aqui nascem os soldados delas.'},
  canudo:{n:'Canudão',hp:180,r:30,foe:1,dep:1,t:12,d:'Suga as riquezas do chão.'},
  apontador:{n:'Torre Apontador',hp:240,r:24,foe:1,dmg:9,range:170,cd:1.3,t:14,d:'Atira lascas em quem chega perto.'},

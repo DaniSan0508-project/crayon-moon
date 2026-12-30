@@ -10,7 +10,7 @@ const newN=(t,x,y,a)=>add('n',{k:'n',t,x,y,a,m:a});
 const jazidas=(ang,r0,r1,tipos)=>tipos.forEach((t,i)=>{for(let k=0;k<80;k++){const a=ang+(i-(tipos.length-1)/2)*.55+rnd(-.15,.15),r=rnd(r0,r1),x=Math.cos(a)*r,y=Math.sin(a)*r;if(livre(x,y,44,36)){newN(t,x,y,Math.round(rnd(560,700))).rico=1;break}}});
 function novo(dif,cap=0){
  S={v:1,id:1,t:0,dif,res:{comida:40,ferro:0,gelo:0,cristal:0,helio:0,lenha:0},tot:{comida:0,ferro:0,gelo:0,cristal:0,helio:0,lenha:0},u:[],b:[],n:[],e:[],tech:{},mis:0,made:0,wave:0,next:[420,300,230][dif],seen:{},sp:1,meteor:75,won:0,over:0,kills:0,cap,p:[],pg:0,desc:0,emb:[],voo:null,voou:0,f:[],marco:0,cor:0,mv:6,guia:0,fase:1,longa:cap===1?1:0,grande:cap===2?1:0,neve:cap===2?2:0};S.res.la=S.tot.la=S.res.pele=S.tot.pele=0;S.via=PR.via?.[cap]||0;tamanho(raioP());precos();
- by={};ex=new Uint8Array(N*N);sel=[];place=null;sheet=0;agenda=[];aplica(cap);if(cap===2)return mundoGelo();if(cap===3)return mundoVale();
+ by={};ex=new Uint8Array(N*N);sel=[];place=null;sheet=0;agenda=[];aplica(cap);if(cap===2)return mundoGelo();if(cap===3)return mundoVale();if(cap===4)return mundoEscuro();
  newB('capsula',0,0);const f=newB('plantacao',-108,62);
  const a=newU('explorador',-70,40),ni=newU('explorador',46,58);newU('explorador',4,72);if(cap){ni.nome='Nina';S.nina=ni.id;ni.hold=1e9;a.nome='Otto'}colher(a,f);
  const spot=(t,r0,r1,n,amt,a0)=>{for(let i=0;i<n;i++)for(let k=0;k<60;k++){const an=a0!==undefined&&i===0?a0:rnd(0,TAU),r=rnd(r0,r1),x=Math.cos(an)*r,y=Math.sin(an)*r;if(livre(x,y,26,30)){newN(t,x,y,Math.round(amt*rnd(.8,1.2)));break}}};
@@ -47,6 +47,6 @@ let naLua=celulas(R);
 // troca o tamanho do planeta: Colônia livre e partidas antigas 1250, Lua 1750, Gelo Azul 2100
 const MUNDOS={};
 function tamanho(r){if(r===R)return;const g=()=>({chao:{lua,deco,stars,jardim,ceuEscuro},naLua,mato});MUNDOS[R]??=g();R=r;if(MUNDOS[r])({chao:{lua,deco,stars,jardim,ceuEscuro},naLua,mato}=MUNDOS[r]);else{({lua,deco,stars,jardim,ceuEscuro}=fazChao(r));naLua=celulas(r);mato=fazMato(r)}MK=96/(r+80)}
-const LONGE=1750,VASTO=2100,raioP=()=>S.cap===3?(S.fora?RCAV:2400):S.longa?LONGE:S.grande?VASTO:1250,longa=()=>S.cap===1&&!!S.longa,neve2=()=>S.cap===2&&!!S.neve;
+const LONGE=1750,VASTO=2100,raioP=()=>S.cap===4?2700:S.cap===3?(S.fora?RCAV:2400):S.longa?LONGE:S.grande?VASTO:1250,longa=()=>S.cap===1&&!!S.longa,neve2=()=>S.cap===2&&!!S.neve;
 const ondas=()=>S.e.filter(e=>e.hx===undefined&&!e.tr),nave=()=>S.b.find(b=>b.t==='nave'),etapa=()=>{const b=nave();return b?b.et-(b.done?0:1):0},lista=()=>guiando()?(S.guia<passoI('planta')?[]:S.guia<passoI('casinha')?['jardim']:S.guia<passoI('fogueira')?['jardim','casinha']:['jardim','casinha','fogueira']):S.cap?(neve2()?PREDIOS_N:S.fora?['fogueira']:CAPS[S.cap].b).filter(t=>t!=='nave'||!nave()):ORDER,resv=()=>neve2()?['comida','lenha','ferro','la',...(S.urso||S.res.pele?['pele']:[])]:S.cap?CAPS[S.cap].res:Object.keys(RES0).filter(r=>r!=='lenha'&&r!=='la'&&r!=='pele'),missoes=()=>neve2()?MISSOES_N:longa()?MISSOES:S.cap?CAPS[S.cap].m:M;
-const tenho=t=>B[t].un[0]==='pg'?S.pg:B[t].un[0]==='fg'?S.fg:B[t].un[0]==='eng'?S.eng||0:S.tot[B[t].un[0]],abre=t=>tenho(t)>=B[t].un[1];
+const tenho=t=>B[t].un[0]==='pg'?S.pg:B[t].un[0]==='fg'?S.fg:B[t].un[0]==='eng'?S.eng||0:B[t].un[0]==='sol'?S.sol||0:S.tot[B[t].un[0]],abre=t=>tenho(t)>=B[t].un[1];

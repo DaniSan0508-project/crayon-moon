@@ -59,6 +59,8 @@ const PASSOS=[
 const passoI=id=>PASSOS.findIndex(p=>p.id===id);
 /* para que serve cada construção: a Nina conta quando a primeira de cada tipo fica pronta */
 const SERVE={
+ borrifador:['Ele limpa sozinho, e a área colorida cresce aos poucos em volta dele.','Só não pode apanhar de raio! Aí alguém precisa consertar.'],
+ pararaio:['Todo raio que cair dentro da roda vem para ele.','E cada raio engolido vira um pouquinho de cristal!'],
  jardim:['O jardim cresceu, e o chão ganhou cor! Perto dele, todo mundo anda mais rápido.','As pedras ao lado também rendem mais. Quanto mais jardins, mais viva a Lua fica!'],
  casinha:['A casinha está pronta! Cada uma abre lugar para mais 5 amigos.',{t:'Este número mostra quantos somos e quantos cabem. Quando encher, faça outra casinha.',luz:'#r_pop'}],
  fogueira:['A fogueira está acesa! Quem cansa vem sozinho, se esquenta e depois volta ao trabalho.','Olha, já tem alguém indo descansar. Ninguém precisa mandar!'],
