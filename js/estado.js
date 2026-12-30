@@ -9,7 +9,7 @@ const newN=(t,x,y,a)=>add('n',{k:'n',t,x,y,a,m:a});
 // jazidas: riqueza grande, no caminho entre as duas bases
 const jazidas=(ang,r0,r1,tipos)=>tipos.forEach((t,i)=>{for(let k=0;k<80;k++){const a=ang+(i-(tipos.length-1)/2)*.55+rnd(-.15,.15),r=rnd(r0,r1),x=Math.cos(a)*r,y=Math.sin(a)*r;if(livre(x,y,44,36)){newN(t,x,y,Math.round(rnd(560,700))).rico=1;break}}});
 function novo(dif,cap=0){
- S={v:1,id:1,t:0,dif,res:{comida:40,ferro:0,gelo:0,cristal:0,helio:0,lenha:0},tot:{comida:0,ferro:0,gelo:0,cristal:0,helio:0,lenha:0},u:[],b:[],n:[],e:[],tech:{},mis:0,made:0,wave:0,next:[420,300,230][dif],seen:{},sp:1,meteor:75,won:0,over:0,kills:0,cap,p:[],pg:0,desc:0,emb:[],voo:null,voou:0,f:[],marco:0,cor:0,mv:6,guia:0,fase:1,longa:cap===1?1:0,grande:cap===2?1:0,neve:cap===2?2:0};S.res.la=S.tot.la=S.res.pele=S.tot.pele=0;tamanho(raioP());precos();
+ S={v:1,id:1,t:0,dif,res:{comida:40,ferro:0,gelo:0,cristal:0,helio:0,lenha:0},tot:{comida:0,ferro:0,gelo:0,cristal:0,helio:0,lenha:0},u:[],b:[],n:[],e:[],tech:{},mis:0,made:0,wave:0,next:[420,300,230][dif],seen:{},sp:1,meteor:75,won:0,over:0,kills:0,cap,p:[],pg:0,desc:0,emb:[],voo:null,voou:0,f:[],marco:0,cor:0,mv:6,guia:0,fase:1,longa:cap===1?1:0,grande:cap===2?1:0,neve:cap===2?2:0};S.res.la=S.tot.la=S.res.pele=S.tot.pele=0;S.via=PR.via?.[cap]||0;tamanho(raioP());precos();
  by={};ex=new Uint8Array(N*N);sel=[];place=null;sheet=0;agenda=[];aplica(cap);if(cap===2)return mundoGelo();
  newB('capsula',0,0);const f=newB('plantacao',-108,62);
  const a=newU('explorador',-70,40),ni=newU('explorador',46,58);newU('explorador',4,72);if(cap){ni.nome='Nina';S.nina=ni.id;ni.hold=1e9;a.nome='Otto'}colher(a,f);

@@ -32,6 +32,11 @@ addEventListener('keydown',e=>{if(!on||hq||cheg)return;const k=e.key.toLowerCase
  const a={b:'build',e:'idle',f:'army',enter:'ok'}[k],q=a&&(a==='ok'?dom('#okb'):dom('#dock [data-a='+a+']'));if(q&&q.offsetParent)q.click();else if(k==='b'&&!place){sheet=!sheet;dock()}});
 // o boneco que a mãozinha mostra ganha o toque mesmo atrás de um prédio
 const apontado=(u,w)=>{if(S.cap!==1)return 0;const a=passoVale()?.mira?.();return a?.w&&Math.hypot(a.x-w.x,a.y-w.y)<28&&Math.hypot(u.x-a.x,u.y-24-a.y)<34};
+// a turma anda até um ponto, cada um num lugarzinho
+const espalha=(L,w)=>L.forEach((x,i)=>{x.auto=0;ordena(x);const r=i?14+Math.sqrt(i)*13:0,a=i*2.4;setU(x,'move',0,8);x.tx=w.x+Math.cos(a)*r;x.ty=w.y+Math.sin(a)*r;const q=Math.hypot(x.tx,x.ty);if(q>R-45){x.tx*=(R-45)/q;x.ty*=(R-45)/q}naBeira(x)});
+// com alguém escolhido, tocar no minimapa ou no planeta inteiro manda ir até lá
+let alvoM=null;const vaiMapa=()=>!guiando()&&(S.cap!==1||longa()||S.viuMini)&&sel.some(u=>u.k==='u'&&!u.gel);
+function mandaMapa(w){let us=sel.filter(u=>u.k==='u'&&!u.gel);if(!us.length)return false;const d=Math.hypot(w.x,w.y);if(d>R-60)w={x:w.x*(R-60)/d,y:w.y*(R-60)/d};if(S.mt&&alt(w.x,w.y)>0){us=soComCasaco(us);if(!us)return true}espalha(us,w);alvoM={x:w.x,y:w.y,t:performance.now()};po(w.x,w.y,'#ffffff',6);sfx('ok');fala(us[0],um(['Estou indo!','Já vou para lá!']),2.4);aviso(us.length>1?tx('{0} bonecos indo até lá. Toque para ver o lugar.',us.length):tx('{0} está indo até lá. Toque para ver o lugar.',us[0].nome||U[us[0].t].n),us[0].t,()=>foco(w));return true}
 const toque=w=>noAlto(()=>toque0(w));
 function toque0(w){
  if(place){place.x=w.x;place.y=w.y;place.ok=cabe(place.t,w.x,w.y);if(place.rato)constroi();else sfx('tap');return dock()}
@@ -58,5 +63,5 @@ function toque0(w){
    sel=[b];sfx('tap');return dock()}
   if(u){sel=[u];sfx('tap');return dock()}
   let vao=us;if(noM){vao=soComCasaco(us);if(!vao)return;const a=near(S.p.filter(p=>visto(tM.x,tM.y)&&alt(tM.x,tM.y)&&Math.abs(p.x-w.x)<60),32,8);w=a?terra({x:a.x,y:a.y}):tM;sel=vao;dock()}
-  vao.forEach((x,i)=>{x.auto=0;ordena(x);const r=i?14+Math.sqrt(i)*13:0,a=i*2.4;setU(x,'move',0,8);x.tx=w.x+Math.cos(a)*r;x.ty=w.y+Math.sin(a)*r;const q=Math.hypot(x.tx,x.ty);if(q>R-45){x.tx*=(R-45)/q;x.ty*=(R-45)/q}naBeira(x)});po(w.x,w.y,'#ffffff',6);return sfx('tap')}
+  espalha(vao,w);po(w.x,w.y,'#ffffff',6);return sfx('tap')}
  const dd=x=>Math.hypot(x.x-w.x,(x.y-20-w.y)*.85),ev=e&&(visto(e.x,e.y)||e.hx===undefined)&&(!u||dd(e)<dd(u))?e:null,o=ev||u||b;if(o){sel=[o];sfx('tap')}else{sel=[];if(wo)fala(wo,ESP[wo.b||'lanudo'].oi,1.6);if(n)txt(n.x,n.y-40,RES[rec(n)]+' '+Math.ceil(n.a),INK)}dock()}
