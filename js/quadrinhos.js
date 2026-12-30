@@ -37,7 +37,7 @@ function artesHQ(){
  cena('aurora',p=>{ceuE(p,'#1c2a66',110,100);morro(p,[[-116,112],[-40,122],[60,108],[150,120],[250,104],[356,116]],'#7fcf8f','#3f8f45',2.6);for(let i=0;i<90;i++){const x=sr()*460-110,y=132+sr()*220;p.dot(x,y,2,['#ff9fcb','#ffe45c','#fff'][i%3])}});
  HQ.monte=spr(150,100,0,0,1,p=>{p.fill([[0,104],[10,62],[40,34],[80,28],[118,44],[142,72],[152,104]],'#f4fbff');p.line([[0,104],[10,62],[40,34],[80,28],[118,44],[142,72],[152,104]],'#8fc4e2',3)});
  HQ.azul=spr(130,130,65,65,1,p=>{p.shape(p.oval(0,0,56),'#5cc3f0',3.4,'#fffaf0');p.shape([[-50,-18],[-26,-44],[20,-50],[48,-22],[20,-12],[-14,-24]],'#fff',2);p.shape([[-30,24],[0,14],[36,26],[18,44],[-16,42]],'#d8f3ff',2);p.dot(-15,2,4);p.dot(13,2,4);p.line([[-10,16],[-5,13],[0,16],[5,13],[10,16]],INK,2.6)});HQ.nave=contorno(SP.nave3);
- HQ.capsula=contorno(SP.capsula);HQ.navio=contorno(HQ.navio);HQ.lua=spr(260,260,130,130,1,p=>luaPeq(p,0,0,112));HQ.rio=null;artesCine()}
+ HQ.capsula=contorno(SP.capsula);HQ.navio=contorno(HQ.navio);HQ.lua=spr(260,260,130,130,1,p=>luaPeq(p,0,0,112));HQ.rio=null;artesCine(ceuE,morro)}
 // contorno claro, para o traço escuro aparecer no céu
 const contorno=s=>({...s,con:s,f:contornaF(s.f,1)});
 function contornaF(F,k){return F.map(f=>{const m=mk(f.width,f.height),q=m.getContext('2d');q.drawImage(f,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#fffaf0';q.fillRect(0,0,f.width,f.height);const o=mk(f.width,f.height),c=o.getContext('2d');for(let i=0;i<14;i++)c.drawImage(m,Math.cos(i*TAU/14)*5*k,Math.sin(i*TAU/14)*5*k);c.drawImage(f,0,0);return o})}
