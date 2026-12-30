@@ -2,7 +2,7 @@
 // Cada quadradinho do mapa tem um valor de cor (0 a 100). Jardins e plantações pintam em volta;
 // minério esgotado deixa uma ferida sem cor; Borrachas apagam por onde passam.
 const pinta=b=>S.cap!==2?PINTA[b.t]:b.t==='gigante'?b.aceso?Math.min(S.venceu?R*2.1:S.grande?900:610,150+(S.t-(S.venceu||b.aceso))*(S.venceu?.152*R:60)+(S.venceu?.37*R:0)):0:{fogueira:185,capsula:215,estufa:210,jardim:200,plantacao:130,casinha:90}[b.t];
-const PINTA={farol:190,jardim:200,plantacao:130,casinha:85,estufa:150},vida=new Float32Array(N*N),meta=new Float32Array(N*N);
+const PINTA={jardim:200,plantacao:130,casinha:85,estufa:150},vida=new Float32Array(N*N),meta=new Float32Array(N*N);
 let vidaKey='',corSuja=1,corPct=0,cx=[0,0,N-1,N-1]; // cx: caixa das células que mudaram, para repintar só ela
 const suja=k=>{const i=k%N,j=k/N|0;if(!corSuja){corSuja=1;cx=[i,j,i,j];return}if(i<cx[0])cx[0]=i;if(j<cx[1])cx[1]=j;if(i>cx[2])cx[2]=i;if(j>cx[3])cx[3]=j};
 const vidaEm=(x,y)=>vida[((y-H0)/CELL|0)*N+((x-H0)/CELL|0)]||0;
@@ -10,7 +10,7 @@ const vidaC=mk(N,N),vidaG=vidaC.getContext('2d'),CT=N*20,corC=mk(CT,CT),corG=cor
 const prado=(()=>{_s=41;const n=640,c=mk(n,n),q=c.getContext('2d');q.fillStyle='rgba(150,216,160,.82)';q.fillRect(0,0,n,n);q.lineCap='round';
  for(let i=0;i<1500;i++){const x=sr()*n,y=sr()*n,l=16+sr()*34,k=i%23;q.strokeStyle=k===0?'#f9bcd6':k===1?'#ffe99e':k===2?'#a9e2f2':['#8fd6a0','#abe2a2','#79c98f','#c6eaa8'][i%4];q.globalAlpha=k<3?.75:.6;q.lineWidth=2.4+sr()*2.6;for(const ox of[-n,0,n])for(const oy of[-n,0,n]){if(x+ox<-60||x+ox>n+60||y+oy<-60||y+oy>n+60)continue;q.beginPath();q.moveTo(x+ox,y+oy);q.lineTo(x+ox+l*.7,y+oy-l);q.stroke()}}return c})();
 const zeraCor=()=>{vida.fill(0);vidaKey='';corSuja=1;cx=[0,0,N-1,N-1];corPct=0;bichos.length=0;atualizaMeta();vida.set(meta)};
-function atualizaMeta(){const F=S.b.filter(b=>b.done&&pinta(b)).map(b=>[b.x,b.y,pinta(b)]).concat(luzesV()),k=F.map(f=>(f[0]|0)+':'+(f[2]|0)).join()+'|'+S.f.map(f=>f.x|0).join();if(k===vidaKey)return;vidaKey=k;
+function atualizaMeta(){const F=S.b.filter(b=>b.done&&pinta(b)).map(b=>[b.x,b.y,pinta(b)]),k=F.map(f=>(f[0]|0)+':'+(f[2]|0)).join()+'|'+S.f.map(f=>f.x|0).join();if(k===vidaKey)return;vidaKey=k;
  for(const[i,x,y]of naLua){if(S.lago&&ondeL(x,y)===1){meta[i]=0;continue}let v=0;for(const[a,b,r]of F){const d=Math.hypot(a-x,b-y);if(d<r)v=Math.max(v,Math.min(1,(1-d/r)*2.1))}for(const f of S.f){const d=Math.hypot(f.x-x,f.y-y);if(d<95)v*=Math.max(0,(d-45)/50)}meta[i]=v*100}}
 // marcos: conforme a Lua ganha cor, a vida volta
 const MARCOS=[[2.5,'As borboletas voltaram para a Lua!'],[5,'Coelhinhos da Lua apareceram! Toque neles para fazer carinho'],[10,'De noite, os vaga-lumes dançam. A Lua está feliz!']];
@@ -28,7 +28,7 @@ function cuida(dt){
  if(S.marco>1&&bichos.length<Math.min(9,2+corPct/2)){const J=S.b.filter(b=>(b.t==='jardim'&&b.done)||(b.t==='gigante'&&b.aceso));if(J.length){const j=J[Math.random()*J.length|0];bichos.push({x:j.x+rnd(-50,50),y:j.y+(j.t==='gigante'?rnd(50,95):rnd(20,60)),v:Math.random()*2|0,esp:rnd(0,2),face:1,h:0})}}}
 const fere=(n,delas)=>{S.f.push({x:n.x,y:n.y});if(!S.avF&&!delas){S.avF=1;aviso('Esse minério acabou e o chão ficou ferido. Plante um Jardim ali para sarar.','jardim',()=>foco(n))}};
 function pintaCor(){if(!corSuja)return;corSuja=0;const I=vidaG.createImageData(N,N);for(let i=0;i<N*N;i++){I.data[i*4]=150;I.data[i*4+1]=216;I.data[i*4+2]=160;I.data[i*4+3]=vida[i]*2.55}vidaG.putImageData(I,0,0);
- const q=CT/N,x=Math.max(0,cx[0]-1)*q,y=Math.max(0,cx[1]-1)*q,w=Math.min(N,cx[2]+2)*q-x,h=Math.min(N,cx[3]+2)*q-y;corG.save();corG.beginPath();corG.rect(x,y,w,h);corG.clip();corG.globalCompositeOperation='source-over';corG.clearRect(x,y,w,h);corG.imageSmoothingEnabled=true;corG.drawImage(vidaC,0,0,CT,CT);corG.globalCompositeOperation='source-in';const p=corG.createPattern(S.cap===3?pradoV:prado,'repeat');p.setTransform(new DOMMatrix().scale(.62));corG.fillStyle=p;corG.fillRect(x,y,w,h);corG.restore()}
+ const q=CT/N,x=Math.max(0,cx[0]-1)*q,y=Math.max(0,cx[1]-1)*q,w=Math.min(N,cx[2]+2)*q-x,h=Math.min(N,cx[3]+2)*q-y;corG.save();corG.beginPath();corG.rect(x,y,w,h);corG.clip();corG.globalCompositeOperation='source-over';corG.clearRect(x,y,w,h);corG.imageSmoothingEnabled=true;corG.drawImage(vidaC,0,0,CT,CT);corG.globalCompositeOperation='source-in';const p=corG.createPattern(prado,'repeat');p.setTransform(new DOMMatrix().scale(.62));corG.fillStyle=p;corG.fillRect(x,y,w,h);corG.restore()}
 // matinho que brota onde há cor
 const fazMato=r=>{_s=313;const m=[];for(let i=0;i<2600*(r/1250)**2;i++){const a=sr()*TAU,q=60+Math.sqrt(sr())*(r-120);m.push([Math.cos(a)*q,Math.sin(a)*q,sr()<.5?0:1+(sr()*6|0),25+sr()*55,.75+sr()*.5])}return m.sort((a,b)=>a[1]-b[1])};
 let mato=fazMato(R);

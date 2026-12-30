@@ -2,7 +2,7 @@
 let S,by={},ex,cam={x:0,y:-10,z:.95},sel=[],place=null,sheet=0,lasso=null,fx=[],on=false,paused=false,fogDirty=1,shake=0,tick=0,som=true;
 const fogC=mk(N,N),fogG=fogC.getContext('2d');
 const add=(arr,o)=>{o.id=S.id++;S[arr].push(o);by[o.id]=o;return o};
-const maxhp=u=>Math.round(U[u.t].hp*(S.tech.capacete?1.35:1));
+const maxhp=u=>Math.round(U[u.t].hp*(u.vet?1.35:1)*(S.tech.capacete?1.35:1));
 const newU=(t,x,y)=>{const u=add('u',{k:'u',t,x,y,st:'idle',hp:1,carry:0,cr:'',cd:0,w:0,face:1,hold:0,an:Math.random()*9,nome:nomeLivre(),en:rnd(75,100)});u.hp=maxhp(u);return u};
 const newB=(t,x,y,done=1)=>add('b',{k:'b',t,x,y,done,p:done?1:0,et:1,hp:done?B[t].hp:20,q:[],qt:0,cd:0,hit:0});
 const newN=(t,x,y,a)=>add('n',{k:'n',t,x,y,a,m:a});
@@ -33,20 +33,20 @@ const carregar=o=>{S=o.S;tamanho(raioP());precos();const era=S.mv===3,antiga=S.m
 const mapaDe=s=>{if(s.length===N*N)return Uint8Array.from(s,Number);const a=new Uint8Array(N*N),v=Math.sqrt(s.length)|0,d=(N-v)/2;for(let i=0;i<v*v;i++)if(s[i]==='1')a[((i/v|0)+d)*N+i%v+d]=1;return a};
 const pacote=()=>({S,ex:Array.from(ex).join(''),cam:cheg?{x:0,y:cheg.y,z:cheg.z}:glb?{...(glb.ir||glb.de)}:cam});
 const salvar=()=>{if(on&&!S.over)try{localStorage.setItem(chave(),JSON.stringify(pacote()))}catch(e){}};
-const chave=(c=S.cap)=>DEMO?'crayonmoon-demo'+c:c?'crayonmoon-cap'+c:'luadegiz',ler=c=>{try{return JSON.parse(localStorage.getItem(chave(c)))}catch(e){return null}};
-const livre=(x,y,r,g)=>Math.hypot(x,y)<R-70&&!(S.cl&&S.cl.some(c=>{const d=Math.hypot(x-c.x,y-c.y);return Math.abs(d-c.r)<r+g*.4+16||(d<c.r&&!c.ab)}))&&!(S.lago&&Math.hypot(x-S.lago.x,y-S.lago.y)<S.lago.r+r*.4+8&&Math.hypot(x-S.lago.x,y-S.lago.y)>S.lago.ri-r-6)&&S.b.every(b=>Math.hypot(b.x-x,b.y-y)>B[b.t].r+r+g)&&S.n.every(n=>Math.hypot(n.x-x,n.y-y)>24+r+g*.5)&&S.p.every(p=>Math.hypot(p.x-x,p.y-y)>24+r+g*.5)&&!(S.mt&&S.mt.some(m=>Math.hypot(m.x-x,m.y-y)<m.r+r+6));
+const chave=(c=S.cap)=>DEMO?'crayonmoon-demo'+c:c?'crayonmoon-cap'+c:'luadegiz',ler=c=>{try{const o=JSON.parse(localStorage.getItem(chave(c)));return c===3&&o&&o.S.vv!==2?null:o}catch(e){return null}};
+const livre=(x,y,r,g)=>Math.hypot(x,y)<R-70&&!(S.vv&&bloq(x,y,r+10))&&!(S.lago&&Math.hypot(x-S.lago.x,y-S.lago.y)<S.lago.r+r*.4+8&&Math.hypot(x-S.lago.x,y-S.lago.y)>S.lago.ri-r-6)&&S.b.every(b=>Math.hypot(b.x-x,b.y-y)>B[b.t].r+r+g)&&S.n.every(n=>Math.hypot(n.x-x,n.y-y)>24+r+g*.5)&&S.p.every(p=>Math.hypot(p.x-x,p.y-y)>24+r+g*.5)&&!(S.mt&&S.mt.some(m=>Math.hypot(m.x-x,m.y-y)<m.r+r+6));
 // achados: coisas escondidas no mapa, com ou sem robôs dormindo em volta
 function poi(t,r0,r1,guardas=0,a0){for(let k=0;k<90;k++){const a=a0===undefined?rnd(0,TAU):a0+rnd(-.3,.3),r=rnd(r0,r1),x=Math.cos(a)*r,y=Math.sin(a)*r;if(!livre(x,y,34,40))continue;const o=add('p',{k:'p',t,x,y});(Array.isArray(guardas)?guardas:Array(guardas).fill('robozinho')).forEach((e,i,A)=>{const b=i/A.length*TAU+.6,q=nasceE(e,{x,y});q.x=q.hx=x+Math.cos(b)*62;q.y=q.hy=y+Math.sin(b)*48;q.zz=1});return o}}
-const visto=(x,y)=>ex[((y-H0)/CELL|0)*N+((x-H0)/CELL|0)]&&!(S.cl&&fechado(x,y));
+const visto=(x,y)=>ex[((y-H0)/CELL|0)*N+((x-H0)/CELL|0)];
 function revela(x,y,r){const c=Math.ceil(r/CELL),cx=(x-H0)/CELL|0,cy=(y-H0)/CELL|0;for(let j=-c;j<=c;j++)for(let i=-c;i<=c;i++){const a=cx+i,b=cy+j;if(a<0||b<0||a>=N||b>=N||Math.hypot(i,j)*CELL>r)continue;if(!ex[b*N+a]){ex[b*N+a]=1;fogDirty=1}}}
 const ver=()=>{for(const u of S.u)revela(u.x,u.y,U[u.t].see||(U[u.t].fly?240:150));for(const b of S.b)if(!B[b.t].foe)b.t==='gigante'?b.aceso&&revela(b.x,b.y,470):revela(b.x,b.y,290)};
-const cap=()=>Math.min(70,S.b.reduce((s,b)=>s+(b.done?B[b.t].pop||0:0),0)),pop=()=>S.u.length+S.b.reduce((s,b)=>s+(b.t==='atelie'?0:b.q.length),0);
+const cap=()=>S.fora?pop():Math.min(70,S.b.reduce((s,b)=>s+(b.done?(B[b.t].pop||0)+(b.nv>1&&b.t==='casinha'?4:0):0),0)),pop=()=>S.u.length+S.b.reduce((s,b)=>s+(b.t==='atelie'?0:b.q.length),0);
 const pode=c=>Object.keys(c).every(k=>S.res[k]>=c[k]),paga=(c,s=-1)=>{for(const k in c)S.res[k]+=s*c[k]};
 const celulas=r=>{const a=[];for(let i=0;i<N*N;i++){const x=(i%N+.5)*CELL+H0,y=((i/N|0)+.5)*CELL+H0;if(Math.hypot(x,y)<r-40)a.push([i,x,y])}return a};
 let naLua=celulas(R);
 // troca o tamanho do planeta: Colônia livre e partidas antigas 1250, Lua 1750, Gelo Azul 2100
 const MUNDOS={};
 function tamanho(r){if(r===R)return;const g=()=>({chao:{lua,deco,stars,jardim,ceuEscuro},naLua,mato});MUNDOS[R]??=g();R=r;if(MUNDOS[r])({chao:{lua,deco,stars,jardim,ceuEscuro},naLua,mato}=MUNDOS[r]);else{({lua,deco,stars,jardim,ceuEscuro}=fazChao(r));naLua=celulas(r);mato=fazMato(r)}MK=96/(r+80)}
-const LONGE=1750,VASTO=2100,raioP=()=>S.cap===3?2400:S.longa?LONGE:S.grande?VASTO:1250,longa=()=>S.cap===1&&!!S.longa,neve2=()=>S.cap===2&&!!S.neve;
-const ondas=()=>S.e.filter(e=>e.hx===undefined&&!e.tr),nave=()=>S.b.find(b=>b.t==='nave'),etapa=()=>{const b=nave();return b?b.et-(b.done?0:1):0},lista=()=>guiando()?(S.guia<passoI('planta')?[]:S.guia<passoI('casinha')?['jardim']:S.guia<passoI('fogueira')?['jardim','casinha']:['jardim','casinha','fogueira']):S.cap?(neve2()?PREDIOS_N:CAPS[S.cap].b).filter(t=>t!=='nave'||!nave()):ORDER,resv=()=>neve2()?['comida','lenha','ferro','la',...(S.urso||S.res.pele?['pele']:[])]:S.cap?CAPS[S.cap].res:Object.keys(RES0).filter(r=>r!=='lenha'&&r!=='la'&&r!=='pele'),missoes=()=>neve2()?MISSOES_N:longa()?MISSOES:S.cap?CAPS[S.cap].m:M;
-const tenho=t=>B[t].un[0]==='pg'?S.pg:B[t].un[0]==='fg'?S.fg:S.tot[B[t].un[0]],abre=t=>tenho(t)>=B[t].un[1];
+const LONGE=1750,VASTO=2100,raioP=()=>S.cap===3?(S.fora?RCAV:2400):S.longa?LONGE:S.grande?VASTO:1250,longa=()=>S.cap===1&&!!S.longa,neve2=()=>S.cap===2&&!!S.neve;
+const ondas=()=>S.e.filter(e=>e.hx===undefined&&!e.tr),nave=()=>S.b.find(b=>b.t==='nave'),etapa=()=>{const b=nave();return b?b.et-(b.done?0:1):0},lista=()=>guiando()?(S.guia<passoI('planta')?[]:S.guia<passoI('casinha')?['jardim']:S.guia<passoI('fogueira')?['jardim','casinha']:['jardim','casinha','fogueira']):S.cap?(neve2()?PREDIOS_N:S.fora?['fogueira']:CAPS[S.cap].b).filter(t=>t!=='nave'||!nave()):ORDER,resv=()=>neve2()?['comida','lenha','ferro','la',...(S.urso||S.res.pele?['pele']:[])]:S.cap?CAPS[S.cap].res:Object.keys(RES0).filter(r=>r!=='lenha'&&r!=='la'&&r!=='pele'),missoes=()=>neve2()?MISSOES_N:longa()?MISSOES:S.cap?CAPS[S.cap].m:M;
+const tenho=t=>B[t].un[0]==='pg'?S.pg:B[t].un[0]==='fg'?S.fg:B[t].un[0]==='eng'?S.eng||0:S.tot[B[t].un[0]],abre=t=>tenho(t)>=B[t].un[1];

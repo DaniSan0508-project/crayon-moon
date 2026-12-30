@@ -36,7 +36,7 @@ const apontado=(u,w)=>{if(S.cap!==1)return 0;const a=passoVale()?.mira?.();retur
 const espalha=(L,w)=>L.forEach((x,i)=>{x.auto=0;ordena(x);const r=i?14+Math.sqrt(i)*13:0,a=i*2.4;setU(x,'move',0,8);x.tx=w.x+Math.cos(a)*r;x.ty=w.y+Math.sin(a)*r;const q=Math.hypot(x.tx,x.ty);if(q>R-45){x.tx*=(R-45)/q;x.ty*=(R-45)/q}naBeira(x)});
 // com alguém escolhido, tocar no minimapa ou no planeta inteiro manda ir até lá
 let alvoM=null;const vaiMapa=()=>!guiando()&&(S.cap!==1||longa()||S.viuMini)&&sel.some(u=>u.k==='u'&&!u.gel);
-function mandaMapa(w){let us=sel.filter(u=>u.k==='u'&&!u.gel);if(!us.length)return false;const d=Math.hypot(w.x,w.y);if(d>R-60)w={x:w.x*(R-60)/d,y:w.y*(R-60)/d};if(S.cl&&fechado(w.x,w.y)){const c=S.cl.find(c=>!c.ab&&Math.hypot(w.x-c.x,w.y-c.y)<c.r),p=portaDe(c);sfx('no');aviso('Fechado por cristais! Só a Borrachinha apaga. Toque aqui para ela ir.','portao',()=>{foco(p);chamaBor(p)},1);return true}if(S.mt&&alt(w.x,w.y)>0){us=soComCasaco(us);if(!us)return true}espalha(us,w);alvoM={x:w.x,y:w.y,t:performance.now()};po(w.x,w.y,'#ffffff',6);sfx('ok');fala(us[0],um(['Estou indo!','Já vou para lá!']),2.4);aviso(us.length>1?tx('{0} bonecos indo até lá. Toque para ver o lugar.',us.length):tx('{0} está indo até lá. Toque para ver o lugar.',us[0].nome||U[us[0].t].n),us[0].t,()=>foco(w));return true}
+function mandaMapa(w){let us=sel.filter(u=>u.k==='u'&&!u.gel);if(!us.length)return false;const d=Math.hypot(w.x,w.y);if(d>R-60)w={x:w.x*(R-60)/d,y:w.y*(R-60)/d};if(S.vv)w=naLivre(w);if(S.mt&&alt(w.x,w.y)>0){us=soComCasaco(us);if(!us)return true}espalha(us,w);alvoM={x:w.x,y:w.y,t:performance.now()};po(w.x,w.y,'#ffffff',6);sfx('ok');fala(us[0],um(['Estou indo!','Já vou para lá!']),2.4);aviso(us.length>1?tx('{0} bonecos indo até lá. Toque para ver o lugar.',us.length):tx('{0} está indo até lá. Toque para ver o lugar.',us[0].nome||U[us[0].t].n),us[0].t,()=>foco(w));return true}
 const toque=w=>noAlto(()=>toque0(w));
 function toque0(w){
  if(place){place.x=w.x;place.y=w.y;place.ok=cabe(place.t,w.x,w.y);if(place.rato)constroi();else sfx('tap');return dock()}
@@ -47,7 +47,7 @@ function toque0(w){
  // boneco na frente de um prédio só ganha o toque se o dedo cair bem nele; atrás do prédio, nunca
  const u=u0&&b&&!B[b.t].foe&&((u0.y<b.y&&!B[b.t].flat)||Math.hypot(u0.x-w.x,u0.y-24-w.y)>13*m)&&!apontado(u0,w)?null:u0;
  const us=sel.filter(x=>x.k==='u');
- if(S.cl&&!e){const q=near(S.p.filter(p=>APAGA[p.t]&&visto(p.x,p.y)),46,26);if(q&&!(u&&!us.length&&Math.hypot(u.x-w.x,u.y-24-w.y)<16)){chamaBor(q);sel=[];return dock()}if(us.length&&fechado(w.x,w.y)){const c=S.cl.find(c=>!c.ab&&Math.hypot(w.x-c.x,w.y-c.y)<c.r),p=portaDe(c);sfx('no');return aviso('Fechado por cristais! Só a Borrachinha apaga. Toque aqui para ela ir.','portao',()=>{foco(p);chamaBor(p)},1)}}
+ if(S.vv&&!e){const q=near(S.p.filter(p=>(apagavel(p)||p.t==='caverna')&&visto(p.x,p.y)),50,32);if(q&&!(u&&!us.length&&Math.hypot(u.x-w.x,u.y-24-w.y)<16)){if(apagavel(q))chamaBor(q);else chamaCav(us);sel=[];return dock()}if(us.length&&!n&&!b)w=naLivre(w)}
  const wo=S.w&&!noM&&near(S.w,34,16);
  if(us.length){
   if(S.u.some(x=>x.gel)){const cg=near(S.u.filter(x=>x.gel),30,20);if(cg&&!us.includes(cg)){if(mandaSalva(us,cg)){sel=[];dock()}return}}

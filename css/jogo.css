@@ -167,3 +167,4 @@ body.cinema #hud,body.cinema #mao{visibility:hidden}
 #serve{position:fixed;z-index:6;display:flex;align-items:center;gap:9px;max-width:min(300px,calc(100vw - 16px));padding:9px 13px;font-size:18px;line-height:1.15;pointer-events:none}#serve[hidden]{display:none}#serve img{width:46px;height:46px;object-fit:contain;flex:none}#serve b{display:block;font:24px/1 'Gochi Hand',cursive;color:#b8321c}#serve small{display:block;font-size:15px;opacity:.75}
 .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .voaItem{position:fixed;z-index:6;left:0;top:0;width:64px;height:64px;pointer-events:none;object-fit:contain;filter:drop-shadow(0 3px 0 #18225866)}
+.escuro{position:fixed;inset:0;z-index:30;background:#1a1530;pointer-events:none}
