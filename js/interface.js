@@ -80,7 +80,7 @@ function hud(){const f=v=>v>=10000?(v/1000|0)+'k':Math.floor(v),k=resv().map(r=>
 function pega(t){if(!pode(B[t].cost)){sfx('no');aviso(tx('Faltam recursos para {0}',B[t].n),t,null,1);return}
  if(rato9.ult){const w=mundo(rato9.x,rato9.y);place={t,x:w.x,y:w.y,rato:1};place.ok=cabe(t,w.x,w.y);sheet=0;return sfx('tap')}
  const longe=S.cap&&baseF()&&dist(baseF(),cam)<600,c=longe?{x:S.b[0].x,y:S.b[0].y+120}:{x:cam.x,y:cam.y+20};if(longe)foco(c);place={t,x:c.x,y:c.y};for(let i=0;i<260;i++){const a=i*.6,r=i*2.2,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;if(cabe(t,x,y)&&(t!=='jardim'||i>200||vidaEm(x,y)<30)){place.x=x;place.y=y;break}}place.ok=cabe(t,place.x,place.y);sheet=0;sfx('tap')}
-const cabe=(t,x,y)=>Math.hypot(x,y)<R-70&&!(S.cap&&baseF()&&dist(baseF(),{x,y})<350)&&visto(x,y)&&livre(x,y,B[t].r,20);
+const cabe=(t,x,y)=>Math.hypot(x,y)<R-70&&!(S.cap&&baseF()&&dist(baseF(),{x,y})<350)&&visto(x,y)&&livre(x,y,B[t].r,B[t].r<16||B[t].flat?20:30);
 function chamaGente(b){let w=trab();if(!w.length){const c=S.u.filter(u=>!u.gel&&U[u.t].build).sort((a,c)=>(a.st==='idle'&&(!a.fica||a.nasc)?0:400)+dist(a,b)-(c.st==='idle'&&(!c.fica||c.nasc)?0:400)-dist(c,b));w=c.slice(0,1)}w.forEach(u=>setU(u,'build',b.id));if(!w.length)aviso('Precisa de um explorador ou construtor',b.t,null,1)}
 $('dock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,s=sel[0];
  if(b.dataset.b)return pega(b.dataset.b);if(b.dataset.v){if(mandaVestir(sel,b.dataset.v))sel=[];return dock()}
