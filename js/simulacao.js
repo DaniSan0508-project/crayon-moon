@@ -43,12 +43,12 @@ function volta1(u){const j=u.job;u.fica=0;u.job=null;if(j?.t==='tosa'){setU(u,'t
 function colher(u,o){u.bic='';const t=o.k==='b'?'comida':rec(o);if(u.cr!==t){u.carry=0;u.cr=t}setU(u,'gather',o.id)}
 function entregar(u,h){if(h?.t==='gigante'&&!h.aceso){S.tot[u.cr]+=u.n;return poeLenha(h,u.n)}S.res[u.cr]+=u.n;S.tot[u.cr]+=u.n;txt(u.x,u.y-50,'+'+u.n,INK);sfx('drop');bump=u.cr}
 let bump='';
-function passoU(u,dt){if(u.gel)return;const d=U[u.t],sp=d.sp*(S.tech.botas?1.25:1)*(vidaEm(u.x,u.y)>35?1.15:1)*(u.en<20&&!d.war?.85:1)*(longa()?(u.lon?(u.t==='batedor'?.85:d.war?.68:.5):1)*(u.fr?.85:1):u.fr?.6:1)*(S.cap===2&&u.t==='batedor'?1.25:1)*(neve2()?passoN(u):1)*(S.vv?veloV(u)*(u.t==='borrachinha'&&batB(u)?1.35:1)*(lado()?forcaE():1):1),mh=maxhp(u);let o=by[u.tg];if(u.hold>0)u.hold-=dt;u.cd-=dt;if(u.mv>0&&!d.fly)pisa(u);u.mv=(u.mv||0)-dt;u.wk=(u.wk||0)-dt;
+function passoU(u,dt){if(u.gel)return;const d=U[u.t],sp=d.sp*(S.tech.botas?1.25:1)*(vidaEm(u.x,u.y)>35?1.15:1)*(u.en<20&&!d.war?.85:1)*(longa()?(u.lon?(u.t==='batedor'?.85:d.war?.68:.5):1)*(u.fr?.85:1):u.fr?.6:1)*(S.cap===2&&u.t==='batedor'?1.25:1)*(neve2()?passoN(u):1)*(S.vv?veloV(u)*(u.t==='borrachinha'&&batB(u)?1.35:1):1),mh=maxhp(u);let o=by[u.tg];if(u.hold>0)u.hold-=dt;u.cd-=dt;if(u.mv>0&&!d.fly)pisa(u);u.mv=(u.mv||0)-dt;u.wk=(u.wk||0)-dt;
  switch(u.st){
  case'move':if(anda(u,u.tx,u.ty,8,dt,sp,0,d.fly))u.st='idle';break;
  case'gather':{if(!o||(o.k==='b'&&(!o.done||o.seca))){procura(u);break}
   const r=o.k==='b'?26:30;if(dist(u,o)>r+16||!u.w){if(anda(u,o.x+((u.id*37)%30-15)*(o.k==='b'?1.6:.4),o.y+((u.id*53)%20-8),o.k==='b'?6:26,dt,sp,o.id))u.w=1;break}
-  u.wk=.2;if(o.x!==u.x)u.face=o.x>u.x?1:-1;u.carry+=(d.rate[u.cr]||0)*(u.fr?(longa()?.3:.75):1)*(S.tech.broca?1.4:1)*ritmoV(u,o)*(lado()?forcaE()*(o.k==='b'?.62:1):1)*dt;if(Math.random()<dt*1.6){sfx('pick');po(u.x+u.face*14,u.y-8,COR[u.cr],3)}
+  u.wk=.2;if(o.x!==u.x)u.face=o.x>u.x?1:-1;u.carry+=(d.rate[u.cr]||0)*(u.fr?(longa()?.3:.75):1)*(S.tech.broca?1.4:1)*ritmoV(u,o)*(lado()&&o.k==='b'?.62:1)*dt;if(Math.random()<dt*1.6){sfx('pick');po(u.x+u.face*14,u.y-8,COR[u.cr],3)}
   const c=Math.round(d.cap*(S.tech.mochila?1.6:1));if(u.carry>=c||(o.k==='n'&&u.carry>=o.a)){u.n=o.k==='n'?Math.max(1,Math.floor(Math.min(c,o.a))):c;if(o.k==='n'){o.a-=u.n;if(o.a<1){rem('n',o);if(o.t!=='fruta'&&o.t!=='lenha')fere(o);po(o.x,o.y,'#fff',8)}}else if(!nv2(o)&&!lado())cansaTerra(o,u.n);u.carry=0;u.st='ret';u.hv=1}break}
  case'apaga':apagaU(u,o,dt,sp);break;case'cresce':lado()?cresceE(u,dt,sp):cresceU(u,dt,sp);break;case'limpa':limpaU(u,dt,sp);break;case'veste':vesteU(u,dt,sp);break;case'evolui':evoluiU(u,o,dt,sp);break;case'propu':propuU(u,dt,sp);break;case'monta':montaU(u,o,dt,sp);break;case'tosa':tosar(u,o,dt,sp);break;case'cuida':cuidaF(u,o,dt,sp);break;case'salva':salvaA(u,o,dt,sp);break;
  case'fogo':descansa(u,o,dt,sp);break;case'abast':abastece(u,o,dt,sp);break;

@@ -20,7 +20,7 @@ function limpaU(u,dt,sp){if(!u.ra&&!anda(u,u.lx,u.ly,8,dt,sp,0))return;u.wk=.2;u
 function cresceE(u,dt,sp){const b=quenteB(u);if(!b)return setU(u,'idle');const q=u.id*1.7;if(!anda(u,b.x+Math.cos(q)*(B[b.t].r+26),b.y+20+Math.abs(Math.sin(q))*20,14,dt,sp,b.id))return;u.en=Math.min(100,u.en+(nv2(b)?16:8)*dt);if(u.en<100)return;fala(u,'Cresci de novo!',2.4);if(u.vol){u.vol=0;setU(u,'limpa',0)}else setU(u,'idle')}
 
 /* o mapa */
-function mundoEscuro(){const a=rnd(0,TAU),em=(q,r)=>[Math.cos(q)*r,Math.sin(q)*r];S.res={comida:95,ferro:0,gelo:0,cristal:0,helio:0,lenha:0,la:0,pele:0};S.tot={...S.res,comida:0};Object.assign(S,{vv:4,guia:99,avisou:1,iaFim:1,fg:0,gd:{},so:[],rio:[],mz:[],mat:[0,0,0],ped:0,sol:0,tst:0,lim:0,pe:0,eng:1,evo:0,prop:3,rai:null,prR:95,nR:0,fraco:0,fora:null,cav:null});newB('capsula',0,0);
+function mundoEscuro(){const a=rnd(0,TAU),em=(q,r)=>[Math.cos(q)*r,Math.sin(q)*r];S.res={comida:60,ferro:0,gelo:0,cristal:0,helio:0,lenha:0,la:0,pele:0};S.tot={...S.res,comida:0};Object.assign(S,{vv:4,guia:99,avisou:1,iaFim:1,fg:0,gd:{},so:[],rio:[],mz:[],mat:[0,0,0],ped:0,sol:0,tst:0,lim:0,pe:0,eng:1,evo:0,prop:3,rai:null,prR:95,nR:0,fora:null,cav:null});newB('capsula',0,0);
  for(let i=0,k=0;i<74&&k<2600;k++){const[x,y]=em(rnd(0,TAU),260+Math.sqrt(Math.random())*2330),r=rnd(17,26);if(livre(x,y,r,60)){S.so.push({x,y,r,v:i%3});i++}}
  // três viajantes: Nina, Borrachinha e quem o jogador escolheu
  const i3=(PR.trip3||[]).findIndex((t,i)=>U[t]&&t!=='borrachinha'&&PR.nom3?.[i]!=='Nina'&&!/piloto|foguista|fazendeiro/.test(t)),T=[['explorador','Nina'],['borrachinha','Borrachinha'],i3<0?['explorador']:[PR.trip3[i3],PR.nom3?.[i3]]];T.forEach((q,i)=>{const w=.5+i*.75,u=newU(q[0],Math.cos(w)*82,Math.sin(w)*74+14);if(q[1])u.nome=q[1];if(!i)S.nina=u.id;if(i===1)u.en=100;if(i===2)u.via=1});
@@ -33,12 +33,8 @@ function mundoEscuro(){const a=rnd(0,TAU),em=(q,r)=>[Math.cos(q)*r,Math.sin(q)*r
  for(let i=0;i<3;i++)lugar(720+i*480,1020+i*520,a+1+i*2.1,(x,y)=>add('p',{k:'p',t:'pagina',x,y}));for(let i=0;i<9;i++)poi('bau',420+i*200,620+i*215);for(let i=0;i<4;i++)poi('mirante',620+i*420,900+i*450);
  cam={x:0,y:-10,z:zIni()};ver();zeraCor()}
 
-/* fome: todo mundo come um pouquinho o tempo todo. Sem comida, a turma fica fraca, mas ninguém morre disso */
-const COME=.1,forcaE=()=>S.fraco?.6:1;
-function passaFome(dt){const n=S.u.filter(u=>u.t!=='borrachinha').length;S.res.comida=Math.max(0,S.res.comida-n*COME*dt);const min=S.res.comida/(n*COME);
- if(!S.fraco&&S.res.comida<=0){S.fraco=1;sfx('no');aviso('Acabou a comida! Com fome, todo mundo anda e trabalha devagar.','comida',null,1);for(const u of S.u.slice(0,2))fala(u,'Que fome...',3)}else if(S.fraco&&S.res.comida>=8){S.fraco=0;sfx('done');aviso('Barriga cheia! A turma recuperou a força.','comida')}
- else if(!S.fraco&&min<45&&!(S.avCom>S.t)){S.avCom=S.t+70;aviso('A comida está acabando! Plante em chão limpo ou procure cogumelos.','comida',null,1)}
- // cogumelos nascem no escuro, para nunca faltar uma saída
+/* ninguém passa fome: a comida serve para chamar novos amigos */
+function cogumelos(dt){// eles nascem no escuro, para nunca faltar uma saída
  if((S.prC=(S.prC??40)-dt)<=0){S.prC=38;if(S.n.filter(q=>q.t==='fruta'&&Math.hypot(q.x,q.y)<800).length<5)for(let k=0;k<60;k++){const q=rnd(0,TAU),r=rnd(190,620),x=Math.cos(q)*r,y=Math.sin(q)*r;if(livre(x,y,26,14)&&!limpoEm(x,y)){newN('fruta',x,y,Math.round(rnd(45,65)));po(x,y-10,'#8ff0e4',10);break}}}}
 // a horta dorme quando o escuro cobre a terra e acorda quando o chão volta a ficar limpo
 function hortas(){for(const b of S.b)if(b.t==='plantacao'&&b.done){const e=vidaEm(b.x,b.y)<30?2:0;if((b.seca||0)===e)continue;if(e){b.seca=2;S.dormiu=(S.dormiu||0)+1;b.quem=S.u.filter(u=>u.tg===b.id&&/gather|ret/.test(u.st)).map(u=>u.id);if(S.ideia&&!(S.avHo>S.t)){S.avHo=S.t+25;aviso('O escuro cobriu a horta! Limpe o chão para ela acordar.','plantacao',()=>{sheet=0;sel=[b];foco(b);dock()},1)}}
@@ -64,13 +60,13 @@ function ideiaNina(){const h=S.dormiu>0,p=S.pretos>1,tem=cnt('cientista');if(S.i
 function passaIdeia(dt){if((S.ped||have('laboratorio'))&&!S.ideia)S.ideia=1;if(ideiaNina())return;if(!S.ped&&S.ideia&&S.t>(S.idT||0)&&cnt('cientista')){S.ped=1;for(const p of S.p)if(p.t==='mat')p.v=0;const c=S.u.find(u=>u.t==='cientista');foco(c);dk='';sfx('done');return dialogo([{t:'Coitada da Borrachinha, limpando o mesmo chão toda hora! O cientista teve uma ideia.',img:'cientista'},{t:'Um borrifador que limpa sozinho! Ele precisa de cogumelos que brilham, água do lago escuro e pó de cristal.',img:'borrifador'}],()=>{const l=labE();if(l){sel=[l];foco(l);dock()}})}
  if(S.ped===1&&!faltaM().some(Boolean)){if(!labE()){if(!(S.avLa>S.t)){S.avLa=S.t+50;aviso('Temos os materiais! Falta um Laboratório para testar a mistura.','laboratorio')}return}S.ped=2;S.tst=0;dk='';sfx('done');const l=labE();return dialogo([{t:'Temos tudo! O cientista vai testar a mistura. Vai demorar um pouco...',img:'laboratorio'}],()=>foco(l))}
  if(S.ped!==2)return;const l=labE();if(!l)return;const L=S.u.filter(u=>u.t==='cientista');if(!L.length){if(!(S.avCi>S.t)){S.avCi=S.t+45;aviso('Falta um cientista para testar a mistura.','cientista',()=>{sel=[l];foco(l);dock()},1)}return}
- for(const u of L)if(u.st==='idle'||(u.st==='fogo'&&u.en>60)){u.fica=0;setU(u,'lab',l.id)}if(!L.some(u=>u.st==='lab'&&dist(u,l)<95))return;const a=Math.floor(S.tst);S.tst+=dt/38*(S.fraco?.6:1);if(Math.random()<dt*2)po(l.x+rnd(-20,20),l.y-60,um(ARCO),3);if(Math.floor(S.tst)===a)return;const c=L[0];
+ for(const u of L)if(u.st==='idle'||(u.st==='fogo'&&u.en>60)){u.fica=0;setU(u,'lab',l.id)}if(!L.some(u=>u.st==='lab'&&dist(u,l)<95))return;const a=Math.floor(S.tst);S.tst+=dt/38;if(Math.random()<dt*2)po(l.x+rnd(-20,20),l.y-60,um(ARCO),3);if(Math.floor(S.tst)===a)return;const c=L[0];
  if(a===0){sfx('boom');shake=.2;for(let i=0;i<6;i++)po(l.x+rnd(-40,40),l.y-30-i*8,'#ff9fcb',9);for(const u of S.u)if(dist(u,l)<170)u.rosa=S.t+22;foco(l);return depois(1.2,()=>dialogo([{t:'Bum! A primeira mistura deixou todo mundo cor-de-rosa. Não era bem isso...',img:'laboratorio',cara:'ninaT'}]))}
  if(a===1){foco(l);sfx('drop');for(let i=0;i<5;i++)po(l.x+rnd(-40,40),l.y-20-i*9,'#c9f6ff',8);return aviso('A segunda mistura limpou, mas virou bolha e voou. Falta pouco!','laboratorio',()=>foco(l))}
  S.ped=3;S.sol=1;dk='';sfx('done');foco(l);fala(c,'Consegui!',3);[523,659,784,1046].forEach((f,i)=>nota(f,.6,'sine',.04,i*.12));depois(1.2,()=>dialogo([{t:'Deu certo! Agora podemos construir borrifadores.',img:'borrifador'},{t:'Eles ficam em chão limpo pela Borrachinha e cuidam de uma área enorme.',img:'solo'}]))}
 function achaMat(p,u){if(S.ped<1||S.mat[p.m]>=PRECISA[p.m])return;rem('p',p);S.mat[p.m]++;po(p.x,p.y-16,ARCO[p.m*2],14);sfx('done');dk='';aviso(tx('{0}: {1} de {2}',tx(NMAT[p.m]),S.mat[p.m],PRECISA[p.m]),IMAT[p.m],()=>foco(p));if(S.mat[p.m]>=PRECISA[p.m])for(const q of S.p)if(q.t==='mat'&&q.m===p.m)q.v=1}
 function painelLabE(){if(S.ped===1)return`<div class="cards" style="margin-top:8px">${PRECISA.map((n,i)=>`<div class="card paper"><img src="${IM[IMAT[i]]}" alt="" class="p"><b>${S.mat[i]}/${n}</b><span>${tx(NMAT[i])}</span></div>`).join('')}</div>`;if(S.ped===2)return`<p style="margin:7px 2px 0;font-size:17px">${tx('Testando a mistura: {0} de 3',Math.min(3,Math.floor(S.tst)+1))}<span class="bar"><u id="tsB" style="background:#9a63d6"></u></span></p>`;return''}
-const estadoE=()=>[S.ped,S.mat,Math.floor(S.tst||0),S.fraco,S.venceu?1:0,S.pe>2?1:0].join();
+const estadoE=()=>[S.ped,S.mat,Math.floor(S.tst||0),S.venceu?1:0,S.pe>2?1:0].join();
 function painelE(){return S.venceu?`<button class="big red paper" style="width:100%;margin-bottom:8px" data-a="mapa">${im('olho')}${tx('Mapa dos planetas')}</button>`:''}
 
 /* páginas e gravações do Beto */
@@ -86,14 +82,14 @@ let fimG=null;$('pop').addEventListener('click',e=>{if(!e.target.closest('[data-
 /* roda cinco vezes por segundo */
 function escuroT(dt){if(dlg||hq||!$('pop').hidden)return;for(const a of agenda.slice())if(a.s!==S)agenda.splice(agenda.indexOf(a),1);else if(S.t>=a.t){agenda.splice(agenda.indexOf(a),1);a.fn();return}
  const u=bor();if(u&&u.st==='idle'&&u.en<100){const b=quenteB(u);if(b&&dist(b,u)<150)u.en=Math.min(100,u.en+(nv2(b)?12:5)*dt)}
- for(const m of S.mz)m.v-=dt/VMZ;{const n=S.mz.length;S.mz=S.mz.filter(m=>m.v>0);S.pretos=(S.pretos||0)+n-S.mz.length}passaBorr(dt);if(S.venceu){if(S.t-S.venceu<9)revela(0,0,(S.t-S.venceu)*420);return festaE()}passaFome(dt);hortas();passaRaio(dt);
+ for(const m of S.mz)m.v-=dt/VMZ;{const n=S.mz.length;S.mz=S.mz.filter(m=>m.v>0);S.pretos=(S.pretos||0)+n-S.mz.length}passaBorr(dt);if(S.venceu){if(S.t-S.venceu<9)revela(0,0,(S.t-S.venceu)*420);return festaE()}cogumelos(dt);hortas();passaRaio(dt);
  if(S.lim<1){if(S.t>(S.avLi??=S.t+45)){S.avLi=S.t+60;aviso('Escolha a Borrachinha e toque num pedaço escuro do chão.','borrachinha',()=>{const b=bor();sel=[b];foco(b);dock()})}}
  if(S.nR===1&&!S.gd.ra&&!S.rai){S.gd.ra=1;return dialogo([{t:'Que raio! Pelo menos ele clareou um pedaço do mapa.',img:'raio'}])}
  if(S.raP&&!S.gd.raP){S.gd.raP=1;return dialogo([{t:'Os raios adoram o borrifador! Um para-raios por perto resolve.',img:'pararaio'}])}
  passaIdeia(dt);if(dlg)return;if(corPct>=METAE&&!ondas().length)venceE()}
 
 /* final: o preto sai do planeta inteiro */
-function venceE(){S.venceu=S.t;S.rai=null;S.fraco=0;PR.cap=Math.max(PR.cap,4);guardaPR();sel=[];place=null;sheet=0;sfx('done');[523,659,784,988,1175,1318].forEach((f,i)=>nota(f,1,'sine',.04,.2+i*.2));faixaT(tx('Lado Escuro'),tx('A cor voltou!'));salvar();setTimeout(()=>{if(lado()&&S.venceu&&!glb)abreGlobo()},900)}
+function venceE(){S.venceu=S.t;S.rai=null;PR.cap=Math.max(PR.cap,4);guardaPR();sel=[];place=null;sheet=0;sfx('done');[523,659,784,988,1175,1318].forEach((f,i)=>nota(f,1,'sine',.04,.2+i*.2));faixaT(tx('Lado Escuro'),tx('A cor voltou!'));salvar();setTimeout(()=>{if(lado()&&S.venceu&&!glb)abreGlobo()},900)}
 function festaE(){if(S.gd.fes||S.t-S.venceu<13)return;S.gd.fes=1;if(glb)fechaGlobo({x:0,y:0});depois(1.5,()=>dialogo([{t:'O planeta inteiro era um desenho! Duas pessoas de mãos dadas, uma casa e um sol.',img:'gig4'},{t:'E, debaixo do último pedaço de preto, tinha outro gravador!',img:'gravador'}],()=>gravacao(2,'Vamos para casa!',()=>cuidado())))}
 
 /* missões, objetivo, chegada */
