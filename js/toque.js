@@ -64,5 +64,6 @@ function toque0(w){
    sel=[b];sfx('tap');return dock()}
   if(u){sel=[u];sfx('tap');return dock()}
   let vao=us;if(noM){vao=soComCasaco(us);if(!vao)return;const a=near(S.p.filter(p=>visto(tM.x,tM.y)&&alt(tM.x,tM.y)&&Math.abs(p.x-w.x)<60),32,8);w=a?terra({x:a.x,y:a.y}):tM;sel=vao;dock()}
+  if(limpaEm(us,w)){sel=[];return dock()}
   espalha(vao,w);po(w.x,w.y,'#ffffff',6);return sfx('tap')}
  const dd=x=>Math.hypot(x.x-w.x,(x.y-20-w.y)*.85),ev=e&&(visto(e.x,e.y)||e.hx===undefined)&&(!u||dd(e)<dd(u))?e:null,o=ev||u||b;if(o){sel=[o];sfx('tap')}else{sel=[];if(wo)fala(wo,ESP[wo.b||'lanudo'].oi,1.6);if(n)txt(n.x,n.y-40,RES[rec(n)]+' '+Math.ceil(n.a),INK)}dock()}
