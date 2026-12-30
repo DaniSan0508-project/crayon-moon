@@ -46,6 +46,8 @@ function mudaPaginas(era){S.mv=4;if(S.cap!==1)return;for(const p of S.p)if(p.t==
 // o que o jogador já descobriu, em todas as partidas
 const chavePR='crayonmoon-caderno'+(DEMO?'-demo':'');let PR={pg:0,v:{},cap:0};try{PR=Object.assign(PR,JSON.parse(localStorage.getItem(chavePR)))}catch(e){}
 const guardaPR=()=>{try{localStorage.setItem(chavePR,JSON.stringify(PR))}catch(e){}};
+// coisas do mapa que ninguém pegou ainda aparecem como ???
+const conhece=p=>p.t==='mat'?S.ped>0:p.t==='capa'||p.t==='tampa'?sabe()||!!S.gd?.ideia:!!PR.v['p_'+p.t],conheceR=k=>k==='comida'||S.tot[k]>0||!!PR.v[k];
 const viu=t=>{if(on&&!PR.v[t]){PR.v[t]=1;guardaPR()}};
 const folha=i=>`<div class="folha paper"><img src="${IM['pg'+i]}" alt=""><p>${tx(TX_PG[i])}${i===2?'<span class="apagado">...</span>':''}</p><i class="assina">Beto</i></div>`;
 // quanto do projeto da nave já foi achado

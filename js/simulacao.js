@@ -75,7 +75,7 @@ function explora(u){const v=perto(u,S.p,p=>!p.gelo&&!p.jaula&&!p.v&&(!S.mt||esca
  if(!b){const q=S.cap===1&&S.desc>88&&S.p.find(p=>p.t==='pagina'&&!p.jaula);if(q){q.dica=q.sig=1;u.st='move';u.tx=q.x;u.ty=q.y;return} // sobrou só um cantinho: é lá
   if(S.desc>94){u.auto=0;aviso('O batedor já viu quase tudo!','batedor')}return}u.st='move';u.tx=b[1];u.ty=b[2]}
 const PREMIO=[{ferro:60},{comida:60},{cristal:25},{ferro:40,comida:30}];
-function achar(p,u){if(p.t==='mat')return achaMat(p,u);if(p.t==='rastro')return leRastro(p,u);if(p.t==='mural')return leMural(p);if(p.t==='caderno')return achaEng(p,u);if(p.t==='caverna'||p.t==='tampa'||p.t==='capa')return;if(p.gelo||(p.jaula&&S.e.some(e=>e.seg===p.id)))return;if(p.t==='pegada'&&dlg)return;po(p.x,p.y-20,'#ffe45c',16);rem('p',p);
+function achar(p,u){if(!/^(mat|capa|tampa|caverna|rastro)$/.test(p.t)&&!(p.gelo||(p.jaula&&S.e.some(e=>e.seg===p.id))))viu('p_'+p.t);if(p.t==='mat')return achaMat(p,u);if(p.t==='rastro')return leRastro(p,u);if(p.t==='mural')return leMural(p);if(p.t==='caderno')return achaEng(p,u);if(p.t==='caverna'||p.t==='tampa'||p.t==='capa')return;if(p.gelo||(p.jaula&&S.e.some(e=>e.seg===p.id)))return;if(p.t==='pegada'&&dlg)return;po(p.x,p.y-20,'#ffe45c',16);rem('p',p);
  if(p.t==='bau'){const q=S.cap===2?[{lenha:50},{comida:60},{ferro:40},{lenha:30,comida:30}][p.id%4]:PREMIO[p.id%PREMIO.length];paga(q,1);for(const k in q)S.tot[k]+=q[k];sfx('done');aviso(tx('Baú encontrado! {0}',Object.keys(q).map(k=>`+${q[k]} ${RES[k].toLowerCase()}`).join(', ')),'bau')}
  if(p.t==='mirante'){revela(p.x,p.y,560);sfx('done');aviso(S.cap>1?'O mirante mostrou um pedaço do planeta!':'O mirante mostrou um pedaço da Lua!','mirante',()=>foco(p))}
  if(p.t==='rocha')return leRocha(p);

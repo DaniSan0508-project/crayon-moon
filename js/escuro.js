@@ -109,7 +109,7 @@ CAPS[4]={n:'Lado Escuro',pg:0,res:['comida','ferro','cristal'],b:['plantacao','f
  ['Ache as 3 páginas do Beto',()=>S.pe,3,'pagina',{ferro:40,cristal:40},4,'paginas'],
  ['Traga a cor de volta para 40% do planeta',()=>S.venceu?METAE:corPct,METAE,'borrifador',{},4,'cor40']]};
 OBJ[4]={onde:'Objetivo no Lado Escuro',nome:'Recuperar as cores do planeta',porque:'O Beto pediu ajuda: alguém cobriu este planeta com giz preto. O que der certo aqui pode dar certo lá em casa também.',img:'q6',ic:'borrifador',
- l:()=>[['Fazer uma horta em chão limpo',Math.min(1,have('plantacao')),1],['Inventar o borrifador',S.sol,1],['Achar 3 páginas do Beto',S.pe,3],['Colorir 40% do planeta',S.venceu?1:0,1]]};
+ l:()=>[['Fazer uma horta em chão limpo',Math.min(1,have('plantacao')),1],[S.ped?'Inventar o borrifador':'???',S.sol,1],['Achar 3 páginas do Beto',S.pe,3],['Colorir 40% do planeta',S.venceu?1:0,1]]};
 function miraE(h){const C=S.b[0];if(h==='bor')return bor();if(h==='mat')return perto(C,S.p,p=>p.t==='mat'&&!p.v&&visto(p.x,p.y));if(h==='pagina')return perto(C,S.p,p=>p.t==='pagina'&&(p.sig||visto(p.x,p.y)));if(B[h])return S.b.find(b=>b.t===h);return perto(C,S.n,n=>n.t===h&&visto(n.x,n.y))}
 const falaEscuro=()=>dialogo([{t:'Nossa, que escuro! Está tudo coberto de giz preto.',img:'q6'},{t:'Olhem, alguém deixou um gravador aqui!',img:'gravador'}],()=>gravacao(0,'Vamos ajudar!',()=>{bandeira();depois(3,()=>dialogo([{t:'Somos só três, e a comida é pouca. Será que a Borrachinha limpa esse preto?',img:'borrachinha'},{t:'Toque num pedaço escuro do chão, perto da nave.',img:'solo'}],()=>{S.abre=0;const b=bor();sheet=0;sel=[b];foco(b);dock()}))}));
 const abreEscuro=()=>{S.abre=1;pousa(()=>{faixaT(tx('Capítulo {0}',4),tx('Lado Escuro'));depois(3.2,()=>falaEscuro())})};

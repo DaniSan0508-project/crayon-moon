@@ -1270,6 +1270,8 @@ const EN={
  "Aqui está coberto de preto. Precisa de chão limpo.":"This is covered in black. It needs clean ground.",
  "Vamos espalhar vários! A Borrachinha abre o caminho mais longe, e eles cuidam do resto.":"Let's spread lots of them! Little Eraser opens the way farther out, and they do the rest.",
  "Já tem um borrifador cuidando daqui. Leve este para mais longe.":"A sprayer already looks after this spot. Take this one farther.",
+ "Libera com uma grande ideia":"Unlocks with a great idea",
+ "Ainda não descobrimos isto.":"We haven't discovered this yet.",
  "Música: ligada":"Music: on","Música: desligada":"Music: off",
  "Som: ligado":"Sound: on",
  "Som: desligado":"Sound: off",
