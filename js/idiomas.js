@@ -1162,7 +1162,7 @@ const EN={
  "Funciona! Agora a Borrachinha não precisa limpar o mesmo lugar toda hora.":"It works! Now Little Eraser doesn't have to clean the same spot all the time.",
  "A segunda mistura limpou, mas virou bolha e voou. Falta pouco!":"The second mix cleaned, but it turned into bubbles and flew away. Almost there!",
  "Temos tudo! O cientista vai testar a mistura. Vai demorar um pouco...":"We have everything! The scientist will test the mix. It will take a little while...",
- "O planeta inteiro era um desenho! Duas pessoas de mãos dadas, uma casa e um sol.":"The whole planet was a drawing! Two people holding hands, a house and a sun.",
+ "O planeta inteiro era um desenho! Uma borrachinha de mãos dadas com um boneco de palito.":"The whole planet was a drawing! A little eraser holding hands with a stick figure.",
  "Que raio! Pelo menos ele clareou um pedaço do mapa.":"What a bolt! At least it lit up a piece of the map.",
  "Eles ficam em chão limpo pela Borrachinha e cuidam de uma área enorme.":"They go on ground Little Eraser has cleaned, and look after a huge area.",
  "Coitada da Borrachinha, limpando o mesmo chão toda hora! O cientista teve uma ideia.":"Poor Little Eraser, cleaning the same ground over and over! The scientist has an idea.",

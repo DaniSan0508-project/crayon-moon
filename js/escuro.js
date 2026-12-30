@@ -90,7 +90,7 @@ function escuroT(dt){if(dlg||hq||!$('pop').hidden)return;for(const a of agenda.s
 
 /* final: o preto sai do planeta inteiro */
 function venceE(){S.venceu=S.t;S.rai=null;PR.cap=Math.max(PR.cap,4);guardaPR();sel=[];place=null;sheet=0;sfx('done');[523,659,784,988,1175,1318].forEach((f,i)=>nota(f,1,'sine',.04,.2+i*.2));faixaT(tx('Lado Escuro'),tx('A cor voltou!'));salvar();setTimeout(()=>{if(lado()&&S.venceu&&!glb)abreGlobo()},900)}
-function festaE(){if(S.gd.fes||S.t-S.venceu<13)return;S.gd.fes=1;if(glb)fechaGlobo({x:0,y:0});depois(1.5,()=>dialogo([{t:'O planeta inteiro era um desenho! Duas pessoas de mãos dadas, uma casa e um sol.',img:'gig4'},{t:'E, debaixo do último pedaço de preto, tinha outro gravador!',img:'gravador'}],()=>gravacao(2,'Vamos para casa!',()=>cuidado())))}
+function festaE(){if(S.gd.fes||S.t-S.venceu<13)return;S.gd.fes=1;if(glb)fechaGlobo({x:0,y:0});depois(1.5,()=>dialogo([{t:'O planeta inteiro era um desenho! Uma borrachinha de mãos dadas com um boneco de palito.',img:'gig4'},{t:'E, debaixo do último pedaço de preto, tinha outro gravador!',img:'gravador'}],()=>gravacao(2,'Vamos para casa!',()=>cuidado())))}
 
 /* missões, objetivo, chegada */
 CAPS[4]={n:'Lado Escuro',pg:0,res:['comida','ferro','cristal'],b:['plantacao','fogueira','casinha','mina','laboratorio','borrifador','pararaio','oficina','enfermaria'],m:[
