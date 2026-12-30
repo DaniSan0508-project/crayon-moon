@@ -47,7 +47,7 @@ function toque0(w){
  // boneco na frente de um prédio só ganha o toque se o dedo cair bem nele; atrás do prédio, nunca
  const u=u0&&b&&!B[b.t].foe&&((u0.y<b.y&&!B[b.t].flat)||Math.hypot(u0.x-w.x,u0.y-24-w.y)>13*m)&&!apontado(u0,w)?null:u0;
  const us=sel.filter(x=>x.k==='u');
- if(S.vv&&!e){const q=near(S.p.filter(p=>(apagavel(p)||p.t==='caverna')&&visto(p.x,p.y)),50,32);if(q&&!(u&&!us.length&&Math.hypot(u.x-w.x,u.y-24-w.y)<16)){if(apagavel(q))chamaBor(q);else chamaCav(us);sel=[];return dock()}if(us.length&&!n&&!b)w=naLivre(w)}
+ if(S.vv&&!e){const q=near(S.p.filter(p=>(apagavel(p)||p.t==='caverna')&&visto(p.x,p.y)),50,32);if(q&&!(u&&!us.length&&Math.hypot(u.x-w.x,u.y-24-w.y)<16)){if(apagavel(q))tentaCristal(q,us);else chamaCav(us);sel=[];return dock()}if(us.length&&!n&&!b)w=naLivre(w)}
  const wo=S.w&&!noM&&near(S.w,34,16);
  if(us.length){
   if(S.u.some(x=>x.gel)){const cg=near(S.u.filter(x=>x.gel),30,20);if(cg&&!us.includes(cg)){if(mandaSalva(us,cg)){sel=[];dock()}return}}
