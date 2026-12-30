@@ -1,7 +1,7 @@
 /* ---------- planeta inteiro: um toque no minimapa afasta a câmera, outro volta ao zoom de antes ---------- */
 let glb=null;
 const zGlobo=()=>Math.min(W-16,H-(W>=900?170:210))/(2*R*1.04);
-function abreGlobo(){if(glb||!on||hq||cheg||S.voo)return;S.viuMini=1;alvoCam=null;glb={k:calm?1:0,ab:1,de:{...cam},ir:null};document.body.classList.add('globo');$('dicaG').hidden=false;$('dicaG').firstElementChild.textContent=tx('Toque num lugar para ir até lá.');$('dicaG').lastElementChild.textContent=tx('Voltar');sfx('done')}
+function abreGlobo(){if(glb||!on||hq||cheg||S.voo)return;S.viuMini=1;alvoCam=null;glb={k:calm?1:0,ab:1,de:{...cam},ir:null};document.body.classList.add('globo');$('dicaG').hidden=false;$('dicaG').firstElementChild.textContent=tx(vaiMapa()?'Toque num lugar para mandar a turma até lá.':'Toque num lugar para ir até lá.');$('dicaG').lastElementChild.textContent=tx('Voltar');sfx('done')}
 // sem lugar escolhido, volta para onde a pessoa estava
 function fechaGlobo(p){if(!glb||!glb.ab)return;glb.ab=0;if(p){const r=Math.hypot(p.x,p.y),q=r>R-40?(R-40)/r:1;glb.ir={x:p.x*q,y:p.y*q,z:glb.de.z}}$('dicaG').hidden=true;sfx('tap')}
 function tiraGlobo(){glb=null;document.body.classList.remove('globo');$('dicaG').hidden=true}
@@ -19,6 +19,6 @@ function pinosGlobo(now){const a=clamp(glb.k*2-1,0,1);if(!a)return;const z=cam.z
 {let ini=null;const mm=e=>{const r=mc.getBoundingClientRect();cam.x=((e.clientX-r.left)/r.width*192-96)/MK;cam.y=((e.clientY-r.top)/r.height*192-96)/MK;alvoCam=null;lim()};
 mc.onpointerdown=e=>{wake();ini={x:e.clientX,y:e.clientY,m:0};mc.setPointerCapture(e.pointerId)};
 mc.onpointermove=e=>{if(!ini||!e.buttons||glb)return;if(Math.hypot(e.clientX-ini.x,e.clientY-ini.y)>8)ini.m=1;if(ini.m)mm(e)};
-mc.onpointerup=()=>{const i=ini;ini=null;if(i&&!i.m)glb?fechaGlobo():abreGlobo()}}
-cv.addEventListener('pointerup',e=>{if(glb&&glb.ab&&glb.k>.6)fechaGlobo(mundo(e.clientX,e.clientY))});
+mc.onpointerup=()=>{const i=ini;ini=null;if(!i||i.m)return;if(!glb&&on&&!hq&&!S.voo&&vaiMapa()){const r=mc.getBoundingClientRect();return mandaMapa({x:((i.x-r.left)/r.width*192-96)/MK,y:((i.y-r.top)/r.height*192-96)/MK})}glb?fechaGlobo():abreGlobo()}}
+cv.addEventListener('pointerup',e=>{if(glb&&glb.ab&&glb.k>.6){const w=mundo(e.clientX,e.clientY);if(vaiMapa())mandaMapa(w);fechaGlobo(w)}});
 $('dicaG').lastElementChild.onclick=()=>fechaGlobo();
