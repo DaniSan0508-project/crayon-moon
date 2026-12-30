@@ -99,7 +99,7 @@ function reforco(m){if(S.voou||S.treino!==2||m[5]<3)return null;const mao=S.u.fi
 // sem ninguém para enfrentar, elas pegam o que querem e vão embora: perder não vira castigo sem fim
 // com soldados, elas só desistem depois de muito tempo sem ninguém ir enfrentar
 let semEx=0;
-function cansam(dt){const w=ondas(),ex=exer().length;if(!(S.cap===1||S.cap===3)||!w.length||(ex&&!(longa()||S.cap===3))||S.u.some(u=>u.st==='attack'&&w.includes(by[u.tg]))){semEx=0;return}if((semEx+=dt)<(ex?100:25))return;semEx=0;const b=baseF();for(const e of ondas())if(b){const a=Math.random()*TAU;e.hx=b.x+Math.cos(a)*130;e.hy=b.y+Math.sin(a)*130;e.casa=1;e.vai=1;e.tg=0}else rem('e',e);aviso('As Borrachas se cansaram e foram embora.','borracha')}
+function cansam(dt){const w=ondas(),ex=exer().length;if(!(S.cap===1||S.cap===3)||!w.length||(ex&&!(longa()||S.cap===3))||S.u.some(u=>u.st==='attack'&&w.includes(by[u.tg]))){semEx=0;return}if((semEx+=dt)<(ex?100:S.cap===3?75:25))return;semEx=0;const b=baseF();for(const e of ondas())if(b){const a=Math.random()*TAU;e.hx=b.x+Math.cos(a)*130;e.hy=b.y+Math.sin(a)*130;e.casa=1;e.vai=1;e.tg=0}else rem('e',e);aviso('As Borrachas se cansaram e foram embora.','borracha')}
 // o Quartel é a única aula depois do começo: sem ele, a colônia não se defende
 const liQ=()=>longa()&&S.cap===1&&!guiando()&&!S.voou&&!S.tevQ&&abre('quartel')&&!have('quartel')&&!ondas().length;
 function aulaQ(dt){if(have('quartel')&&!S.tevQ){S.tevQ=1;mk2=''}if(!liQ())return;passoT+=dt;if(S.avLQ)return;S.avLQ=1;passoT=0;mk2='';sel=[];sheet=0;dialogo([{t:'Já dá para fazer o Quartel! Precisamos dele antes que as Borrachas cheguem.',img:'quartel'},{t:'É lá que os amigos treinam e viram guerreiros. Vamos construir agora: siga a mãozinha!',img:'escudeiro'}])}
