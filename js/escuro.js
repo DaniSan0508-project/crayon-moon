@@ -2,7 +2,7 @@
 // S.mz: pedaços limpos pela Borrachinha {x,y,r,v} · b.rb: até onde um borrifador limpa · S.ped: pedido do cientista (1 juntando, 2 testando, 3 pronto) · S.mat: materiais juntados
 const lado=()=>S.cap===4,LIMPA=14,RMZ=165,VMZ=140,RBOR=[880,1120],JUNTO=640,RPARA=430,PRECISA=[3,3,3],METAE=40,NMAT=['Cogumelos que brilham','Potinhos de água do lago escuro','Punhados de pó de cristal'],IMAT=['m_cogu','m_agua','m_po'];
 REGRAS.e={B:{capsula:{n:'Nave',hp:1000,makes:['explorador','batedor'],d:'A nossa casa aqui. Perto dela, a Borrachinha volta ao tamanho normal.'},plantacao:{cost:{ferro:15},d:'Só cresce em chão limpo. Cabem 2 trabalhadores, e a terra daqui nunca cansa.'},
-  fogueira:{un:['ferro',10],d:'Luz e descanso. Perto dela, a Borrachinha volta ao tamanho normal.'},enfermaria:{cost:{ferro:60,cristal:20},un:['cristal',50]},oficina:{cost:{ferro:70,cristal:20},un:['cristal',30]},laboratorio:{cost:{ferro:60,cristal:25},un:['cristal',20],d:'Forma cientistas, que inventam coisas novas e melhoram as construções.'}},
+  fogueira:{un:['ferro',10],d:'Luz e descanso. Perto dela, a Borrachinha volta ao tamanho normal.'},enfermaria:{cost:{ferro:60,cristal:20},un:['cristal',50]},oficina:{cost:{ferro:70,cristal:20},un:['cristal',30]},laboratorio:{cost:{ferro:60,cristal:25},un:['ideia',1],d:'Forma cientistas, que inventam coisas novas e melhoram as construções.'}},
  U:{medica:{cost:{comida:35,cristal:8}},cientista:{cost:{comida:25,cristal:10},d:'Inventa coisas novas, pesquisa no laboratório e evolui construções.'},minerador:{d:'Cava bem mais rápido que os outros.'},borrachinha:{d:'Só ela limpa o giz preto do chão. Encolhe quando limpa e cresce de novo no calor.'}}};
 Object.assign(PARA,{borrifador:'Mantém o chão limpo e colorido por uma área enorme.',pararaio:'Atrai os raios e protege o que está dentro da roda.'});
 
@@ -41,7 +41,7 @@ function passaFome(dt){const n=S.u.filter(u=>u.t!=='borrachinha').length;S.res.c
  // cogumelos nascem no escuro, para nunca faltar uma saída
  if((S.prC=(S.prC??40)-dt)<=0){S.prC=38;if(S.n.filter(q=>q.t==='fruta'&&Math.hypot(q.x,q.y)<800).length<5)for(let k=0;k<60;k++){const q=rnd(0,TAU),r=rnd(190,620),x=Math.cos(q)*r,y=Math.sin(q)*r;if(livre(x,y,26,14)&&!limpoEm(x,y)){newN('fruta',x,y,Math.round(rnd(45,65)));po(x,y-10,'#8ff0e4',10);break}}}}
 // a horta dorme quando o escuro cobre a terra e acorda quando o chão volta a ficar limpo
-function hortas(){for(const b of S.b)if(b.t==='plantacao'&&b.done){const e=vidaEm(b.x,b.y)<30?2:0;if((b.seca||0)===e)continue;if(e){b.seca=2;b.quem=S.u.filter(u=>u.tg===b.id&&/gather|ret/.test(u.st)).map(u=>u.id);if(!(S.avHo>S.t)){S.avHo=S.t+25;aviso('O escuro cobriu a horta! Limpe o chão para ela acordar.','plantacao',()=>{sheet=0;sel=[b];foco(b);dock()},1)}}
+function hortas(){for(const b of S.b)if(b.t==='plantacao'&&b.done){const e=vidaEm(b.x,b.y)<30?2:0;if((b.seca||0)===e)continue;if(e){b.seca=2;S.dormiu=(S.dormiu||0)+1;b.quem=S.u.filter(u=>u.tg===b.id&&/gather|ret/.test(u.st)).map(u=>u.id);if(S.ideia&&!(S.avHo>S.t)){S.avHo=S.t+25;aviso('O escuro cobriu a horta! Limpe o chão para ela acordar.','plantacao',()=>{sheet=0;sel=[b];foco(b);dock()},1)}}
   else{b.seca=0;po(b.x,b.y-14,'#4fbf57',14);const L=(b.quem||[]).map(i=>by[i]).filter(u=>u&&!u.fica&&(u.st==='idle'||u.st==='fogo'||(u.st==='gather'&&u.cr==='comida')));L.slice(0,2).forEach(u=>colher(u,b));b.quem=null}dk=''}}
 
 /* raios: mostram o mapa por um instante. Um para-raios por perto engole a descarga */
@@ -58,7 +58,10 @@ function passaBorr(dt){for(const b of S.b)if(b.t==='borrifador'&&b.done){if(b.rb
 
 /* o cientista tem uma ideia, pede materiais e testa a mistura em três etapas */
 const labE=()=>S.b.find(b=>b.t==='laboratorio'&&b.done),faltaM=()=>PRECISA.map((n,i)=>Math.max(0,n-S.mat[i]));
-function passaIdeia(dt){if(!S.ped&&S.lim>=3&&cnt('cientista')){S.ped=1;for(const p of S.p)if(p.t==='mat')p.v=0;const c=S.u.find(u=>u.t==='cientista');foco(c);dk='';sfx('done');return dialogo([{t:'Coitada da Borrachinha, limpando o mesmo chão toda hora! O cientista teve uma ideia.',img:'cientista'},{t:'Um borrifador que limpa sozinho! Ele precisa de cogumelos que brilham, água do lago escuro e pó de cristal.',img:'borrifador'}],()=>{const l=labE();if(l){sel=[l];foco(l);dock()}})}
+// na primeira horta perdida, ou na segunda vez que o chão volta a ficar preto, a Nina pensa num cientista. Quem limpa sem parar também chega lá
+function ideiaNina(){const h=S.dormiu>0,p=S.pretos>1,tem=cnt('cientista');if(S.ideia||!(h||p||S.lim>4))return false;S.ideia=1;S.idT=S.t+(tem?4:0);dk='';sfx('done');
+ dialogo([{t:h?'Ah, não! O escuro cobriu a nossa horta.':p?'O chão ficou preto de novo! Assim não dá.':'A Borrachinha não para de limpar, e o escuro sempre volta!',img:h?'hortaS':'solo',cara:'ninaT'},{t:tem?'Já sei! O nosso cientista pode inventar um jeito.':'Já sei! Se a gente tivesse um cientista, ele inventava um jeito.',img:'cientista'},{t:'Vamos construir um Laboratório!',img:'laboratorio'}],()=>{sel=[];sheet=1;dock()});return true}
+function passaIdeia(dt){if((S.ped||have('laboratorio'))&&!S.ideia)S.ideia=1;if(ideiaNina())return;if(!S.ped&&S.ideia&&S.t>(S.idT||0)&&cnt('cientista')){S.ped=1;for(const p of S.p)if(p.t==='mat')p.v=0;const c=S.u.find(u=>u.t==='cientista');foco(c);dk='';sfx('done');return dialogo([{t:'Coitada da Borrachinha, limpando o mesmo chão toda hora! O cientista teve uma ideia.',img:'cientista'},{t:'Um borrifador que limpa sozinho! Ele precisa de cogumelos que brilham, água do lago escuro e pó de cristal.',img:'borrifador'}],()=>{const l=labE();if(l){sel=[l];foco(l);dock()}})}
  if(S.ped===1&&!faltaM().some(Boolean)){if(!labE()){if(!(S.avLa>S.t)){S.avLa=S.t+50;aviso('Temos os materiais! Falta um Laboratório para testar a mistura.','laboratorio')}return}S.ped=2;S.tst=0;dk='';sfx('done');const l=labE();return dialogo([{t:'Temos tudo! O cientista vai testar a mistura. Vai demorar um pouco...',img:'laboratorio'}],()=>foco(l))}
  if(S.ped!==2)return;const l=labE();if(!l)return;const L=S.u.filter(u=>u.t==='cientista');if(!L.length){if(!(S.avCi>S.t)){S.avCi=S.t+45;aviso('Falta um cientista para testar a mistura.','cientista',()=>{sel=[l];foco(l);dock()},1)}return}
  for(const u of L)if(u.st==='idle'||(u.st==='fogo'&&u.en>60)){u.fica=0;setU(u,'lab',l.id)}if(!L.some(u=>u.st==='lab'&&dist(u,l)<95))return;const a=Math.floor(S.tst);S.tst+=dt/38*(S.fraco?.6:1);if(Math.random()<dt*2)po(l.x+rnd(-20,20),l.y-60,um(ARCO),3);if(Math.floor(S.tst)===a)return;const c=L[0];
@@ -83,7 +86,7 @@ let fimG=null;$('pop').addEventListener('click',e=>{if(!e.target.closest('[data-
 /* roda cinco vezes por segundo */
 function escuroT(dt){if(dlg||hq||!$('pop').hidden)return;for(const a of agenda.slice())if(a.s!==S)agenda.splice(agenda.indexOf(a),1);else if(S.t>=a.t){agenda.splice(agenda.indexOf(a),1);a.fn();return}
  const u=bor();if(u&&u.st==='idle'&&u.en<100){const b=quenteB(u);if(b&&dist(b,u)<150)u.en=Math.min(100,u.en+(nv2(b)?12:5)*dt)}
- for(const m of S.mz)m.v-=dt/VMZ;S.mz=S.mz.filter(m=>m.v>0);passaBorr(dt);if(S.venceu){if(S.t-S.venceu<9)revela(0,0,(S.t-S.venceu)*420);return festaE()}passaFome(dt);hortas();passaRaio(dt);
+ for(const m of S.mz)m.v-=dt/VMZ;{const n=S.mz.length;S.mz=S.mz.filter(m=>m.v>0);S.pretos=(S.pretos||0)+n-S.mz.length}passaBorr(dt);if(S.venceu){if(S.t-S.venceu<9)revela(0,0,(S.t-S.venceu)*420);return festaE()}passaFome(dt);hortas();passaRaio(dt);
  if(S.lim<1){if(S.t>(S.avLi??=S.t+45)){S.avLi=S.t+60;aviso('Escolha a Borrachinha e toque num pedaço escuro do chão.','borrachinha',()=>{const b=bor();sel=[b];foco(b);dock()})}}
  if(S.nR===1&&!S.gd.ra&&!S.rai){S.gd.ra=1;return dialogo([{t:'Que raio! Pelo menos ele clareou um pedaço do mapa.',img:'raio'}])}
  if(S.raP&&!S.gd.raP){S.gd.raP=1;return dialogo([{t:'Os raios adoram o borrifador! Um para-raios por perto resolve.',img:'pararaio'}])}
@@ -99,6 +102,7 @@ CAPS[4]={n:'Lado Escuro',pg:0,res:['comida','ferro','cristal'],b:['plantacao','f
  ['Junte 30 de ferro',()=>S.tot.ferro,30,'ferro',{comida:15},1,'ferro'],
  ['Faça uma Plantação no chão limpo',()=>have('plantacao'),1,'plantacao',{ferro:20},1,'horta'],
  ['Junte 40 de cristal',()=>S.tot.cristal,40,'cristal',{comida:20},1,'cristal'],
+ ['Descubra quanto tempo o chão fica limpo',()=>S.ideia?1:0,1,'bor',{comida:20},1,'ideia'],
  ['Construa um Laboratório',()=>have('laboratorio'),1,'laboratorio',{cristal:15},2,'lab'],
  ['Forme um cientista no Laboratório',()=>S.ped>0||cnt('cientista')?1:0,1,'laboratorio',{comida:20},2,'cientista'],
  ['Junte os materiais do cientista',()=>S.mat.reduce((a,b)=>a+b,0),9,'mat',{ferro:40},2,'mat'],
