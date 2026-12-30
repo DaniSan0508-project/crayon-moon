@@ -1,6 +1,6 @@
 // a demo é este mesmo jogo, com a marca data-demo na página: só a Lua, menu simples e um aviso no final (veja demo.sh)
 const DEMO=document.documentElement.hasAttribute('data-demo');
-const $=i=>document.getElementById(i),TAU=Math.PI*2,INK='#1d2350',CELL=40,N=112,H0=-2240; // a grade cabe no maior planeta
+const $=i=>document.getElementById(i),TAU=Math.PI*2,INK='#1d2350',CELL=40,N=128,H0=-2560; // a grade cabe no maior planeta
 let R=1250; // raio do planeta de agora (veja tamanho, em estado.js)
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a);
 
@@ -11,7 +11,7 @@ const U={
  fazendeiro:{n:'Fazendeiro',cor:'#4aa84e',hp:45,sp:60,cap:16,rate:{comida:2.6},dmg:2,range:22,cd:1,cost:{comida:25,gelo:5},t:8,d:'Vai sozinho para uma plantação livre. Colhe muito mais.'},
  minerador:{n:'Minerador',cor:'#f08a24',hp:60,sp:56,cap:16,rate:{ferro:2.4,gelo:2.2,cristal:2,helio:1.5},dmg:5,range:22,cd:1,cost:{comida:30,ferro:10},t:9,d:'Cava rápido e é o único que coleta hélio.'},
  construtor:{n:'Construtor',cor:'#3b8fd9',hp:60,sp:62,build:3,dmg:3,range:22,cd:1,cost:{comida:30,ferro:20},t:9,d:'Constrói três vezes mais rápido e conserta tudo sozinho.'},
- cientista:{n:'Cientista',cor:'#9a63d6',hp:40,sp:56,dmg:2,range:22,cd:1,cost:{comida:30,cristal:10},t:10,d:'Trabalha no laboratório. Sem ele a pesquisa não anda.'},
+ cientista:{n:'Cientista',cor:'#9a63d6',hp:40,sp:56,dmg:2,range:22,cd:1,cost:{comida:30,cristal:10},t:10,d:'Só ele aplica melhorias: pesquisa no laboratório e evolui construções.'},
  medica:{n:'Médica',cor:'#f27fb2',hp:55,sp:68,heal:9,dmg:2,range:22,cd:1,cost:{comida:35,gelo:15},t:10,d:'Corre até quem está machucado e cura.'},
  batedor:{n:'Batedor',cor:'#ffc93c',hp:30,sp:96,see:215,dmg:1,range:22,cd:1.2,cost:{comida:15},t:5,d:'Galopa no seu cavalinho e enxerga longe. É frágil: não luta, não coleta e não constrói.'},
  escudeiro:{n:'Escudeiro',cor:'#b5713a',hp:190,sp:58,dmg:8,range:24,cd:.8,war:1,bom:'serra',cost:{comida:30,ferro:25},t:9,d:'Aguenta muita pancada e luta de perto. Forte contra serras.'},

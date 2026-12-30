@@ -99,7 +99,7 @@ function reforco(m){if(S.voou||S.treino!==2||m[5]<3)return null;const mao=S.u.fi
 // sem ninguém para enfrentar, elas pegam o que querem e vão embora: perder não vira castigo sem fim
 // com soldados, elas só desistem depois de muito tempo sem ninguém ir enfrentar
 let semEx=0;
-function cansam(dt){const w=ondas(),ex=exer().length;if(S.cap!==1||!w.length||(ex&&!longa())||S.u.some(u=>u.st==='attack'&&w.includes(by[u.tg]))){semEx=0;return}if((semEx+=dt)<(ex?100:25))return;semEx=0;const b=baseF();for(const e of ondas())if(b){const a=Math.random()*TAU;e.hx=b.x+Math.cos(a)*130;e.hy=b.y+Math.sin(a)*130;e.casa=1;e.vai=1;e.tg=0}else rem('e',e);aviso('As Borrachas se cansaram e foram embora.','borracha')}
+function cansam(dt){const w=ondas(),ex=exer().length;if(!(S.cap===1||S.cap===3)||!w.length||(ex&&!(longa()||S.cap===3))||S.u.some(u=>u.st==='attack'&&w.includes(by[u.tg]))){semEx=0;return}if((semEx+=dt)<(ex?100:S.cap===3?75:25))return;semEx=0;const b=baseF();for(const e of ondas())if(b){const a=Math.random()*TAU;e.hx=b.x+Math.cos(a)*130;e.hy=b.y+Math.sin(a)*130;e.casa=1;e.vai=1;e.tg=0}else rem('e',e);aviso('As Borrachas se cansaram e foram embora.','borracha')}
 // o Quartel é a única aula depois do começo: sem ele, a colônia não se defende
 const liQ=()=>longa()&&S.cap===1&&!guiando()&&!S.voou&&!S.tevQ&&abre('quartel')&&!have('quartel')&&!ondas().length;
 function aulaQ(dt){if(have('quartel')&&!S.tevQ){S.tevQ=1;mk2=''}if(!liQ())return;passoT+=dt;if(S.avLQ)return;S.avLQ=1;passoT=0;mk2='';sel=[];sheet=0;dialogo([{t:'Já dá para fazer o Quartel! Precisamos dele antes que as Borrachas cheguem.',img:'quartel'},{t:'É lá que os amigos treinam e viram guerreiros. Vamos construir agora: siga a mãozinha!',img:'escudeiro'}])}
@@ -125,7 +125,7 @@ let brigas=[];
 /* quem cai morre de verdade. No lugar fica uma caveirinha de giz, que some sozinha */
 const TUMBA=18;let ultM=null;
 const tumbas=()=>S.cv=(S.cv||[]).filter(c=>S.t-c.t<TUMBA),apagaT=c=>Math.min(1,(TUMBA-(S.t-c.t))/5);
-function morre(o){po(o.x,o.y-20,U[o.t].cor,14);po(o.x,o.y-8,'#fffaf0',8);rem('u',o);tumbas().push({x:o.x,y:o.y,t:S.t});S.mortes=(S.mortes||0)+1;if(!on)return;sfx('morreu');$('toasts').querySelector(`[data-u="${o.id}"]`)?.remove();
+function morre(o){if(o.cad){S.cad=0;add('p',{k:'p',t:'caderno',x:o.x,y:o.y,v:1,v9:S.t+1.5});aviso(tx('{0} deixou o caderno do Beto cair!',o.nome),'caderno',()=>foco(o),1)}po(o.x,o.y-20,U[o.t].cor,14);po(o.x,o.y-8,'#fffaf0',8);rem('u',o);tumbas().push({x:o.x,y:o.y,t:S.t});S.mortes=(S.mortes||0)+1;if(!on)return;sfx('morreu');$('toasts').querySelector(`[data-u="${o.id}"]`)?.remove();
  const ja=ultM&&ultM.s===S&&S.t-ultM.t<5&&ultM.el.isConnected,n=ja?ultM.n+1:1;if(ja)ultM.el.remove();aviso(n>1?tx('Perdemos {0} bonecos. Toque para ver onde.',n):tx('{0} morreu. Toque para ver onde.',o.nome||U[o.t].n),'caveira',()=>foco({x:o.x,y:o.y}),1);ultM={s:S,t:S.t,n,el:$('toasts').firstChild}}
 // na primeira vez, e só depois da briga, a Nina explica
 function explicaMorte(){if(!S.cap||!S.mortes||S.avMorte||dlg||guiando()||ondas().length||vivas().length||!$('pop').hidden)return;S.avMorte=1;dialogo([{t:'Perdemos um amigo. Para ter outro no lugar, vamos precisar de comida e minério.',img:'caveira',cara:'ninaT'}])}
